@@ -31,17 +31,19 @@ sealed interface ImportBackupResult {
 }
 
 /**
- * What a successful import could not restore.
+ * What is left to do or could not be restored after a successful import.
  *
  * @property skippedApplications Labels of home screen applications that are not installed.
  * @property skippedShortcuts Labels of shortcuts that are not available on this device.
- * @property missingWidgets Labels of widgets from the backup that have to be added again.
+ * @property widgetsToSetUp Labels of restored widgets that the user still has to allow or configure.
+ * @property missingWidgets Labels of widgets from the backup that could not be restored.
  * @property areApiKeysRemoved Whether an API key was removed because the backup uses another server.
  * @property isIconSourceMissing Whether the icon pack or AI icons of the backup are not available.
  */
 data class ImportBackupSummary(
     val skippedApplications: List<String>,
     val skippedShortcuts: List<String>,
+    val widgetsToSetUp: List<String>,
     val missingWidgets: List<String>,
     val areApiKeysRemoved: Boolean,
     val isIconSourceMissing: Boolean,

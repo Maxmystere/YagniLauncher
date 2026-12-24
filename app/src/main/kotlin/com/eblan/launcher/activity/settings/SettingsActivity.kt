@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
 import com.eblan.launcher.activity.main.MainActivity
+import com.eblan.launcher.activity.widget.WidgetSetupActivity
 import com.eblan.launcher.designsystem.theme.getDefaultColorScheme
 import com.eblan.launcher.domain.model.userdata.GeneralSettings
 import com.eblan.launcher.domain.model.userdata.Theme
@@ -51,6 +52,7 @@ import com.eblan.launcher.ui.local.LocalMaterialColorSchemeResolver
 import com.eblan.launcher.ui.local.LocalPackageManager
 import com.eblan.launcher.ui.local.LocalRoleManager
 import com.eblan.launcher.ui.local.LocalWallpaperManager
+import com.eblan.launcher.ui.local.LocalWidgetSetup
 import com.eblan.launcher.util.handleEdgeToEdge
 import com.eblan.launcher.util.produceApplicationThemeState
 import com.eblan.launcher.util.produceColorSchemeState
@@ -81,6 +83,9 @@ class SettingsActivity : AppCompatActivity() {
 
         setContent {
             CompositionLocalProvider(
+                LocalWidgetSetup provides { currentGridItemId ->
+                    WidgetSetupActivity.start(context = this, gridItemId = currentGridItemId)
+                },
                 LocalPackageManager provides androidPackageManagerWrapper,
                 LocalRoleManager provides androidRoleManagerWrapper,
                 LocalLocaleWrapper provides localeWrapper,

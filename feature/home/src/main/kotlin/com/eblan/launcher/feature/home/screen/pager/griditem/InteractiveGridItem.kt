@@ -19,33 +19,47 @@ package com.eblan.launcher.feature.home.screen.pager.griditem
 
 import android.graphics.Rect
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.viewinterop.AndroidView
 import coil3.compose.AsyncImage
+import com.eblan.launcher.designsystem.theme.EblanSpacing
 import com.eblan.launcher.domain.model.folder.FolderEntry
 import com.eblan.launcher.domain.model.folder.FolderPopup
 import com.eblan.launcher.domain.model.grid.GridItem
 import com.eblan.launcher.domain.model.grid.GridItemData
 import com.eblan.launcher.domain.model.grid.GridItemSettings
 import com.eblan.launcher.domain.model.grid.MoveGridItemResult
+import com.eblan.launcher.domain.model.grid.UNBOUND_APP_WIDGET_ID
 import com.eblan.launcher.domain.model.userdata.BackgroundColor
 import com.eblan.launcher.domain.model.userdata.FolderPreviewStyle
 import com.eblan.launcher.domain.model.userdata.TextColor
+import com.eblan.launcher.feature.home.R
 import com.eblan.launcher.feature.home.component.LayoutCoordinatesHolder
 import com.eblan.launcher.feature.home.component.captureGraphicsLayer
 import com.eblan.launcher.feature.home.component.captureLayoutCoordinates
@@ -61,7 +75,9 @@ import com.eblan.launcher.feature.home.util.getVerticalAlignment
 import com.eblan.launcher.feature.home.util.getVerticalArrangement
 import com.eblan.launcher.ui.local.LocalAppWidgetHost
 import com.eblan.launcher.ui.local.LocalAppWidgetManager
+import com.eblan.launcher.ui.local.LocalWidgetSetup
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 @Composable
 internal fun InteractiveGridItem(
@@ -400,6 +416,29 @@ private fun InteractiveWidgetGridItem(
         appWidgetManager.getAppWidgetInfo(data.appWidgetId)
     }
 
+    val isSetUpRequired = data.appWidgetId == UNBOUND_APP_WIDGET_ID && !isVisibleOverlay
+
+    val currentWidgetSetup by rememberUpdatedState(LocalWidgetSetup.current)
+
+    val density = LocalDensity.current
+
+    var size by remember { mutableStateOf(IntSize.Zero) }
+
+    LaunchedEffect(appWidgetInfo, data.appWidgetId, size) {
+        if (appWidgetInfo != null &&
+            size != IntSize.Zero &&
+            appWidgetManager.isAppWidgetSizeOutdated(data.appWidgetId)
+        ) {
+            with(density) {
+                appWidgetManager.updateAppWidgetSize(
+                    appWidgetId = data.appWidgetId,
+                    width = size.width.toDp().value.roundToInt(),
+                    height = size.height.toDp().value.roundToInt(),
+                )
+            }
+        }
+    }
+
     val coordinatesHolder = remember { LayoutCoordinatesHolder() }
 
     val graphicsLayer = rememberGraphicsLayer()
@@ -411,6 +450,9 @@ private fun InteractiveWidgetGridItem(
     Box(
         modifier = modifier
             .fillMaxSize()
+            .onSizeChanged { currentSize ->
+                size = currentSize
+            }
             .whiteBox(textColor = textColor, visible = isVisibleWhiteBox),
     ) {
         val commonModifier = Modifier
@@ -465,7 +507,7 @@ private fun InteractiveWidgetGridItem(
             AsyncImage(
                 model = data.preview ?: data.icon,
                 contentDescription = null,
-                modifier = commonModifier.pointerInput(isVisibleOverlay) {
+                modifier = commonModifier.pointerInput(isVisibleOverlay, isSetUpRequired) {
                     detectTapGestures(
                         onLongPress = if (!isVisibleOverlay) {
                             {
@@ -487,9 +529,34 @@ private fun InteractiveWidgetGridItem(
                         } else {
                             null
                         },
+                        onTap = if (isSetUpRequired) {
+                            {
+                                currentWidgetSetup(gridItem.id)
+                            }
+                        } else {
+                            null
+                        },
                     )
                 },
             )
+
+            if (isSetUpRequired) {
+                Text(
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .graphicsLayer {
+                            this.alpha = alpha
+                        }
+                        .background(
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            shape = MaterialTheme.shapes.medium,
+                        )
+                        .padding(EblanSpacing.small),
+                    text = stringResource(R.string.tap_to_set_up),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.labelLarge,
+                )
+            }
         }
     }
 }

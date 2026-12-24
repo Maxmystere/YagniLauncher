@@ -19,6 +19,7 @@ package com.eblan.launcher.platform.widgetmanager
 
 import android.app.Activity
 import android.appwidget.AppWidgetHostView
+import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -51,6 +52,19 @@ internal class DefaultAppWidgetHostWrapper @Inject constructor(@param:Applicatio
 
     override fun deleteAppWidgetId(appWidgetId: Int) {
         appWidgetHost.deleteAppWidgetId(appWidgetId)
+    }
+
+    override fun isAppWidgetIdBound(
+        appWidgetId: Int,
+        componentName: String,
+    ): Boolean = AppWidgetManager.getInstance(context)
+        .getAppWidgetInfo(appWidgetId)?.provider?.flattenToString() == componentName
+
+    override fun markAppWidgetSizeOutdated(appWidgetId: Int) {
+        AppWidgetManager.getInstance(context).updateAppWidgetOptions(
+            appWidgetId,
+            Bundle().apply { putBoolean(OPTION_SIZE_OUTDATED, true) },
+        )
     }
 
     @Throws(ActivityNotFoundException::class)

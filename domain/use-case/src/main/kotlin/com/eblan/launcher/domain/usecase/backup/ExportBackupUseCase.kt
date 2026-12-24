@@ -41,7 +41,7 @@ class ExportBackupUseCase @Inject constructor(
             val backupArchive = createBackupArchive(
                 launcherData = backupRepository.getLauncherData(),
                 createdAt = System.currentTimeMillis(),
-                includeApiKeys = false,
+                isPrivate = false,
             )
 
             contentResolverWrapper.writeTo(uri) { currentOutputStream ->

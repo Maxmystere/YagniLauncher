@@ -17,15 +17,15 @@
   -->
 <resources>
     <string name="export_backup">Export backup</string>
-    <string name="export_backup_subtitle">Save your settings, home screen, folders, app drawer changes, and custom icons to a file</string>
+    <string name="export_backup_subtitle">Save your settings, home screen, widgets, folders, app drawer changes, and custom icons to a file</string>
     <string name="import_backup">Import backup</string>
     <string name="import_backup_subtitle">Replace your current setup with a backup file</string>
     <string name="undo_last_import">Undo last import</string>
     <string name="undo_last_import_subtitle">Go back to the setup you had before</string>
-    <string name="backup_description">Widgets, API keys, and AI-generated icon sets are not included in backups.</string>
+    <string name="backup_description">API keys, AI-generated icon sets, and the settings inside widgets are not included in backups.</string>
     <string name="replace_current_setup">Replace current setup?</string>
-    <string name="import_confirmation">Your settings, home screen, folders, app drawer changes, and custom icons will be replaced. You can undo this afterwards.\n\nCurrent widgets stay if there is room for them. Widgets that get removed do not come back when you undo.</string>
-    <string name="undo_confirmation">The setup from before the last import will replace the current one.\n\nWidgets that were removed do not come back.</string>
+    <string name="import_confirmation">Your settings, home screen, widgets, folders, app drawer changes, and custom icons will be replaced. You can undo this afterwards.</string>
+    <string name="undo_confirmation">The setup from before the last import will replace the current one.</string>
     <string name="replace">Replace</string>
     <string name="export_succeeded">Backup saved</string>
     <string name="export_failed">The backup could not be saved. The file may be incomplete, so do not use it.</string>
@@ -36,7 +36,9 @@
     <string name="everything_restored">Everything in the backup was restored.</string>
     <string name="skipped_applications">Not installed, so left out of the home screen:</string>
     <string name="skipped_shortcuts">Shortcuts that are not available on this device:</string>
-    <string name="missing_widgets">Widgets to add again:</string>
+    <string name="missing_widgets">Widgets that could not be restored, so add them again:</string>
+    <string name="widgets_to_set_up">Widgets to set up, now or later by tapping them on the home screen:</string>
+    <string name="set_up_widgets">Set up widgets</string>
     <string name="api_keys_removed">The backup uses a different AI server, so its API key has to be entered again.</string>
     <string name="icon_source_missing">The icon pack or AI icons from the backup are not on this device, so the default icons are used.</string>
 </resources>

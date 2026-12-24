@@ -26,6 +26,7 @@ import com.eblan.launcher.domain.model.grid.GridItems
 import com.eblan.launcher.domain.repository.AiIconsRepository
 import com.eblan.launcher.domain.repository.ApplicationInfoGridItemRepository
 import com.eblan.launcher.domain.repository.BackupRepository
+import com.eblan.launcher.domain.repository.EblanAppWidgetProviderInfoRepository
 import com.eblan.launcher.domain.repository.EblanApplicationInfoRepository
 import com.eblan.launcher.domain.repository.EblanApplicationInfoTagCrossRefRepository
 import com.eblan.launcher.domain.repository.EblanApplicationInfoTagRepository
@@ -56,6 +57,7 @@ internal class DefaultBackupRepository @Inject constructor(
     private val eblanApplicationInfoTagCrossRefRepository: EblanApplicationInfoTagCrossRefRepository,
     private val eblanShortcutInfoRepository: EblanShortcutInfoRepository,
     private val eblanShortcutConfigRepository: EblanShortcutConfigRepository,
+    private val eblanAppWidgetProviderInfoRepository: EblanAppWidgetProviderInfoRepository,
     private val aiIconsRepository: AiIconsRepository,
 ) : BackupRepository {
     override suspend fun getLauncherData(): LauncherData {
@@ -76,6 +78,7 @@ internal class DefaultBackupRepository @Inject constructor(
     override suspend fun getAvailableContent(): AvailableContent = AvailableContent(
         eblanShortcutInfos = eblanShortcutInfoRepository.getEblanShortcutInfos(),
         eblanShortcutConfigs = eblanShortcutConfigRepository.getEblanShortcutConfigs(),
+        eblanAppWidgetProviderInfos = eblanAppWidgetProviderInfoRepository.getEblanAppWidgetProviderInfos(),
         aiIconsNames = aiIconsRepository.getAiIcons().mapTo(hashSetOf()) { currentAiIcons ->
             currentAiIcons.name
         },

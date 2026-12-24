@@ -22,6 +22,8 @@ import com.eblan.launcher.domain.model.grid.ApplicationInfoGridItem
 import com.eblan.launcher.domain.model.grid.FolderGridItem
 import com.eblan.launcher.domain.model.grid.ShortcutConfigGridItem
 import com.eblan.launcher.domain.model.grid.ShortcutInfoGridItem
+import com.eblan.launcher.domain.model.grid.UNBOUND_APP_WIDGET_ID
+import com.eblan.launcher.domain.model.grid.WidgetGridItem
 import com.eblan.launcher.domain.model.userdata.UserData
 import java.io.File
 
@@ -46,12 +48,13 @@ private class IconEntries {
 /**
  * Icons that belong to an application are left out, as the installed application provides them.
  *
- * @param includeApiKeys Must only be `true` for archives that never leave the private app storage.
+ * @param isPrivate Whether to include API keys and the ids that widgets have on this device. Must only be
+ * `true` for archives that never leave the private app storage.
  */
 internal fun createBackupArchive(
     launcherData: LauncherData,
     createdAt: Long,
-    includeApiKeys: Boolean,
+    isPrivate: Boolean,
 ): BackupArchive {
     val iconEntries = IconEntries()
     val gridItems = launcherData.gridItems
@@ -61,7 +64,7 @@ internal fun createBackupArchive(
         createdAt = createdAt,
         settings = backupJson.encodeToJsonObject(
             serializer = UserData.serializer(),
-            value = if (includeApiKeys) {
+            value = if (isPrivate) {
                 launcherData.userData
             } else {
                 launcherData.userData.withoutApiKeys()
@@ -103,15 +106,14 @@ internal fun createBackupArchive(
                 value = currentFolderGridItem.copy(icon = iconEntries.add(currentFolderGridItem.icon)),
             )
         },
-        widgets = gridItems.widgetGridItems.map { currentWidgetGridItem ->
-            WidgetBackup(
-                componentName = currentWidgetGridItem.componentName,
-                serialNumber = currentWidgetGridItem.serialNumber,
-                label = currentWidgetGridItem.label ?: currentWidgetGridItem.packageName,
-                associate = currentWidgetGridItem.associate,
-                page = currentWidgetGridItem.page,
-                startColumn = currentWidgetGridItem.startColumn,
-                startRow = currentWidgetGridItem.startRow,
+        widgetGridItems = gridItems.widgetGridItems.map { currentWidgetGridItem ->
+            backupJson.encodeToJsonObject(
+                serializer = WidgetGridItem.serializer(),
+                value = currentWidgetGridItem.copy(
+                    appWidgetId = if (isPrivate) currentWidgetGridItem.appWidgetId else UNBOUND_APP_WIDGET_ID,
+                    preview = null,
+                    icon = null,
+                ),
             )
         },
         applications = launcherData.eblanApplicationInfos.map { currentEblanApplicationInfo ->

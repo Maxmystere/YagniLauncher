@@ -22,6 +22,8 @@ import com.eblan.launcher.domain.common.EblanDispatchers
 import com.eblan.launcher.domain.model.backup.BackupSource
 import com.eblan.launcher.domain.model.backup.ImportBackupResult
 import com.eblan.launcher.domain.model.backup.LauncherData
+import com.eblan.launcher.domain.model.grid.UNBOUND_APP_WIDGET_ID
+import com.eblan.launcher.domain.model.grid.WidgetGridItem
 import com.eblan.launcher.domain.platform.AppWidgetHostWrapper
 import com.eblan.launcher.domain.platform.ContentResolverWrapper
 import com.eblan.launcher.domain.platform.FileManager
@@ -31,6 +33,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.int
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
@@ -38,6 +41,7 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.util.zip.ZipException
+import java.util.zip.ZipFile
 import javax.inject.Inject
 import kotlin.uuid.Uuid
 
@@ -132,20 +136,32 @@ class ImportBackupUseCase @Inject constructor(
             availableContent = backupRepository.getAvailableContent(),
             iconPaths = moveToCustomIcons(stagedIconFiles),
             restoreApiKeys = restoreApiKeys,
+            isWidgetBound = { currentWidgetGridItem ->
+                appWidgetHostWrapper.isAppWidgetIdBound(
+                    appWidgetId = currentWidgetGridItem.appWidgetId,
+                    componentName = currentWidgetGridItem.componentName,
+                )
+            },
         )
+        val previousSetupFile = getPreviousSetupFile(fileManager)
+        val undoableAppWidgetIds = readAppWidgetIds(previousSetupFile)
 
         backupRepository.replaceLauncherData(restoredLauncherData.launcherData)
 
         // Only now, so that a failed import does not lose the setup from before the last one.
         Files.move(
             savedSetupFile.toPath(),
-            getPreviousSetupFile(fileManager).toPath(),
+            previousSetupFile.toPath(),
             StandardCopyOption.REPLACE_EXISTING,
         )
 
-        restoredLauncherData.removedWidgetGridItems.forEach { currentWidgetGridItem ->
-            appWidgetHostWrapper.deleteAppWidgetId(currentWidgetGridItem.appWidgetId)
-        }
+        val restoredAppWidgetIds = restoredLauncherData.launcherData.appWidgetIds()
+
+        restoredAppWidgetIds.forEach(appWidgetHostWrapper::markAppWidgetSizeOutdated)
+
+        // Replaced widgets stay alive as long as undoing this import can bring them back.
+        (undoableAppWidgetIds - restoredAppWidgetIds - currentLauncherData.appWidgetIds())
+            .forEach(appWidgetHostWrapper::deleteAppWidgetId)
 
         return ImportBackupResult.Success(restoredLauncherData.summary)
     }
@@ -162,12 +178,31 @@ class ImportBackupUseCase @Inject constructor(
                 backupArchive = createBackupArchive(
                     launcherData = launcherData,
                     createdAt = System.currentTimeMillis(),
-                    includeApiKeys = true,
+                    isPrivate = true,
                 ),
             )
         }
 
         return setupFile
+    }
+
+    /** Reads the app widget ids that are only kept so that [previousSetupFile] can be restored. */
+    private fun readAppWidgetIds(previousSetupFile: File): Set<Int> = try {
+        ZipFile(previousSetupFile).use { currentZipFile ->
+            val json = currentZipFile.getInputStream(currentZipFile.getEntry(BACKUP_ENTRY_NAME))
+                .readBytes()
+                .decodeToString()
+
+            backupJson.decodeFromString(Backup.serializer(), json)
+                .widgetGridItems.orEmpty()
+                .mapNotNullTo(hashSetOf()) { currentJsonObject ->
+                    currentJsonObject[WidgetGridItem::appWidgetId.name]?.jsonPrimitive?.intOrNull
+                }
+        }
+    } catch (_: IOException) {
+        emptySet()
+    } catch (_: IllegalArgumentException) {
+        emptySet()
     }
 
     /** Files that end up unused, such as after a failure, are removed by the cache cleanup. */
@@ -190,3 +225,6 @@ class ImportBackupUseCase @Inject constructor(
         .jsonObject["version"]?.jsonPrimitive?.int
         ?: throw IllegalArgumentException("Missing version")
 }
+
+private fun LauncherData.appWidgetIds(): Set<Int> = gridItems.widgetGridItems
+    .mapTo(hashSetOf(), WidgetGridItem::appWidgetId) - UNBOUND_APP_WIDGET_ID

@@ -17,6 +17,12 @@
  */
 package com.eblan.launcher.domain.model.grid
 
+import kotlinx.serialization.Serializable
+
+/** The [WidgetGridItem.appWidgetId] of a widget that still has to be set up on this device. */
+const val UNBOUND_APP_WIDGET_ID = 0
+
+@Serializable
 data class WidgetGridItem(
     val id: String,
     val page: Int,

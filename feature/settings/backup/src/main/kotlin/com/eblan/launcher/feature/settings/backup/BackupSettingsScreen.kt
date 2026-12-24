@@ -56,6 +56,7 @@ import com.eblan.launcher.domain.model.backup.ImportBackupResult
 import com.eblan.launcher.domain.model.backup.ImportBackupSummary
 import com.eblan.launcher.feature.settings.backup.model.BackupOutcome
 import com.eblan.launcher.feature.settings.backup.model.BackupSettingsUiState
+import com.eblan.launcher.ui.local.LocalWidgetSetup
 import com.eblan.launcher.ui.settings.SettingsColumnItem
 import java.time.LocalDate
 import com.eblan.launcher.common.R as commonR
@@ -285,6 +286,11 @@ private fun OutcomeDialog(
 ) {
     val importBackupResult = (outcome as? BackupOutcome.Imported)?.importBackupResult
 
+    val hasWidgetsToSetUp = importBackupResult is ImportBackupResult.Success &&
+        importBackupResult.summary.widgetsToSetUp.isNotEmpty()
+
+    val widgetSetup = LocalWidgetSetup.current
+
     EblanDialog(onDismissRequest = onDismissRequest) {
         Text(
             text = when {
@@ -309,11 +315,21 @@ private fun OutcomeDialog(
             }
         }
 
-        TextButton(
-            modifier = Modifier.align(Alignment.End),
-            onClick = onDismissRequest,
-        ) {
-            Text(text = stringResource(commonR.string.okay))
+        Row(modifier = Modifier.align(Alignment.End)) {
+            TextButton(onClick = onDismissRequest) {
+                Text(text = stringResource(commonR.string.okay))
+            }
+
+            if (hasWidgetsToSetUp) {
+                TextButton(
+                    onClick = {
+                        onDismissRequest()
+                        widgetSetup(null)
+                    },
+                ) {
+                    Text(text = stringResource(R.string.set_up_widgets))
+                }
+            }
         }
     }
 }
@@ -341,6 +357,10 @@ private fun ImportBackupSummary.messages(): List<String> = listOfNotNull(
     labelList(
         title = stringResource(R.string.skipped_shortcuts),
         labels = skippedShortcuts,
+    ),
+    labelList(
+        title = stringResource(R.string.widgets_to_set_up),
+        labels = widgetsToSetUp,
     ),
     labelList(
         title = stringResource(R.string.missing_widgets),

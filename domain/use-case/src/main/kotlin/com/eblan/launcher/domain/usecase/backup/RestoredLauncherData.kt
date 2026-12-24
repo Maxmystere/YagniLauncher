@@ -34,10 +34,12 @@ import com.eblan.launcher.domain.model.grid.GridItemSettings
 import com.eblan.launcher.domain.model.grid.GridItems
 import com.eblan.launcher.domain.model.grid.ShortcutConfigGridItem
 import com.eblan.launcher.domain.model.grid.ShortcutInfoGridItem
+import com.eblan.launcher.domain.model.grid.UNBOUND_APP_WIDGET_ID
 import com.eblan.launcher.domain.model.grid.WidgetGridItem
 import com.eblan.launcher.domain.model.userdata.HomeSettings
 import com.eblan.launcher.domain.model.userdata.IconSource
 import com.eblan.launcher.domain.model.userdata.UserData
+import com.eblan.launcher.domain.model.widget.EblanAppWidgetProviderInfo
 import com.eblan.launcher.domain.usecase.util.PERSONAL_USER_SERIAL_NUMBER
 import com.eblan.launcher.domain.usecase.util.asGridItem
 import com.eblan.launcher.domain.usecase.util.emptyEblanAction
@@ -46,7 +48,6 @@ import com.eblan.launcher.domain.usecase.util.toGridItems
 
 internal data class RestoredLauncherData(
     val launcherData: LauncherData,
-    val removedWidgetGridItems: List<WidgetGridItem>,
     val summary: ImportBackupSummary,
 )
 
@@ -63,9 +64,9 @@ private data class PackageKey(
 /**
  * Builds the setup that results from restoring [backup] over [current].
  *
- * Items whose application or shortcut is not on this device are left out. Widgets cannot be restored,
- * so the current ones stay unless they no longer fit in the restored layout.
+ * Items whose application, shortcut, or widget is not on this device are left out.
  *
+ * @param isWidgetBound Whether the app widget id of a widget still works on this device.
  * @param restoreApiKeys Whether to use the API keys of [backup] instead of the current ones.
  * @param iconPaths The path of each restored icon by archive entry name.
  */
@@ -75,6 +76,7 @@ internal fun restoreLauncherData(
     availableContent: AvailableContent,
     iconPaths: Map<String, String>,
     restoreApiKeys: Boolean,
+    isWidgetBound: (WidgetGridItem) -> Boolean,
 ): RestoredLauncherData {
     val installedApplications = current.eblanApplicationInfos.associateBy { currentEblanApplicationInfo ->
         ApplicationKey(
@@ -234,12 +236,14 @@ internal fun restoreLauncherData(
     val topLevelGridItems = gridItemsWithoutWidgets.toGridItems().filter { currentGridItem ->
         currentGridItem.isTopLevel()
     }
-    val (keptWidgetGridItems, removedWidgetGridItems) = current.gridItems.widgetGridItems.partition { currentWidgetGridItem ->
-        currentWidgetGridItem.asGridItem().fitsIn(
-            homeSettings = userData.homeSettings,
-            gridItems = topLevelGridItems,
-        )
-    }
+    val restoredWidgets = restoreWidgets(
+        backup = backup,
+        currentWidgetGridItems = current.gridItems.widgetGridItems,
+        eblanAppWidgetProviderInfos = availableContent.eblanAppWidgetProviderInfos,
+        homeSettings = userData.homeSettings,
+        gridItems = topLevelGridItems,
+        isWidgetBound = isWidgetBound,
+    )
 
     val folderEblanApplicationInfos = backup.applicationFolders.parentsFirst(
         id = ApplicationFolderBackup::id,
@@ -263,7 +267,7 @@ internal fun restoreLauncherData(
     return RestoredLauncherData(
         launcherData = LauncherData(
             userData = userData,
-            gridItems = gridItemsWithoutWidgets.copy(widgetGridItems = keptWidgetGridItems),
+            gridItems = gridItemsWithoutWidgets.copy(widgetGridItems = restoredWidgets.widgetGridItems),
             eblanApplicationInfos = restoreEblanApplicationInfos(
                 backup = backup,
                 eblanApplicationInfos = current.eblanApplicationInfos,
@@ -293,15 +297,13 @@ internal fun restoreLauncherData(
                 }.distinct()
             },
         ),
-        removedWidgetGridItems = removedWidgetGridItems,
         summary = ImportBackupSummary(
             skippedApplications = skippedApplications.distinct(),
             skippedShortcuts = skippedShortcuts.distinct(),
-            missingWidgets = backup.widgets.filterNot { currentWidgetBackup ->
-                keptWidgetGridItems.any { currentWidgetGridItem ->
-                    currentWidgetBackup.isSameAs(currentWidgetGridItem)
-                }
-            }.map(WidgetBackup::label),
+            widgetsToSetUp = restoredWidgets.widgetGridItems.filter { currentWidgetGridItem ->
+                currentWidgetGridItem.appWidgetId == UNBOUND_APP_WIDGET_ID
+            }.map(WidgetGridItem::displayLabel),
+            missingWidgets = restoredWidgets.missingWidgets,
             areApiKeysRemoved = !restoreApiKeys && current.userData.apiKeys().zip(userData.apiKeys())
                 .any { (currentApiKey, restoredApiKey) ->
                     currentApiKey.isNotEmpty() && restoredApiKey.isEmpty()
@@ -310,6 +312,77 @@ internal fun restoreLauncherData(
         ),
     )
 }
+
+private data class RestoredWidgets(
+    val widgetGridItems: List<WidgetGridItem>,
+    val missingWidgets: List<String>,
+)
+
+private fun restoreWidgets(
+    backup: Backup,
+    currentWidgetGridItems: List<WidgetGridItem>,
+    eblanAppWidgetProviderInfos: List<EblanAppWidgetProviderInfo>,
+    homeSettings: HomeSettings,
+    gridItems: List<GridItem>,
+    isWidgetBound: (WidgetGridItem) -> Boolean,
+): RestoredWidgets {
+    val backupWidgetGridItems = backup.widgetGridItems
+
+    if (backupWidgetGridItems == null) {
+        // The first backups cannot restore widgets, so keep the current ones that still fit.
+        val keptWidgetGridItems = currentWidgetGridItems.filter { currentWidgetGridItem ->
+            currentWidgetGridItem.asGridItem().fitsIn(
+                homeSettings = homeSettings,
+                gridItems = gridItems,
+            )
+        }
+
+        return RestoredWidgets(
+            widgetGridItems = keptWidgetGridItems,
+            missingWidgets = backup.widgets.filterNot { currentWidgetBackup ->
+                keptWidgetGridItems.any { currentWidgetGridItem ->
+                    currentWidgetBackup.isSameAs(currentWidgetGridItem)
+                }
+            }.map(WidgetBackup::label),
+        )
+    }
+
+    val occupyingGridItems = gridItems.toMutableList()
+    val restorableWidgetGridItems = mutableListOf<WidgetGridItem>()
+    val missingWidgets = mutableListOf<String>()
+
+    decodeWidgetGridItems(
+        widgetGridItems = backupWidgetGridItems,
+        gridItemSettings = homeSettings.gridItemSettings,
+    ).forEach { currentWidgetGridItem ->
+        val eblanAppWidgetProviderInfo = eblanAppWidgetProviderInfos.find { currentEblanAppWidgetProviderInfo ->
+            currentEblanAppWidgetProviderInfo.componentName == currentWidgetGridItem.componentName &&
+                currentEblanAppWidgetProviderInfo.serialNumber == currentWidgetGridItem.serialNumber
+        }
+        val fits = currentWidgetGridItem.asGridItem().fitsIn(
+            homeSettings = homeSettings,
+            gridItems = occupyingGridItems,
+        )
+
+        if (eblanAppWidgetProviderInfo != null && fits) {
+            occupyingGridItems.add(currentWidgetGridItem.asGridItem())
+            restorableWidgetGridItems.add(currentWidgetGridItem.withProviderInfo(eblanAppWidgetProviderInfo))
+        } else {
+            missingWidgets.add(currentWidgetGridItem.displayLabel())
+        }
+    }
+
+    return RestoredWidgets(
+        widgetGridItems = reuseAppWidgetIds(
+            widgetGridItems = restorableWidgetGridItems,
+            currentWidgetGridItems = currentWidgetGridItems,
+            isBound = isWidgetBound,
+        ),
+        missingWidgets = missingWidgets,
+    )
+}
+
+private fun WidgetGridItem.displayLabel(): String = label ?: packageName
 
 private fun restoreUserData(
     backup: Backup,
