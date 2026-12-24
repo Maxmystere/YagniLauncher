@@ -71,6 +71,7 @@ import com.eblan.launcher.domain.model.userdata.BackgroundColor
 import com.eblan.launcher.domain.model.userdata.EblanActionType
 import com.eblan.launcher.domain.model.userdata.FolderPreviewStyle
 import com.eblan.launcher.domain.model.userdata.TextColor
+import com.eblan.launcher.feature.home.component.AppFolderIcon
 import com.eblan.launcher.feature.home.component.LayoutCoordinatesHolder
 import com.eblan.launcher.feature.home.component.PreviewFolderGridLayout
 import com.eblan.launcher.feature.home.component.captureGraphicsLayer
@@ -81,14 +82,18 @@ import com.eblan.launcher.feature.home.component.toImageBitmapOrNull
 import com.eblan.launcher.feature.home.model.Drag
 import com.eblan.launcher.feature.home.model.SharedElementKey
 import com.eblan.launcher.feature.home.util.LocalRecordAppLaunch
+import com.eblan.launcher.feature.home.util.getAppFolderAlpha
 import com.eblan.launcher.feature.home.util.getBackgroundColor
 import com.eblan.launcher.feature.home.util.getFolderBorderColor
 import com.eblan.launcher.feature.home.util.getGridItemBackgroundColor
+import com.eblan.launcher.feature.home.util.getGridItemLabel
 import com.eblan.launcher.feature.home.util.getGridItemTextColorFromBackgroundColor
 import com.eblan.launcher.feature.home.util.getHorizontalAlignment
+import com.eblan.launcher.feature.home.util.getOpenFolderEntry
 import com.eblan.launcher.feature.home.util.getTextColorFromBackgroundColor
 import com.eblan.launcher.feature.home.util.getVerticalArrangement
 import com.eblan.launcher.feature.home.util.handleEblanAction
+import com.eblan.launcher.feature.home.util.openAppFolderGridItem
 import com.eblan.launcher.ui.local.LocalLauncherApps
 import com.eblan.launcher.ui.local.LocalStatusBarManager
 import kotlinx.coroutines.launch
@@ -109,6 +114,7 @@ internal fun InteractiveFolderGridItem(
     startSlotSizePx: Float,
     showFolderGridItemMenu: Boolean,
     nestedFolderFirstPageGridItems: List<GridItem>?,
+    nestedAppFolderGridItem: GridItem?,
     nestedFolderColumns: Int,
     nestedFolderRows: Int,
     minCellWidthPx: Int,
@@ -344,6 +350,7 @@ internal fun InteractiveFolderGridItem(
                 isVisibleOverlay = isVisibleOverlay,
                 sharedElementKey = sharedElementKey,
                 nestedFolderFirstPageGridItems = nestedFolderFirstPageGridItems,
+                nestedAppFolderGridItem = nestedAppFolderGridItem,
                 nestedFolderColumns = nestedFolderColumns,
                 nestedFolderRows = nestedFolderRows,
                 hasShortcutHostPermission = hasShortcutHostPermission,
@@ -351,6 +358,7 @@ internal fun InteractiveFolderGridItem(
                 animations = animations,
                 isVisibleFolder = isVisibleFolder,
                 sharedTransitionScope = sharedTransitionScope,
+                sourceBounds = sourceBounds,
                 // Appearance and Styling
                 padding = padding,
                 iconSize = iconSize,
@@ -376,6 +384,7 @@ internal fun InteractiveFolderGridItem(
                 // Modifier
                 modifier = modifier,
                 // Callbacks
+                onDismiss = onDismiss,
                 onOpenAppDrawer = onOpenAppDrawer,
                 onUpsertFolderGridItemEntry = onUpsertFolderGridItemEntry,
                 onLongPressFolderGridItem = onLongPressFolderGridItem,
@@ -1002,6 +1011,7 @@ private fun InteractiveNestedFolderGridItem(
     isVisibleOverlay: Boolean,
     sharedElementKey: SharedElementKey,
     nestedFolderFirstPageGridItems: List<GridItem>?,
+    nestedAppFolderGridItem: GridItem?,
     nestedFolderColumns: Int,
     nestedFolderRows: Int,
     hasShortcutHostPermission: Boolean,
@@ -1009,6 +1019,7 @@ private fun InteractiveNestedFolderGridItem(
     animations: Boolean,
     isVisibleFolder: Boolean,
     sharedTransitionScope: SharedTransitionScope,
+    sourceBounds: Rect,
     // Appearance and Styling
     padding: Dp,
     iconSize: Dp,
@@ -1034,6 +1045,7 @@ private fun InteractiveNestedFolderGridItem(
     // Modifier
     modifier: Modifier = Modifier,
     // Callbacks
+    onDismiss: () -> Unit,
     onOpenAppDrawer: () -> Unit,
     onUpsertFolderGridItemEntry: (FolderEntry) -> Unit,
     onLongPressFolderGridItem: (
@@ -1056,7 +1068,43 @@ private fun InteractiveNestedFolderGridItem(
 
     val hasInteraction = isSelected && isVisibleOverlay
 
-    val textAlpha = if (hasInteraction) 0f else 1f
+    val label = nestedAppFolderGridItem?.let { getGridItemLabel(it.data) } ?: data.label
+
+    val appFolderAlpha = getAppFolderAlpha(
+        appFolderGridItem = nestedAppFolderGridItem,
+        hasShortcutHostPermission = hasShortcutHostPermission,
+    )
+
+    val openFolder: () -> Unit = {
+        onUpsertFolderGridItemEntry(
+            getOpenFolderEntry(
+                id = gridItem.id,
+                coordinatesHolder = coordinatesHolder,
+            ),
+        )
+    }
+
+    val currentOnTap by rememberUpdatedState {
+        if (nestedAppFolderGridItem != null) {
+            val isOpened = openAppFolderGridItem(
+                // Item Data
+                appFolderGridItem = nestedAppFolderGridItem,
+                hasShortcutHostPermission = hasShortcutHostPermission,
+                sourceBounds = sourceBounds,
+                // Android Context and Wrappers
+                context = context,
+                launcherApps = launcherApps,
+                // Callbacks
+                onRecordAppLaunch = onRecordAppLaunch,
+            )
+
+            if (isOpened) onDismiss()
+        } else {
+            openFolder()
+        }
+    }
+
+    val textAlpha = if (hasInteraction) 0f else appFolderAlpha
     val iconAlpha = if (hasInteraction || isVisibleFolder) 0f else 1f
     val icon = data.icon
     val iconImageRequest = remember(context, icon) {
@@ -1119,19 +1167,7 @@ private fun InteractiveNestedFolderGridItem(
                                 }
                             },
                             onTap = {
-                                val intOffset = coordinatesHolder.positionInRootOrZero()
-                                val intSize = coordinatesHolder.sizeOrZero()
-
-                                onUpsertFolderGridItemEntry(
-                                    FolderEntry(
-                                        id = gridItem.id,
-                                        x = intOffset.x,
-                                        y = intOffset.y,
-                                        width = intSize.width,
-                                        height = intSize.height,
-                                        isCloseFolder = false,
-                                    ),
-                                )
+                                currentOnTap()
                             },
                         )
                     }
@@ -1141,12 +1177,13 @@ private fun InteractiveNestedFolderGridItem(
             }
             .swipeGestures(
                 // State
-                enabled = !isInProgress,
+                enabled = !isInProgress && !isVisibleOverlay,
                 // Gestures
                 swipeDown = gridItem.swipeDown,
                 swipeUp = gridItem.swipeUp,
                 // Actions
                 onOpenAppDrawer = onOpenAppDrawer,
+                onSwipeUp = openFolder.takeIf { data.isAppFolder },
             ),
         horizontalAlignment = horizontalAlignment,
         verticalArrangement = verticalArrangement,
@@ -1166,7 +1203,17 @@ private fun InteractiveNestedFolderGridItem(
             .alpha(iconAlpha)
             .captureGraphicsLayer(graphicsLayer)
 
-        if (iconImageRequest != null) {
+        if (nestedAppFolderGridItem != null) {
+            AppFolderIcon(
+                // Item Data
+                appFolderGridItem = nestedAppFolderGridItem,
+                iconPackFilePaths = iconPackFilePaths,
+                hasShortcutHostPermission = hasShortcutHostPermission,
+                // Layout
+                iconSize = iconSize,
+                modifier = commonModifier,
+            )
+        } else if (iconImageRequest != null) {
             AsyncImage(
                 model = iconImageRequest,
                 contentDescription = null,
@@ -1224,17 +1271,19 @@ private fun InteractiveNestedFolderGridItem(
             }
         }
 
-        Text(
-            modifier = Modifier
-                .padding(textPadding)
-                .alpha(textAlpha),
-            text = data.label,
-            color = textColor,
-            textAlign = TextAlign.Center,
-            maxLines = maxLines,
-            fontSize = gridItemSettings.textSize.sp,
-            overflow = TextOverflow.Ellipsis,
-        )
+        if (label.isNotEmpty()) {
+            Text(
+                modifier = Modifier
+                    .padding(textPadding)
+                    .alpha(textAlpha),
+                text = label,
+                color = textColor,
+                textAlign = TextAlign.Center,
+                maxLines = maxLines,
+                fontSize = gridItemSettings.textSize.sp,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 

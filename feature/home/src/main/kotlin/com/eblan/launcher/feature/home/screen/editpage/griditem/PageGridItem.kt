@@ -19,6 +19,7 @@ package com.eblan.launcher.feature.home.screen.editpage.griditem
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import coil3.compose.AsyncImage
 import com.eblan.launcher.domain.model.folder.FolderPopup
@@ -33,6 +34,7 @@ import com.eblan.launcher.feature.home.util.getHorizontalAlignment
 import com.eblan.launcher.feature.home.util.getHorizontalArrangement
 import com.eblan.launcher.feature.home.util.getVerticalAlignment
 import com.eblan.launcher.feature.home.util.getVerticalArrangement
+import com.eblan.launcher.feature.home.util.withAppFolderVisuals
 
 @Composable
 internal fun PageGridItem(
@@ -139,7 +141,10 @@ internal fun PageGridItem(
                 gridItemSettings = currentGridItemSettings,
                 iconPackFilePaths = iconPackFilePaths,
                 hasShortcutHostPermission = hasShortcutHostPermission,
-                firstPageFolderGridItems = currentFolderPopup?.folderGridItemsByPage?.get(0),
+                firstPageFolderGridItems = remember(currentFolderPopup, folderPopupGridItems) {
+                    currentFolderPopup?.folderGridItemsByPage?.get(0)?.withAppFolderVisuals(folderPopupGridItems)
+                },
+                appFolderGridItem = currentFolderPopup?.appFolderGridItem,
                 folderColumns = currentFolderPopup?.columns ?: 0,
                 folderRows = currentFolderPopup?.rows ?: 0,
                 maxLines = maxLines,

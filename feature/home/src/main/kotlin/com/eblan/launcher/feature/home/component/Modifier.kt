@@ -22,9 +22,11 @@ import android.graphics.Rect
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.offset
@@ -85,6 +87,7 @@ internal fun Modifier.swipeGestures(
     swipeUp: EblanAction,
     // Actions
     onOpenAppDrawer: () -> Unit,
+    onSwipeUp: (() -> Unit)? = null,
 ): Modifier {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
@@ -94,9 +97,11 @@ internal fun Modifier.swipeGestures(
 
     val currentOnOpenAppDrawer by rememberUpdatedState(onOpenAppDrawer)
     val currentOnRecordAppLaunch by rememberUpdatedState(onRecordAppLaunch)
+    val currentOnSwipeUp by rememberUpdatedState(onSwipeUp)
 
     return if ((
-            swipeUp.eblanActionType != EblanActionType.None ||
+            onSwipeUp != null ||
+                swipeUp.eblanActionType != EblanActionType.None ||
                 swipeDown.eblanActionType != EblanActionType.None
             ) && enabled
     ) {
@@ -127,9 +132,22 @@ internal fun Modifier.swipeGestures(
                     scope.launch {
                         val lastSwipeY = swipeY.value
 
-                        swipeY.animateTo(0f)
+                        val customSwipeUp = currentOnSwipeUp.takeIf { lastSwipeY <= -maxSwipeY }
+
+                        swipeY.animateTo(
+                            targetValue = 0f,
+                            animationSpec = spring(
+                                stiffness = if (customSwipeUp != null) {
+                                    Spring.StiffnessHigh
+                                } else {
+                                    Spring.StiffnessMedium
+                                },
+                            ),
+                        )
 
                         when {
+                            customSwipeUp != null -> customSwipeUp()
+
                             lastSwipeY <= -maxSwipeY -> {
                                 handleEblanAction(
                                     // Action

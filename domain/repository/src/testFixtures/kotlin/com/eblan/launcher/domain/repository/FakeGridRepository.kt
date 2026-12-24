@@ -266,6 +266,7 @@ class FakeGridRepository(initialGridItems: GridItems) : GridRepository {
                 swipeDown = gridItem.swipeDown,
                 index = data.index,
                 folderId = data.folderId,
+                isAppFolder = data.isAppFolder,
             ),
         )
     }

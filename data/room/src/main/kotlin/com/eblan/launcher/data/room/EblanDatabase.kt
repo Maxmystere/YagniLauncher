@@ -124,6 +124,10 @@ import com.eblan.launcher.data.room.migration.Migration24To25
             from = 26,
             to = 27,
         ),
+        AutoMigration(
+            from = 27,
+            to = 28,
+        ),
     ],
 )
 internal abstract class EblanDatabase : RoomDatabase() {
@@ -162,7 +166,7 @@ internal abstract class EblanDatabase : RoomDatabase() {
     abstract fun aiIconsDao(): AiIconsDao
 
     companion object {
-        const val DATABASE_VERSION = 27
+        const val DATABASE_VERSION = 28
 
         private const val DATABASE_NAME = "Eblan.db"
 

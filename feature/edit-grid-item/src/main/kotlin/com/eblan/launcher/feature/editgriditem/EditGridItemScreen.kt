@@ -133,7 +133,7 @@ internal fun EditGridItemScreen(
                             else -> error("Unsupported Grid Item")
                         }
 
-                        Text(text = stringResource(commonR.string.edit, label))
+                        Text(text = stringResource(commonR.string.edit, label).trim())
                     },
                     navigationIcon = {
                         IconButton(onClick = onNavigateUp) {
@@ -313,6 +313,8 @@ private fun Success(
             doubleTap = gridItem.doubleTap,
             swipeUp = gridItem.swipeUp,
             swipeDown = gridItem.swipeDown,
+            // Swiping up on an app folder always opens the folder
+            isSwipeUpVisible = (gridItem.data as? GridItemData.Folder)?.isAppFolder != true,
             // Application Info
             eblanApplicationInfos = eblanApplicationInfos,
             // Action Callbacks
@@ -441,27 +443,29 @@ private fun EditFolder(
     var showEditLabelDialog by remember { mutableStateOf(false) }
     var showSelectApplicationsDialog by remember { mutableStateOf(false) }
 
-    EditCustomIcon(
-        gridItem = gridItem,
-        customIcon = data.icon,
-        iconTint = iconTint,
-        colorSource = colorSource,
-        customSeedColor = customSeedColor,
-        iconShape = iconShape,
-        theme = theme,
-        colorSchemeSettings = colorSchemeSettings,
-        modifier = modifier,
-        onResetGridItemCustomIcon = onResetGridItemCustomIcon,
-        onUpdateGridItemCustomIcon = onUpdateGridItemCustomIcon,
-        onUpdateGridItemCustomIconByteArray = onUpdateGridItemCustomIconByteArray,
-    )
+    if (!data.isAppFolder) {
+        EditCustomIcon(
+            gridItem = gridItem,
+            customIcon = data.icon,
+            iconTint = iconTint,
+            colorSource = colorSource,
+            customSeedColor = customSeedColor,
+            iconShape = iconShape,
+            theme = theme,
+            colorSchemeSettings = colorSchemeSettings,
+            modifier = modifier,
+            onResetGridItemCustomIcon = onResetGridItemCustomIcon,
+            onUpdateGridItemCustomIcon = onUpdateGridItemCustomIcon,
+            onUpdateGridItemCustomIconByteArray = onUpdateGridItemCustomIconByteArray,
+        )
+    }
 
     SettingsColumnItem(
         // Content
         title = stringResource(commonR.string.edit_label),
-        subtitle = data.label,
+        subtitle = data.label.ifEmpty { stringResource(commonR.string.none) },
         // Layout
-        shape = EblanShapes.middle,
+        shape = if (data.isAppFolder) EblanShapes.first else EblanShapes.middle,
         modifier = modifier,
         // Actions
         onClick = {
@@ -479,6 +483,24 @@ private fun EditFolder(
         // Actions
         onClick = {
             showSelectApplicationsDialog = true
+        },
+    )
+
+    SettingsSwitchItem(
+        // Content
+        title = stringResource(R.string.app_folder),
+        subtitle = stringResource(R.string.app_folder_description),
+        // State
+        checked = data.isAppFolder,
+        // Appearance
+        shape = EblanShapes.middle,
+        modifier = modifier,
+        // Callbacks
+        onClick = {
+            onUpdateGridItem(gridItem.copy(data = data.copy(isAppFolder = !data.isAppFolder)))
+        },
+        onCheckedChange = { currentIsAppFolder ->
+            onUpdateGridItem(gridItem.copy(data = data.copy(isAppFolder = currentIsAppFolder)))
         },
     )
 
@@ -795,8 +817,6 @@ private fun EditFolderLabelDialog(
 ) {
     var value by remember { mutableStateOf(label) }
 
-    var isError by remember { mutableStateOf(false) }
-
     EblanDialog(
         modifier = modifier,
         onDismissRequest = onDismissRequest,
@@ -810,19 +830,10 @@ private fun EditFolderLabelDialog(
             value = value,
             onValueChange = { currentFolderLabel ->
                 value = currentFolderLabel
-                isError = false
             },
             modifier = Modifier.fillMaxWidth(),
             label = {
                 Text(text = stringResource(commonR.string.label))
-            },
-            isError = isError,
-            supportingText = if (isError) {
-                {
-                    Text(text = stringResource(commonR.string.label_is_not_valid))
-                }
-            } else {
-                null
             },
         )
 
@@ -838,14 +849,9 @@ private fun EditFolderLabelDialog(
 
             TextButton(
                 onClick = {
-                    val trimmedValue = value.trim()
-                    if (trimmedValue.isNotEmpty()) {
-                        onUpdateLabel(trimmedValue)
+                    onUpdateLabel(value.trim())
 
-                        onDismissRequest()
-                    } else {
-                        isError = true
-                    }
+                    onDismissRequest()
                 },
             ) {
                 Text(text = stringResource(commonR.string.update))
