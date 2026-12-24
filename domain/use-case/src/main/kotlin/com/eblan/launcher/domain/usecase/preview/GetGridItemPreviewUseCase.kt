@@ -63,16 +63,23 @@ class GetGridItemPreviewUseCase @Inject constructor(
             currentGridItem.id == id
         } ?: return@combine null
 
-        val folderPopup = gridItems.asPreviewFolders(
+        val folderPopups = gridItems.asPreviewFolders(
             maxFolderColumns = userData.folderSettings.maxFolderColumns,
             maxFolderRows = userData.folderSettings.maxFolderRows,
-        )[id]
+        )
+
+        val folderPopup = folderPopups[id]
 
         val appFolderGridItem = folderPopup?.appFolderGridItem
 
+        // App folders in this folder look like their first item too
+        val folderGridItems = folderPopup?.folderGridItems.orEmpty().map { currentGridItem ->
+            folderPopups[currentGridItem.id]?.appFolderGridItem ?: currentGridItem
+        }
+
         val iconPackFilePaths = getIconPackFilePaths(
             activeIconSource = userData.iconsSettings.activeIconSource,
-            componentNames = (folderPopup?.folderGridItems.orEmpty() + gridItem).mapNotNull { currentGridItem ->
+            componentNames = (folderGridItems + gridItem).mapNotNull { currentGridItem ->
                 (currentGridItem.data as? GridItemData.ApplicationInfo)?.componentName
             },
             fileManager = fileManager,
@@ -87,8 +94,8 @@ class GetGridItemPreviewUseCase @Inject constructor(
                 else -> userData.homeSettings.gridItemSettings
             },
             isInFolder = !gridItem.isTopLevel(),
-            folderPreviewItems = folderPopup?.folderGridItems?.takeIf {
-                appFolderGridItem == null && folderPopup.folderGridItem.icon == null
+            folderPreviewItems = folderGridItems.takeIf {
+                folderPopup != null && appFolderGridItem == null && folderPopup.folderGridItem.icon == null
             }?.map { currentGridItem ->
                 currentGridItem.asPreviewItem(iconPackFilePaths)
             },
@@ -99,6 +106,8 @@ class GetGridItemPreviewUseCase @Inject constructor(
 private fun GridItem.asPreviewItem(iconPackFilePaths: Map<String, String?>): PreviewItem {
     val componentName = (data as? GridItemData.ApplicationInfo)?.componentName
 
+    val shortcutInfo = data as? GridItemData.ShortcutInfo
+
     return PreviewItem(
         id = id,
         componentName = componentName,
@@ -107,5 +116,7 @@ private fun GridItem.asPreviewItem(iconPackFilePaths: Map<String, String?>): Pre
             data = data,
             iconPackFilePath = iconPackFilePaths[componentName],
         ),
+        badgeIcon = shortcutInfo?.eblanApplicationInfoIcon,
+        isAvailable = shortcutInfo?.isEnabled ?: true,
     )
 }

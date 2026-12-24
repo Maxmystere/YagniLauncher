@@ -19,6 +19,7 @@ package com.eblan.launcher.domain.grid
 
 import com.eblan.launcher.domain.model.grid.GridItemData
 
+/** Returns the path of the icon that a grid item shows, or `null` when it has none. */
 fun getGridItemIconPath(
     data: GridItemData,
     iconPackFilePath: String? = null,
@@ -43,6 +44,7 @@ fun getGridItemIconPath(
     is GridItemData.Widget -> data.icon
 }
 
+/** Returns the label that a grid item shows, or `null` when it has none. */
 fun getGridItemLabel(data: GridItemData): String? = when (data) {
     is GridItemData.ApplicationInfo -> getLabel(
         customLabel = data.customLabel,
@@ -66,11 +68,13 @@ fun getGridItemLabel(data: GridItemData): String? = when (data) {
     is GridItemData.Widget -> data.label
 }
 
+/** Returns [customLabel] when the user set one, or else [label]. */
 fun getLabel(
     customLabel: String?,
     label: String,
 ): String = customLabel ?: label
 
+/** Returns the custom icon when the user set one, or else the one of the active icon source, or else [icon]. */
 fun getIconPath(
     iconPackFilePath: String?,
     customIcon: String?,

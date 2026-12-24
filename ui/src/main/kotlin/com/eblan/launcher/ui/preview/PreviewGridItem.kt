@@ -19,6 +19,7 @@ package com.eblan.launcher.ui.preview
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,11 +33,14 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -77,7 +81,7 @@ fun GridItemPreviewRow(
             horizontalArrangement = Arrangement.Center,
         ) {
             previewItems.take(count).forEach { currentPreviewItem ->
-                GridItemPreview(
+                PreviewGridItem(
                     label = currentPreviewItem.label,
                     gridItemSettings = gridItemSettings,
                     textColor = textColor,
@@ -95,7 +99,7 @@ fun GridItemPreviewRow(
 
 /** Shows an item like the home screen and the app drawer do. */
 @Composable
-fun GridItemPreview(
+fun PreviewGridItem(
     // Item Data
     label: String,
     gridItemSettings: GridItemSettings,
@@ -148,39 +152,64 @@ fun GridItemPreview(
     )
 }
 
-/** Shows the icon of [previewItem], or a folder when it has none. */
+/**
+ * Shows the icon of [previewItem], or a folder when it has none.
+ *
+ * @param badgeSize The size of the badge that shortcuts have, or `null` to leave it out.
+ */
 @Composable
 fun PreviewItemIcon(
     previewItem: PreviewItem,
     modifier: Modifier = Modifier,
+    badgeSize: Dp? = null,
     folderTint: Color = LocalContentColor.current,
+) {
+    Box(modifier = modifier.alpha(if (previewItem.isAvailable) 1f else 0.3f)) {
+        if (previewItem.icon == null && previewItem.componentName == null) {
+            Icon(
+                modifier = Modifier.matchParentSize(),
+                imageVector = EblanLauncherIcons.Folder,
+                contentDescription = null,
+                tint = folderTint,
+            )
+        } else {
+            FileIcon(
+                path = previewItem.icon,
+                modifier = Modifier.matchParentSize(),
+            )
+        }
+
+        if (badgeSize != null && previewItem.badgeIcon != null) {
+            FileIcon(
+                path = previewItem.badgeIcon,
+                modifier = Modifier
+                    .size(badgeSize)
+                    .align(Alignment.BottomEnd),
+            )
+        }
+    }
+}
+
+@Composable
+private fun FileIcon(
+    path: String?,
+    modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
 
-    val icon = previewItem.icon
-
-    if (icon == null && previewItem.componentName == null) {
-        Icon(
-            modifier = modifier,
-            imageVector = EblanLauncherIcons.Folder,
-            contentDescription = null,
-            tint = folderTint,
-        )
-    } else {
-        val imageRequest = remember(
-            key1 = context,
-            key2 = icon,
-        ) {
-            ImageRequest.Builder(context)
-                .data(icon)
-                .addLastModifiedToFileCacheKey(true)
-                .build()
-        }
-
-        AsyncImage(
-            model = imageRequest,
-            contentDescription = null,
-            modifier = modifier,
-        )
+    val imageRequest = remember(
+        key1 = context,
+        key2 = path,
+    ) {
+        ImageRequest.Builder(context)
+            .data(path)
+            .addLastModifiedToFileCacheKey(true)
+            .build()
     }
+
+    AsyncImage(
+        model = imageRequest,
+        contentDescription = null,
+        modifier = modifier,
+    )
 }

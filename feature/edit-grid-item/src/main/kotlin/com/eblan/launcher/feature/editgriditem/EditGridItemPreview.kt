@@ -37,12 +37,13 @@ import com.eblan.launcher.domain.model.userdata.FolderSettings
 import com.eblan.launcher.domain.model.userdata.HomeSettings
 import com.eblan.launcher.domain.model.userdata.Theme
 import com.eblan.launcher.ui.preview.FolderIconPreview
-import com.eblan.launcher.ui.preview.GridItemPreview
+import com.eblan.launcher.ui.preview.PreviewGridItem
 import com.eblan.launcher.ui.preview.PreviewItemIcon
 import com.eblan.launcher.ui.preview.getHomeCellSizes
 import com.eblan.launcher.ui.preview.getPreviewTextColor
 import com.eblan.launcher.ui.preview.getPreviewTextColorOnBackground
 import com.eblan.launcher.ui.util.getBackgroundColor
+import com.eblan.launcher.ui.util.getTextColorFromBackgroundColor
 import com.eblan.launcher.ui.util.produceHomeTextColorState
 
 /** Shows the edited item like the home screen does, or like the open folder that contains it. */
@@ -93,7 +94,7 @@ internal fun EditGridItemPreview(
         // Keeps the height while the preview loads
         Box(modifier = Modifier.size(size)) {
             if (gridItemPreview != null) {
-                GridItemPreview(
+                PreviewGridItem(
                     // Item Data
                     label = gridItemPreview.previewItem.label,
                     gridItemSettings = if (isInFolder) {
@@ -128,11 +129,24 @@ internal fun EditGridItemPreview(
                             previewItems = folderPreviewItems,
                             folderSettings = folderSettings,
                             modifier = currentModifier,
+                            folderTint = getTextColorFromBackgroundColor(
+                                // Background Color
+                                backgroundColor = folderSettings.folderBackgroundColor,
+                                customBackgroundColor = folderSettings.customFolderBackgroundColor,
+                                // Text Color
+                                textColor = gridItemPreview.gridItemSettings.textColor,
+                                customTextColor = gridItemPreview.gridItemSettings.customTextColor,
+                                systemCustomTextColor = systemCustomTextColor,
+                                systemTextColor = systemTextColor,
+                                // Default Color
+                                defaultColor = MaterialTheme.colorScheme.onSurface,
+                            ),
                         )
                     } else {
                         PreviewItemIcon(
                             previewItem = gridItemPreview.previewItem,
                             modifier = currentModifier,
+                            badgeSize = (gridItemPreview.gridItemSettings.iconSize * 0.25f).dp,
                         )
                     }
                 }

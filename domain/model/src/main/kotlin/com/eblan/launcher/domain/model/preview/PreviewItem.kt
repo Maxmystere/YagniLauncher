@@ -22,10 +22,14 @@ package com.eblan.launcher.domain.model.preview
  *
  * @property componentName The application of this item, or `null` when it is not an application.
  * @property icon The path of the icon that the home screen shows, or `null` when there is none.
+ * @property badgeIcon The path of the icon of the application that a shortcut belongs to.
+ * @property isAvailable Whether the item can be opened. The home screen fades the ones that cannot.
  */
 data class PreviewItem(
     val id: String,
     val componentName: String?,
     val label: String,
     val icon: String?,
+    val badgeIcon: String? = null,
+    val isAvailable: Boolean = true,
 )

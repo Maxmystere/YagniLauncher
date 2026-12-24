@@ -19,6 +19,7 @@ package com.eblan.launcher.feature.settings.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -148,6 +149,14 @@ private fun Success(
     val scrollState = rememberScrollState()
 
     val systemTextColor by produceHomeTextColorState(theme)
+
+    val dockPreview: @Composable BoxScope.() -> Unit = {
+        DockPreview(
+            previewItems = previewItems,
+            homeSettings = homeSettings,
+            systemTextColor = systemTextColor,
+        )
+    }
 
     Column(
         modifier = modifier
@@ -342,13 +351,7 @@ private fun Success(
 
         SettingsPreviewGroup(
             scrollState = scrollState,
-            preview = {
-                DockPreview(
-                    previewItems = previewItems,
-                    homeSettings = homeSettings,
-                    systemTextColor = systemTextColor,
-                )
-            },
+            preview = dockPreview,
         ) {
             SettingsCategoryText(text = stringResource(R.string.dock))
 
@@ -503,13 +506,7 @@ private fun Success(
 
         SettingsPreviewGroup(
             scrollState = scrollState,
-            preview = {
-                DockPreview(
-                    previewItems = previewItems,
-                    homeSettings = homeSettings,
-                    systemTextColor = systemTextColor,
-                )
-            },
+            preview = dockPreview,
         ) {
             GridItemSettings(
                 // Grid item

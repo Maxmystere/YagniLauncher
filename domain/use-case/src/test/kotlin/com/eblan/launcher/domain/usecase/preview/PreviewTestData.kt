@@ -24,6 +24,7 @@ import com.eblan.launcher.domain.model.grid.Associate
 import com.eblan.launcher.domain.model.grid.FolderGridItem
 import com.eblan.launcher.domain.model.grid.GridItemSettings
 import com.eblan.launcher.domain.model.grid.GridItems
+import com.eblan.launcher.domain.model.grid.ShortcutInfoGridItem
 import com.eblan.launcher.domain.model.userdata.AppDrawerSettings
 import com.eblan.launcher.domain.model.userdata.AppDrawerSortBy
 import com.eblan.launcher.domain.model.userdata.AppDrawerSortOrder
@@ -167,11 +168,12 @@ internal fun File.createIconPackFile(
 
 internal fun getPreviewGridItems(
     applicationInfoGridItems: List<ApplicationInfoGridItem> = emptyList(),
+    shortcutInfoGridItems: List<ShortcutInfoGridItem> = emptyList(),
     folderGridItems: List<FolderGridItem> = emptyList(),
 ): GridItems = GridItems(
     applicationInfoGridItems = applicationInfoGridItems,
     widgetGridItems = emptyList(),
-    shortcutInfoGridItems = emptyList(),
+    shortcutInfoGridItems = shortcutInfoGridItems,
     shortcutConfigGridItems = emptyList(),
     folderGridItems = folderGridItems,
 )

@@ -22,6 +22,7 @@ import com.eblan.launcher.domain.model.getGridItemSettings
 import com.eblan.launcher.domain.model.grid.ApplicationInfoGridItem
 import com.eblan.launcher.domain.model.grid.Associate
 import com.eblan.launcher.domain.model.grid.FolderGridItem
+import com.eblan.launcher.domain.model.grid.ShortcutInfoGridItem
 import com.eblan.launcher.domain.model.preview.GridItemPreview
 import com.eblan.launcher.domain.model.preview.PreviewItem
 import com.eblan.launcher.domain.repository.FakeGridRepository
@@ -92,6 +93,41 @@ class GetGridItemPreviewUseCaseTest {
     }
 
     @Test
+    fun `an app folder in a folder looks like its first item`() = runTest {
+        val gridItemPreview = getGridItemPreview(
+            applicationInfoGridItems = listOf(
+                getPreviewApplicationInfoGridItem(
+                    componentName = "nested",
+                    icon = "icon of nested",
+                    index = 0,
+                    folderId = NESTED_FOLDER_ID,
+                ),
+            ),
+            folderGridItems = listOf(
+                getFolderGridItem(),
+                getFolderGridItem(isAppFolder = true).copy(
+                    id = NESTED_FOLDER_ID,
+                    index = 0,
+                    folderId = FOLDER_ID,
+                ),
+            ),
+        )
+
+        assertEquals(listOf("icon of nested"), gridItemPreview?.folderPreviewItems?.map(PreviewItem::icon))
+    }
+
+    @Test
+    fun `a shortcut shows the app it belongs to and whether it can be opened`() = runTest {
+        val previewItem = getGridItemPreview(
+            id = "shortcut",
+            shortcutInfoGridItems = listOf(getShortcutInfoGridItem(isEnabled = false)),
+        )?.previewItem
+
+        assertEquals("app icon", previewItem?.badgeIcon)
+        assertEquals(false, previewItem?.isAvailable)
+    }
+
+    @Test
     fun `an item on the home screen uses the settings of the home screen`() = runTest {
         assertEquals(HOME_ICON_SIZE, getApplicationInfoGridItemPreview().gridItemSettings.iconSize)
     }
@@ -155,6 +191,7 @@ class GetGridItemPreviewUseCaseTest {
                 folderId = FOLDER_ID,
             ),
         ),
+        shortcutInfoGridItems: List<ShortcutInfoGridItem> = emptyList(),
         folderGridItems: List<FolderGridItem> = emptyList(),
     ): GridItemPreview? = GetGridItemPreviewUseCase(
         userDataRepository = FakeUserDataRepository(
@@ -166,6 +203,7 @@ class GetGridItemPreviewUseCaseTest {
         gridRepository = FakeGridRepository(
             getPreviewGridItems(
                 applicationInfoGridItems = applicationInfoGridItems,
+                shortcutInfoGridItems = shortcutInfoGridItems,
                 folderGridItems = folderGridItems,
             ),
         ),
@@ -197,8 +235,36 @@ class GetGridItemPreviewUseCaseTest {
         isAppFolder = isAppFolder,
     )
 
+    private fun getShortcutInfoGridItem(isEnabled: Boolean) = ShortcutInfoGridItem(
+        id = "shortcut",
+        page = 0,
+        startColumn = 0,
+        startRow = 0,
+        columnSpan = 1,
+        rowSpan = 1,
+        associate = Associate.Grid,
+        shortcutId = "shortcut",
+        packageName = "com.example",
+        shortLabel = "Shortcut",
+        longLabel = "Shortcut",
+        icon = "shortcut icon",
+        override = false,
+        serialNumber = 0L,
+        isEnabled = isEnabled,
+        eblanApplicationInfoIcon = "app icon",
+        customIcon = null,
+        customShortLabel = null,
+        gridItemSettings = getGridItemSettings(),
+        doubleTap = getEblanAction(),
+        swipeUp = getEblanAction(),
+        swipeDown = getEblanAction(),
+        index = -1,
+        folderId = null,
+    )
+
     private companion object {
         const val FOLDER_ID = "folder"
+        const val NESTED_FOLDER_ID = "nested folder"
         const val HOME_ICON_SIZE = 41
         const val DOCK_ICON_SIZE = 42
         const val OWN_ICON_SIZE = 43

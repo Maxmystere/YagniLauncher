@@ -21,10 +21,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,14 +34,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.eblan.launcher.domain.grid.getPageIndicatorHeight
 import com.eblan.launcher.domain.model.preview.PreviewItem
 import com.eblan.launcher.domain.model.userdata.HomeSettings
 import com.eblan.launcher.domain.model.userdata.TextColor
 import com.eblan.launcher.ui.component.PageIndicator
-import com.eblan.launcher.ui.preview.GridItemPreview
 import com.eblan.launcher.ui.preview.GridItemPreviewRow
+import com.eblan.launcher.ui.preview.PreviewGridItem
 import com.eblan.launcher.ui.preview.PreviewItemIcon
 import com.eblan.launcher.ui.preview.getHomeCellSizes
 import com.eblan.launcher.ui.preview.getPreviewTextColor
@@ -70,7 +73,11 @@ internal fun HomeGridItemPreview(
     )
 }
 
-/** Shows the first row of the dock, or only the wallpaper when the dock is disabled. */
+/**
+ * Shows the first row of the dock and the navigation bar area below it.
+ *
+ * Only the wallpaper is visible when the dock is disabled.
+ */
 @Composable
 internal fun DockPreview(
     previewItems: List<PreviewItem>,
@@ -83,16 +90,21 @@ internal fun DockPreview(
     // The height stays the same when the dock gets disabled, so that the settings do not move
     val dockHeight = getHomeCellSizes(homeSettings.copy(enableDock = true)).dock.height
 
+    val navigationBarHeight = with(LocalDensity.current) {
+        WindowInsets.systemBars.getBottom(this).toDp()
+    }
+
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(dockHeight),
+            .height(dockHeight + navigationBarHeight),
     ) {
         if (homeSettings.enableDock) {
             Spacer(
                 modifier = Modifier
                     .matchParentSize()
                     .padding(homeSettings.dockPadding.dp)
+                    .padding(bottom = if (homeSettings.addDockBottomPadding) navigationBarHeight else 0.dp)
                     .background(
                         color = getBackgroundColor(
                             backgroundColor = homeSettings.dockBackgroundColor,
@@ -107,7 +119,11 @@ internal fun DockPreview(
                     ),
             )
 
-            Row(modifier = Modifier.fillMaxSize()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(bottom = navigationBarHeight),
+            ) {
                 repeat(homeSettings.dockColumns) { index ->
                     Box(
                         modifier = Modifier
@@ -115,7 +131,7 @@ internal fun DockPreview(
                             .fillMaxSize(),
                     ) {
                         previewItems.getOrNull(index)?.let { currentPreviewItem ->
-                            GridItemPreview(
+                            PreviewGridItem(
                                 // Item Data
                                 label = currentPreviewItem.label,
                                 gridItemSettings = dockGridItemSettings,

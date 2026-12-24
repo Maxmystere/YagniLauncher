@@ -101,16 +101,13 @@ fun SettingsPreviewGroup(
 
 /** Shows the wallpaper of the device behind [content]. */
 @Composable
-private fun WallpaperBox(
-    modifier: Modifier = Modifier,
-    content: @Composable BoxScope.() -> Unit,
-) {
+private fun WallpaperBox(content: @Composable BoxScope.() -> Unit) {
     val windowHeight = with(LocalDensity.current) {
         LocalWindowInfo.current.containerSize.height.toDp()
     }
 
     Box(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             // Keeps touches away from the settings that scroll below the preview
             .pointerInput(Unit) {}

@@ -18,7 +18,11 @@
 package com.eblan.launcher.feature.settings.appdrawer
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -50,7 +54,12 @@ internal fun AppDrawerPreview(
 
     val windowSize = LocalWindowInfo.current.containerSize
 
+    val windowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+
     val cellSize = with(LocalDensity.current) {
+        val pageHeight = windowSize.height - windowInsets.getTop(this) - windowInsets.getBottom(this) -
+            SEARCH_BAR_HEIGHT.roundToPx()
+
         when (appDrawerSettings.appDrawerType) {
             AppDrawerType.Vertical -> DpSize(
                 width = (windowSize.width / appDrawerSettings.appDrawerColumns).toDp(),
@@ -59,7 +68,7 @@ internal fun AppDrawerPreview(
 
             AppDrawerType.Horizontal -> DpSize(
                 width = (windowSize.width / appDrawerSettings.horizontalAppDrawerColumns).toDp(),
-                height = (windowSize.height / appDrawerSettings.horizontalAppDrawerRows).toDp(),
+                height = (pageHeight / appDrawerSettings.horizontalAppDrawerRows).toDp(),
             )
         }
     }
@@ -89,3 +98,6 @@ internal fun AppDrawerPreview(
             ),
     )
 }
+
+/** About the height of the search bar and the space around it. */
+private val SEARCH_BAR_HEIGHT = 80.dp

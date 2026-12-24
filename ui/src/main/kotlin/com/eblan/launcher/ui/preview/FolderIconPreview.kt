@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.eblan.launcher.domain.grid.getGridDimension
 import com.eblan.launcher.domain.model.preview.PreviewItem
@@ -33,12 +34,17 @@ import com.eblan.launcher.ui.component.PreviewFolderGridLayout
 import com.eblan.launcher.ui.util.getBackgroundColor
 import com.eblan.launcher.ui.util.getFolderBorderColor
 
-/** Shows a closed folder that contains [previewItems], like the home screen does. */
+/**
+ * Shows a closed folder that contains [previewItems], like the home screen does.
+ *
+ * @param folderTint The color of folders without an icon in this folder.
+ */
 @Composable
 fun FolderIconPreview(
     previewItems: List<PreviewItem>,
     folderSettings: FolderSettings,
     modifier: Modifier = Modifier,
+    folderTint: Color = MaterialTheme.colorScheme.onSurface,
 ) {
     val (columns, rows) = getGridDimension(
         count = previewItems.size,
@@ -82,6 +88,7 @@ fun FolderIconPreview(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(1.dp),
+                    folderTint = folderTint,
                 )
             },
         )

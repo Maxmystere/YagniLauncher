@@ -17,11 +17,12 @@
  */
 package com.eblan.launcher.feature.settings.folder
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
@@ -42,9 +43,12 @@ internal fun FolderSettingsPreview(
 ) {
     val density = LocalDensity.current
 
-    val scale = (FOLDER_PREVIEW_SIZE / gridItemSettings.iconSize.coerceAtLeast(1)).coerceAtLeast(1f)
+    BoxWithConstraints(
+        modifier = modifier.padding(EblanSpacing.large),
+        contentAlignment = Alignment.Center,
+    ) {
+        val scale = minOf(FOLDER_PREVIEW_SIZE, maxHeight) / gridItemSettings.iconSize.coerceAtLeast(1).dp
 
-    Box(modifier = modifier.padding(EblanSpacing.large)) {
         CompositionLocalProvider(
             LocalDensity provides Density(
                 density = density.density * scale,
@@ -62,4 +66,4 @@ internal fun FolderSettingsPreview(
     }
 }
 
-private const val FOLDER_PREVIEW_SIZE = 120f
+private val FOLDER_PREVIEW_SIZE = 120.dp
