@@ -17,12 +17,14 @@
  */
 package com.eblan.launcher.platform.widgetmanager
 
+import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.LauncherApps
 import android.content.pm.PackageManager
+import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
 import android.os.UserHandle
@@ -41,6 +43,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
 import javax.inject.Inject
+import kotlin.math.roundToInt
 
 /** A private widget option, set while the sizes in the other options may be wrong. */
 internal const val OPTION_SIZE_OUTDATED = "com.eblan.launcher.SIZE_OUTDATED"
@@ -88,10 +91,6 @@ internal class DefaultAppWidgetManagerWrapper @Inject constructor(
         Bundle.EMPTY,
     )
 
-    override fun updateAppWidgetOptions(appWidgetId: Int, options: Bundle) {
-        appWidgetManager.updateAppWidgetOptions(appWidgetId, options)
-    }
-
     override fun isAppWidgetSizeOutdated(appWidgetId: Int): Boolean {
         val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
 
@@ -104,13 +103,23 @@ internal class DefaultAppWidgetManagerWrapper @Inject constructor(
         width: Int,
         height: Int,
     ) {
+        val padding = appWidgetManager.getAppWidgetInfo(appWidgetId)?.provider?.let { provider ->
+            AppWidgetHostView.getDefaultPaddingForWidget(context, provider, null)
+        } ?: Rect()
+
+        val density = context.resources.displayMetrics.density
+
+        val contentWidth = (width - (padding.left + padding.right) / density).roundToInt().coerceAtLeast(1)
+
+        val contentHeight = (height - (padding.top + padding.bottom) / density).roundToInt().coerceAtLeast(1)
+
         appWidgetManager.updateAppWidgetOptions(
             appWidgetId,
             Bundle().apply {
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, width)
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, height)
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, width)
-                putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, height)
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, contentWidth)
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, contentHeight)
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, contentWidth)
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, contentHeight)
                 putBoolean(OPTION_SIZE_OUTDATED, false)
             },
         )

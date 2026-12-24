@@ -423,6 +423,8 @@ internal fun PagerScreen(
             columns = homeSettings.columns,
             density = density,
             rows = homeSettings.rows,
+            dockColumns = homeSettings.dockColumns,
+            dockRows = homeSettings.dockRows,
             safeDrawingWidth = safeDrawingWidth,
             safeDrawingHeight = safeDrawingHeight,
             dockHeightPx = dockHeightPx,
@@ -687,6 +689,8 @@ internal fun PagerScreen(
             // Grid and Layout Configuration
             columns = homeSettings.columns,
             rows = homeSettings.rows,
+            dockColumns = homeSettings.dockColumns,
+            dockRows = homeSettings.dockRows,
             safeDrawingHeight = safeDrawingHeight,
             safeDrawingWidth = safeDrawingWidth,
             dockHeightPx = dockHeightPx,

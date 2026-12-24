@@ -23,6 +23,14 @@ plugins {
 
 android {
     namespace = "com.eblan.launcher.feature.home"
+
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+}
+
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
 }
 
 dependencies {
@@ -38,4 +46,10 @@ dependencies {
     implementation(libs.accompanist.permissions)
     implementation(libs.androidx.core.core)
     implementation(libs.material.kolor.core)
+
+    // Tests
+    testImplementation(testFixtures(projects.domain.model))
+    testImplementation(libs.junit.jupiter)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testRuntimeOnly(libs.junit.platform.launcher)
 }

@@ -17,17 +17,14 @@
  */
 package com.eblan.launcher.feature.home.util
 
-import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Rect
 import android.net.Uri
-import android.os.Bundle
 import android.os.Process.myUserHandle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -40,8 +37,6 @@ import com.eblan.launcher.domain.model.userdata.EblanActionType
 import com.eblan.launcher.platform.launcherapps.AndroidLauncherAppsWrapper
 import com.eblan.launcher.platform.statusbarmanager.AndroidStatusBarManagerWrapper
 import com.eblan.launcher.platform.usermanager.AndroidUserManagerWrapper
-import com.eblan.launcher.platform.widgetmanager.AndroidAppWidgetManagerWrapper
-import kotlin.math.roundToInt
 
 internal val DRAG_HANDLE_SIZE = 30.dp
 
@@ -104,85 +99,6 @@ internal fun getVerticalAlignment(verticalAlignment: VerticalAlignment): Alignme
     VerticalAlignment.Top -> Alignment.Top
     VerticalAlignment.CenterVertically -> Alignment.CenterVertically
     VerticalAlignment.Bottom -> Alignment.Bottom
-}
-
-internal fun updateAppWidgetOptions(
-    // Manager
-    androidAppWidgetManagerWrapper: AndroidAppWidgetManagerWrapper,
-    // Widget Data
-    appWidgetId: Int,
-    minResizeWidth: Int,
-    minResizeHeight: Int,
-    maxResizeWidth: Int,
-    maxResizeHeight: Int,
-    // Dimensions
-    width: Int,
-    height: Int,
-    density: Density,
-    columns: Int,
-    rows: Int,
-    gridWidth: Int,
-    gridHeight: Int,
-    startColumn: Int,
-    startRow: Int,
-) {
-    val cellWidthPx = gridWidth.toFloat() / columns
-    val cellHeightPx = gridHeight.toFloat() / rows
-
-    val maxSpanColumns = (columns - startColumn).coerceAtLeast(1)
-    val maxSpanRows = (rows - startRow).coerceAtLeast(1)
-
-    val maxWidthByGridPx = (maxSpanColumns * cellWidthPx).roundToInt()
-    val maxHeightByGridPx = (maxSpanRows * cellHeightPx).roundToInt()
-
-    val maxWidthByGridDp = with(density) { maxWidthByGridPx.toDp().value.roundToInt() }
-    val maxHeightByGridDp = with(density) { maxHeightByGridPx.toDp().value.roundToInt() }
-
-    val maxWidthDp = if (maxResizeWidth > 0) {
-        minOf(
-            maxResizeWidth,
-            maxWidthByGridDp,
-        )
-    } else {
-        maxWidthByGridDp
-    }
-    val maxHeightDp = if (maxResizeHeight > 0) {
-        minOf(
-            maxResizeHeight,
-            maxHeightByGridDp,
-        )
-    } else {
-        maxHeightByGridDp
-    }
-
-    val minWidthDp = if (minResizeWidth > 0) {
-        minResizeWidth
-    } else {
-        with(density) { width.toDp().value.roundToInt() }
-    }
-    val minHeightDp = if (minResizeHeight > 0) {
-        minResizeHeight
-    } else {
-        with(density) { height.toDp().value.roundToInt() }
-    }
-
-    val boundedMinWidthDp = minWidthDp.coerceAtLeast(1)
-    val boundedMinHeightDp = minHeightDp.coerceAtLeast(1)
-
-    val boundedMaxWidthDp = maxWidthDp.coerceAtLeast(boundedMinWidthDp)
-    val boundedMaxHeightDp = maxHeightDp.coerceAtLeast(boundedMinHeightDp)
-
-    val options = Bundle().apply {
-        putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, boundedMinWidthDp)
-        putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, boundedMinHeightDp)
-        putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, boundedMaxWidthDp)
-        putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, boundedMaxHeightDp)
-    }
-
-    androidAppWidgetManagerWrapper.updateAppWidgetOptions(
-        appWidgetId = appWidgetId,
-        options = options,
-    )
 }
 
 internal fun handleOnUninstall(
