@@ -34,10 +34,12 @@ import com.eblan.launcher.domain.model.grid.GridItemSettings
 import com.eblan.launcher.domain.model.grid.GridItems
 import com.eblan.launcher.domain.model.grid.ShortcutConfigGridItem
 import com.eblan.launcher.domain.model.grid.ShortcutInfoGridItem
+import com.eblan.launcher.domain.model.grid.UNBOUND_APP_WIDGET_ID
 import com.eblan.launcher.domain.model.grid.WidgetGridItem
 import com.eblan.launcher.domain.model.userdata.HomeSettings
 import com.eblan.launcher.domain.model.userdata.IconSource
 import com.eblan.launcher.domain.model.userdata.UserData
+import com.eblan.launcher.domain.model.widget.EblanAppWidgetProviderInfo
 import com.eblan.launcher.domain.usecase.util.PERSONAL_USER_SERIAL_NUMBER
 import com.eblan.launcher.domain.usecase.util.asGridItem
 import com.eblan.launcher.domain.usecase.util.emptyEblanAction
@@ -46,7 +48,6 @@ import com.eblan.launcher.domain.usecase.util.toGridItems
 
 internal data class RestoredLauncherData(
     val launcherData: LauncherData,
-    val removedWidgetGridItems: List<WidgetGridItem>,
     val summary: ImportBackupSummary,
 )
 
@@ -63,9 +64,9 @@ private data class PackageKey(
 /**
  * Builds the setup that results from restoring [backup] over [current].
  *
- * Items whose application or shortcut is not on this device are left out. Widgets cannot be restored,
- * so the current ones stay unless they no longer fit in the restored layout.
+ * Items whose application, shortcut, or widget is not on this device are left out.
  *
+ * @param isWidgetBound Whether the app widget id of a widget still works on this device.
  * @param restoreApiKeys Whether to use the API keys of [backup] instead of the current ones.
  * @param iconPaths The path of each restored icon by archive entry name.
  */
@@ -75,6 +76,7 @@ internal fun restoreLauncherData(
     availableContent: AvailableContent,
     iconPaths: Map<String, String>,
     restoreApiKeys: Boolean,
+    isWidgetBound: (WidgetGridItem) -> Boolean,
 ): RestoredLauncherData {
     val installedApplications = current.eblanApplicationInfos.associateBy { currentEblanApplicationInfo ->
         ApplicationKey(
@@ -124,7 +126,12 @@ internal fun restoreLauncherData(
         id = FolderGridItem::id,
         parentId = FolderGridItem::folderId,
     ).map { currentFolderGridItem ->
-        currentFolderGridItem.copy(icon = iconPaths[currentFolderGridItem.icon])
+        currentFolderGridItem.copy(
+            columnSpan = currentFolderGridItem.columnSpan.coerceAtLeast(1),
+            rowSpan = currentFolderGridItem.rowSpan.coerceAtLeast(1),
+            gridItemSettings = currentFolderGridItem.gridItemSettings.withinLimits(),
+            icon = iconPaths[currentFolderGridItem.icon],
+        )
     }
     val folderGridItemIds = folderGridItems.mapTo(hashSetOf<String?>(null)) { currentFolderGridItem ->
         currentFolderGridItem.id
@@ -153,6 +160,9 @@ internal fun restoreLauncherData(
             null
         } else {
             currentApplicationInfoGridItem.copy(
+                columnSpan = currentApplicationInfoGridItem.columnSpan.coerceAtLeast(1),
+                rowSpan = currentApplicationInfoGridItem.rowSpan.coerceAtLeast(1),
+                gridItemSettings = currentApplicationInfoGridItem.gridItemSettings.withinLimits(),
                 icon = eblanApplicationInfo.icon,
                 customIcon = iconPaths[currentApplicationInfoGridItem.customIcon],
             )
@@ -175,6 +185,9 @@ internal fun restoreLauncherData(
 
         if (packageKey in applicationIcons && availableContent.hasShortcut(currentShortcutInfoGridItem)) {
             currentShortcutInfoGridItem.copy(
+                columnSpan = currentShortcutInfoGridItem.columnSpan.coerceAtLeast(1),
+                rowSpan = currentShortcutInfoGridItem.rowSpan.coerceAtLeast(1),
+                gridItemSettings = currentShortcutInfoGridItem.gridItemSettings.withinLimits(),
                 icon = iconPaths[currentShortcutInfoGridItem.icon],
                 eblanApplicationInfoIcon = applicationIcons[packageKey],
                 customIcon = iconPaths[currentShortcutInfoGridItem.customIcon],
@@ -203,6 +216,9 @@ internal fun restoreLauncherData(
 
         if (isAvailable) {
             currentShortcutConfigGridItem.copy(
+                columnSpan = currentShortcutConfigGridItem.columnSpan.coerceAtLeast(1),
+                rowSpan = currentShortcutConfigGridItem.rowSpan.coerceAtLeast(1),
+                gridItemSettings = currentShortcutConfigGridItem.gridItemSettings.withinLimits(),
                 activityIcon = iconPaths[currentShortcutConfigGridItem.activityIcon],
                 applicationIcon = applicationIcons[
                     PackageKey(
@@ -234,12 +250,14 @@ internal fun restoreLauncherData(
     val topLevelGridItems = gridItemsWithoutWidgets.toGridItems().filter { currentGridItem ->
         currentGridItem.isTopLevel()
     }
-    val (keptWidgetGridItems, removedWidgetGridItems) = current.gridItems.widgetGridItems.partition { currentWidgetGridItem ->
-        currentWidgetGridItem.asGridItem().fitsIn(
-            homeSettings = userData.homeSettings,
-            gridItems = topLevelGridItems,
-        )
-    }
+    val restoredWidgets = restoreWidgets(
+        backup = backup,
+        currentWidgetGridItems = current.gridItems.widgetGridItems,
+        eblanAppWidgetProviderInfos = availableContent.eblanAppWidgetProviderInfos,
+        homeSettings = userData.homeSettings,
+        gridItems = topLevelGridItems,
+        isWidgetBound = isWidgetBound,
+    )
 
     val folderEblanApplicationInfos = backup.applicationFolders.parentsFirst(
         id = ApplicationFolderBackup::id,
@@ -263,7 +281,7 @@ internal fun restoreLauncherData(
     return RestoredLauncherData(
         launcherData = LauncherData(
             userData = userData,
-            gridItems = gridItemsWithoutWidgets.copy(widgetGridItems = keptWidgetGridItems),
+            gridItems = gridItemsWithoutWidgets.copy(widgetGridItems = restoredWidgets.widgetGridItems),
             eblanApplicationInfos = restoreEblanApplicationInfos(
                 backup = backup,
                 eblanApplicationInfos = current.eblanApplicationInfos,
@@ -293,15 +311,13 @@ internal fun restoreLauncherData(
                 }.distinct()
             },
         ),
-        removedWidgetGridItems = removedWidgetGridItems,
         summary = ImportBackupSummary(
             skippedApplications = skippedApplications.distinct(),
             skippedShortcuts = skippedShortcuts.distinct(),
-            missingWidgets = backup.widgets.filterNot { currentWidgetBackup ->
-                keptWidgetGridItems.any { currentWidgetGridItem ->
-                    currentWidgetBackup.isSameAs(currentWidgetGridItem)
-                }
-            }.map(WidgetBackup::label),
+            widgetsToSetUp = restoredWidgets.widgetGridItems.filter { currentWidgetGridItem ->
+                currentWidgetGridItem.appWidgetId == UNBOUND_APP_WIDGET_ID
+            }.map(WidgetGridItem::displayLabel),
+            missingWidgets = restoredWidgets.missingWidgets,
             areApiKeysRemoved = !restoreApiKeys && current.userData.apiKeys().zip(userData.apiKeys())
                 .any { (currentApiKey, restoredApiKey) ->
                     currentApiKey.isNotEmpty() && restoredApiKey.isEmpty()
@@ -310,6 +326,78 @@ internal fun restoreLauncherData(
         ),
     )
 }
+
+private data class RestoredWidgets(
+    val widgetGridItems: List<WidgetGridItem>,
+    val missingWidgets: List<String>,
+)
+
+private fun restoreWidgets(
+    backup: Backup,
+    currentWidgetGridItems: List<WidgetGridItem>,
+    eblanAppWidgetProviderInfos: List<EblanAppWidgetProviderInfo>,
+    homeSettings: HomeSettings,
+    gridItems: List<GridItem>,
+    isWidgetBound: (WidgetGridItem) -> Boolean,
+): RestoredWidgets {
+    val backupWidgetGridItems = backup.widgetGridItems
+
+    if (backupWidgetGridItems == null) {
+        // The first backups cannot restore widgets, so keep the current ones that still fit.
+        val keptWidgetGridItems = currentWidgetGridItems.filter { currentWidgetGridItem ->
+            val gridItem = currentWidgetGridItem.asGridItem()
+
+            gridItem.isWithinBounds(homeSettings) && !gridItem.overlapsAny(gridItems)
+        }
+
+        return RestoredWidgets(
+            widgetGridItems = keptWidgetGridItems,
+            missingWidgets = backup.widgets.filterNot { currentWidgetBackup ->
+                keptWidgetGridItems.any { currentWidgetGridItem ->
+                    currentWidgetBackup.isSameAs(currentWidgetGridItem)
+                }
+            }.map(WidgetBackup::label),
+        )
+    }
+
+    val occupyingGridItems = gridItems.filter { currentGridItem ->
+        currentGridItem.isWithinBounds(homeSettings)
+    }.toMutableList()
+    val restorableWidgetGridItems = mutableListOf<WidgetGridItem>()
+    val missingWidgets = mutableListOf<String>()
+
+    decodeWidgetGridItems(
+        widgetGridItems = backupWidgetGridItems,
+        gridItemSettings = homeSettings.gridItemSettings,
+    ).forEach { currentWidgetGridItem ->
+        val eblanAppWidgetProviderInfo = eblanAppWidgetProviderInfos.find { currentEblanAppWidgetProviderInfo ->
+            currentEblanAppWidgetProviderInfo.componentName == currentWidgetGridItem.componentName &&
+                currentEblanAppWidgetProviderInfo.serialNumber == currentWidgetGridItem.serialNumber
+        }
+        val gridItem = currentWidgetGridItem.asGridItem()
+        // Like other items, widgets outside of the grid stay hidden until the grid is large enough again.
+        val isVisible = gridItem.isWithinBounds(homeSettings)
+
+        if (eblanAppWidgetProviderInfo == null || (isVisible && gridItem.overlapsAny(occupyingGridItems))) {
+            missingWidgets.add(currentWidgetGridItem.displayLabel())
+        } else {
+            if (isVisible) occupyingGridItems.add(gridItem)
+
+            restorableWidgetGridItems.add(currentWidgetGridItem.withProviderInfo(eblanAppWidgetProviderInfo))
+        }
+    }
+
+    return RestoredWidgets(
+        widgetGridItems = reuseAppWidgetIds(
+            widgetGridItems = restorableWidgetGridItems,
+            currentWidgetGridItems = currentWidgetGridItems,
+            isBound = isWidgetBound,
+        ),
+        missingWidgets = missingWidgets,
+    )
+}
+
+private fun WidgetGridItem.displayLabel(): String = label ?: packageName
 
 private fun restoreUserData(
     backup: Backup,
@@ -320,35 +408,8 @@ private fun restoreUserData(
         base = currentUserData,
         overlay = backup.settings,
     )
-    val homeSettings = userData.homeSettings
-    val pageCount = homeSettings.pageCount.coerceAtLeast(1)
-    val dockPageCount = homeSettings.dockPageCount.coerceAtLeast(1)
-    val appDrawerSettings = userData.appDrawerSettings
-    val folderSettings = userData.folderSettings
 
-    return userData.copy(
-        // The layout is divided by these counts, so a damaged backup must not set them to zero.
-        homeSettings = homeSettings.copy(
-            columns = homeSettings.columns.coerceAtLeast(1),
-            rows = homeSettings.rows.coerceAtLeast(1),
-            pageCount = pageCount,
-            initialPage = homeSettings.initialPage.coerceIn(0, pageCount - 1),
-            dockColumns = homeSettings.dockColumns.coerceAtLeast(1),
-            dockRows = homeSettings.dockRows.coerceAtLeast(1),
-            dockPageCount = dockPageCount,
-            dockInitialPage = homeSettings.dockInitialPage.coerceIn(0, dockPageCount - 1),
-        ),
-        appDrawerSettings = appDrawerSettings.copy(
-            appDrawerColumns = appDrawerSettings.appDrawerColumns.coerceAtLeast(1),
-            horizontalAppDrawerColumns = appDrawerSettings.horizontalAppDrawerColumns.coerceAtLeast(1),
-            horizontalAppDrawerRows = appDrawerSettings.horizontalAppDrawerRows.coerceAtLeast(1),
-        ),
-        folderSettings = folderSettings.copy(
-            maxFolderColumns = folderSettings.maxFolderColumns.coerceAtLeast(1),
-            maxFolderRows = folderSettings.maxFolderRows.coerceAtLeast(1),
-            folderPreviewColumns = folderSettings.folderPreviewColumns.coerceAtLeast(1),
-            folderPreviewRows = folderSettings.folderPreviewRows.coerceAtLeast(1),
-        ),
+    return userData.withinLimits().copy(
         // The restored layout replaces the default one that the first launch would add.
         experimentalSettings = userData.experimentalSettings.copy(firstLaunch = false),
     )
@@ -444,29 +505,24 @@ private fun AvailableContent.hasShortcut(shortcutInfoGridItem: ShortcutInfoGridI
             currentEblanShortcutInfo.shortcutId == shortcutInfoGridItem.shortcutId
     }
 
-private fun GridItem.fitsIn(
-    homeSettings: HomeSettings,
-    gridItems: List<GridItem>,
-): Boolean {
-    val isWithinBounds = when (associate) {
-        Associate.Grid -> page in 0 until homeSettings.pageCount && isGridItemSpanWithinBounds(
-            gridItem = this,
-            columns = homeSettings.columns,
-            rows = homeSettings.rows,
-        )
+private fun GridItem.isWithinBounds(homeSettings: HomeSettings): Boolean = when (associate) {
+    Associate.Grid -> page in 0 until homeSettings.pageCount && isGridItemSpanWithinBounds(
+        gridItem = this,
+        columns = homeSettings.columns,
+        rows = homeSettings.rows,
+    )
 
-        Associate.Dock -> page in 0 until homeSettings.dockPageCount && isGridItemSpanWithinBounds(
-            gridItem = this,
-            columns = homeSettings.dockColumns,
-            rows = homeSettings.dockRows,
-        )
-    }
+    Associate.Dock -> page in 0 until homeSettings.dockPageCount && isGridItemSpanWithinBounds(
+        gridItem = this,
+        columns = homeSettings.dockColumns,
+        rows = homeSettings.dockRows,
+    )
+}
 
-    return isWithinBounds && gridItems.none { currentGridItem ->
-        currentGridItem.associate == associate &&
-            currentGridItem.page == page &&
-            rectanglesOverlap(moving = this, other = currentGridItem)
-    }
+private fun GridItem.overlapsAny(gridItems: List<GridItem>): Boolean = gridItems.any { currentGridItem ->
+    currentGridItem.associate == associate &&
+        currentGridItem.page == page &&
+        rectanglesOverlap(moving = this, other = currentGridItem)
 }
 
 private fun WidgetBackup.isSameAs(widgetGridItem: WidgetGridItem): Boolean = componentName == widgetGridItem.componentName &&

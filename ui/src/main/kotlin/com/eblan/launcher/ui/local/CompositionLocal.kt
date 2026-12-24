@@ -40,6 +40,15 @@ val LocalAppWidgetManager = staticCompositionLocalOf<AndroidAppWidgetManagerWrap
     error("No AppWidgetManager provided")
 }
 
+/**
+ * Lets the user set up restored widgets that do not work yet.
+ *
+ * The parameter is the id of the grid item to set up, or `null` for all of them.
+ */
+val LocalWidgetSetup = staticCompositionLocalOf<(gridItemId: String?) -> Unit> {
+    error("No widget setup provided")
+}
+
 val LocalLauncherApps = staticCompositionLocalOf<AndroidLauncherAppsWrapper> {
     error("No LauncherAppsWrapper provided")
 }

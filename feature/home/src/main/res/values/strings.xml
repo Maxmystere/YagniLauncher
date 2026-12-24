@@ -40,5 +40,6 @@
     <string name="search_widgets">Search Widgets</string>
     <string name="request_permissions">Request Permissions</string>
     <string name="allow_permissions_so_we_can_inform_you_about_important_crash_reports_and_make_phone_shortcuts">Allow permissions so we can inform you about important crash reports and make phone shortcuts</string>
+    <string name="tap_to_set_up">Tap to set up</string>
     <string name="later">Later</string>
 </resources>

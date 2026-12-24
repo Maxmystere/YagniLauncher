@@ -1,0 +1,632 @@
+{
+  "version": 1,
+  "createdAt": 1798070400000,
+  "settings": {
+    "homeSettings": {
+      "columns": 6,
+      "rows": 5,
+      "pageCount": 3,
+      "infiniteScroll": false,
+      "dockColumns": 5,
+      "dockRows": 1,
+      "initialPage": 1,
+      "wallpaperScroll": false,
+      "gridItemSettings": {
+        "iconSize": 48,
+        "textColor": "System",
+        "textSize": 14,
+        "singleLineLabel": true,
+        "horizontalAlignment": "CenterHorizontally",
+        "verticalArrangement": "Center",
+        "customTextColor": 0,
+        "backgroundColor": "System",
+        "customBackgroundColor": 0,
+        "padding": 0,
+        "cornerRadius": 0,
+        "layoutType": "TopIconBottomLabel",
+        "horizontalArrangement": "Center",
+        "verticalAlignment": "CenterVertically",
+        "iconPadding": 0,
+        "textPadding": 0
+      },
+      "screenOrientation": "System",
+      "dockPageCount": 1,
+      "dockInfiniteScroll": false,
+      "dockInitialPage": 0,
+      "addNewAppsToHomeScreen": false,
+      "pageIndicatorType": "Dots",
+      "dockBackgroundColor": "System",
+      "dockCustomBackgroundColor": 0,
+      "dockPadding": 0,
+      "dockTopStartCornerRadius": 0,
+      "dockTopEndCornerRadius": 0,
+      "dockBottomStartCornerRadius": 0,
+      "dockBottomEndCornerRadius": 0,
+      "addDockBottomPadding": false,
+      "pagerTransitionEffect": "None",
+      "showStatusBar": true,
+      "showNavigationBar": true,
+      "enableDock": true,
+      "dockGridItemSettings": {
+        "iconSize": 60,
+        "textColor": "System",
+        "textSize": 14,
+        "singleLineLabel": true,
+        "horizontalAlignment": "CenterHorizontally",
+        "verticalArrangement": "Center",
+        "customTextColor": 0,
+        "backgroundColor": "System",
+        "customBackgroundColor": 0,
+        "padding": 0,
+        "cornerRadius": 0,
+        "layoutType": "TopIconBottomLabel",
+        "horizontalArrangement": "Center",
+        "verticalAlignment": "CenterVertically",
+        "iconPadding": 0,
+        "textPadding": 0
+      }
+    },
+    "appDrawerSettings": {
+      "appDrawerColumns": 5,
+      "appDrawerRowsHeight": 100,
+      "gridItemSettings": {
+        "iconSize": 48,
+        "textColor": "System",
+        "textSize": 14,
+        "singleLineLabel": true,
+        "horizontalAlignment": "CenterHorizontally",
+        "verticalArrangement": "Center",
+        "customTextColor": 0,
+        "backgroundColor": "System",
+        "customBackgroundColor": 0,
+        "padding": 0,
+        "cornerRadius": 0,
+        "layoutType": "TopIconBottomLabel",
+        "horizontalArrangement": "Center",
+        "verticalAlignment": "CenterVertically",
+        "iconPadding": 0,
+        "textPadding": 0
+      },
+      "backgroundColor": "System",
+      "customBackgroundColor": 0,
+      "appDrawerType": "Vertical",
+      "horizontalAppDrawerColumns": 5,
+      "horizontalAppDrawerRows": 5,
+      "excludeTaggedApps": false,
+      "showKeyboard": false,
+      "fuzzySearch": false,
+      "blurBehind": false,
+      "searchBarPosition": "Top",
+      "appDrawerSortBy": "Name",
+      "appDrawerSortOrder": "Ascending",
+      "folderFirst": true
+    },
+    "gestureSettings": {
+      "doubleTap": {
+        "eblanActionType": "None",
+        "serialNumber": 0,
+        "componentName": ""
+      },
+      "swipeUp": {
+        "eblanActionType": "None",
+        "serialNumber": 0,
+        "componentName": ""
+      },
+      "swipeDown": {
+        "eblanActionType": "OpenNotificationPanelByReflection",
+        "serialNumber": 0,
+        "componentName": ""
+      }
+    },
+    "generalSettings": {
+      "theme": "System",
+      "systemBarsTheme": "System",
+      "colorSource": "None",
+      "customSeedColor": 0,
+      "colorSchemeSettings": {
+        "paletteStyle": "TonalSpot",
+        "contrastPreset": "Standard",
+        "amoledBlack": false
+      }
+    },
+    "experimentalSettings": {
+      "syncData": false,
+      "firstLaunch": false,
+      "lockMovement": false,
+      "animations": false,
+      "cleanCache": false
+    },
+    "folderSettings": {
+      "folderCellWidth": 64,
+      "folderCellHeight": 96,
+      "maxFolderColumns": 5,
+      "maxFolderRows": 4,
+      "folderCornerRadius": 5,
+      "folderBackgroundColor": "System",
+      "customFolderBackgroundColor": 0,
+      "folderBorderColor": "System",
+      "customFolderBorderColor": 0,
+      "borderWidth": 0,
+      "folderPreviewStyle": "Grid",
+      "folderPreviewColumns": 2,
+      "folderPreviewRows": 2,
+      "folderPreviewItemCount": 3
+    },
+    "searchSettings": {
+      "enableAppsAndShortcuts": true,
+      "enableShortcuts": true,
+      "maxAppResults": 10,
+      "quickLaunchOnEnter": true,
+      "enableWebSuggestions": false,
+      "webSearchProviderType": "DuckDuckGo",
+      "customWebSearchName": "",
+      "customWebSearchUrl": "",
+      "customWebSuggestionsUrl": "",
+      "maxWebSuggestionResults": 5,
+      "webSuggestionTimeoutMillis": 1500,
+      "enablePeople": false,
+      "maxPeopleResults": 5,
+      "enableFiles": false,
+      "maxFileResults": 5,
+      "enableAndroidSettings": true,
+      "maxAndroidSettingsResults": 5,
+      "enableRecentApps": true,
+      "enableSearchHistory": true,
+      "maxSearchHistoryItems": 5
+    },
+    "aiOrganizerSettings": {
+      "baseUrl": "https://ai.example",
+      "model": "model",
+      "apiKey": "",
+      "customSystemPrompt": ""
+    },
+    "iconsSettings": {
+      "iconSource": "Default",
+      "iconPackPackageName": "",
+      "aiIconsName": "",
+      "iconTint": true,
+      "iconShape": "None",
+      "aiIconsSettings": {
+        "baseUrl": "https://icons.example",
+        "model": "",
+        "apiKey": "",
+        "apiFormat": "ChatCompletions"
+      }
+    }
+  },
+  "applicationInfoGridItems": [
+    {
+      "id": "camera",
+      "page": 0,
+      "startColumn": 0,
+      "startRow": 0,
+      "columnSpan": 1,
+      "rowSpan": 1,
+      "associate": "Grid",
+      "componentName": "com.camera/.Main",
+      "packageName": "com.camera",
+      "icon": null,
+      "label": "com.camera",
+      "override": true,
+      "serialNumber": 0,
+      "customIcon": "icons/0",
+      "customLabel": "Photos",
+      "gridItemSettings": {
+        "iconSize": 48,
+        "textColor": "System",
+        "textSize": 14,
+        "singleLineLabel": true,
+        "horizontalAlignment": "CenterHorizontally",
+        "verticalArrangement": "Center",
+        "customTextColor": 0,
+        "backgroundColor": "System",
+        "customBackgroundColor": 0,
+        "padding": 0,
+        "cornerRadius": 0,
+        "layoutType": "TopIconBottomLabel",
+        "horizontalArrangement": "Center",
+        "verticalAlignment": "CenterVertically",
+        "iconPadding": 0,
+        "textPadding": 0
+      },
+      "doubleTap": {
+        "eblanActionType": "None",
+        "serialNumber": 0,
+        "componentName": ""
+      },
+      "swipeUp": {
+        "eblanActionType": "None",
+        "serialNumber": 0,
+        "componentName": ""
+      },
+      "swipeDown": {
+        "eblanActionType": "None",
+        "serialNumber": 0,
+        "componentName": ""
+      },
+      "index": -1,
+      "folderId": null
+    },
+    {
+      "id": "maps",
+      "page": 0,
+      "startColumn": 0,
+      "startRow": 0,
+      "columnSpan": 1,
+      "rowSpan": 1,
+      "associate": "Grid",
+      "componentName": "com.maps/.Main",
+      "packageName": "com.maps",
+      "icon": null,
+      "label": "com.maps",
+      "override": true,
+      "serialNumber": 0,
+      "customIcon": null,
+      "customLabel": null,
+      "gridItemSettings": {
+        "iconSize": 48,
+        "textColor": "System",
+        "textSize": 14,
+        "singleLineLabel": true,
+        "horizontalAlignment": "CenterHorizontally",
+        "verticalArrangement": "Center",
+        "customTextColor": 0,
+        "backgroundColor": "System",
+        "customBackgroundColor": 0,
+        "padding": 0,
+        "cornerRadius": 0,
+        "layoutType": "TopIconBottomLabel",
+        "horizontalArrangement": "Center",
+        "verticalAlignment": "CenterVertically",
+        "iconPadding": 0,
+        "textPadding": 0
+      },
+      "doubleTap": {
+        "eblanActionType": "None",
+        "serialNumber": 0,
+        "componentName": ""
+      },
+      "swipeUp": {
+        "eblanActionType": "None",
+        "serialNumber": 0,
+        "componentName": ""
+      },
+      "swipeDown": {
+        "eblanActionType": "None",
+        "serialNumber": 0,
+        "componentName": ""
+      },
+      "index": 0,
+      "folderId": "inner"
+    }
+  ],
+  "shortcutInfoGridItems": [
+    {
+      "id": "shortcut",
+      "page": 0,
+      "startColumn": 2,
+      "startRow": 0,
+      "columnSpan": 1,
+      "rowSpan": 1,
+      "associate": "Grid",
+      "shortcutId": "compose",
+      "packageName": "com.mail",
+      "shortLabel": "Compose",
+      "longLabel": "Compose a mail",
+      "icon": "icons/1",
+      "override": false,
+      "serialNumber": 0,
+      "isEnabled": true,
+      "eblanApplicationInfoIcon": null,
+      "customIcon": null,
+      "customShortLabel": null,
+      "gridItemSettings": {
+        "iconSize": 48,
+        "textColor": "System",
+        "textSize": 14,
+        "singleLineLabel": true,
+        "horizontalAlignment": "CenterHorizontally",
+        "verticalArrangement": "Center",
+        "customTextColor": 0,
+        "backgroundColor": "System",
+        "customBackgroundColor": 0,
+        "padding": 0,
+        "cornerRadius": 0,
+        "layoutType": "TopIconBottomLabel",
+        "horizontalArrangement": "Center",
+        "verticalAlignment": "CenterVertically",
+        "iconPadding": 0,
+        "textPadding": 0
+      },
+      "doubleTap": {
+        "eblanActionType": "None",
+        "serialNumber": 0,
+        "componentName": ""
+      },
+      "swipeUp": {
+        "eblanActionType": "None",
+        "serialNumber": 0,
+        "componentName": ""
+      },
+      "swipeDown": {
+        "eblanActionType": "None",
+        "serialNumber": 0,
+        "componentName": ""
+      },
+      "index": -1,
+      "folderId": null
+    }
+  ],
+  "shortcutConfigGridItems": [
+    {
+      "id": "config",
+      "page": 0,
+      "startColumn": 3,
+      "startRow": 0,
+      "columnSpan": 1,
+      "rowSpan": 1,
+      "associate": "Grid",
+      "componentName": "com.maps/.Directions",
+      "packageName": "com.maps",
+      "activityIcon": "icons/2",
+      "activityLabel": "Directions",
+      "applicationIcon": null,
+      "applicationLabel": "Maps",
+      "override": false,
+      "serialNumber": 0,
+      "shortcutIntentName": "Way home",
+      "shortcutIntentIcon": "icons/3",
+      "shortcutIntentUri": "intent:#Intent;end",
+      "customIcon": null,
+      "customLabel": null,
+      "gridItemSettings": {
+        "iconSize": 48,
+        "textColor": "System",
+        "textSize": 14,
+        "singleLineLabel": true,
+        "horizontalAlignment": "CenterHorizontally",
+        "verticalArrangement": "Center",
+        "customTextColor": 0,
+        "backgroundColor": "System",
+        "customBackgroundColor": 0,
+        "padding": 0,
+        "cornerRadius": 0,
+        "layoutType": "TopIconBottomLabel",
+        "horizontalArrangement": "Center",
+        "verticalAlignment": "CenterVertically",
+        "iconPadding": 0,
+        "textPadding": 0
+      },
+      "doubleTap": {
+        "eblanActionType": "None",
+        "serialNumber": 0,
+        "componentName": ""
+      },
+      "swipeUp": {
+        "eblanActionType": "None",
+        "serialNumber": 0,
+        "componentName": ""
+      },
+      "swipeDown": {
+        "eblanActionType": "None",
+        "serialNumber": 0,
+        "componentName": ""
+      },
+      "index": -1,
+      "folderId": null
+    }
+  ],
+  "folderGridItems": [
+    {
+      "id": "inner",
+      "page": 0,
+      "startColumn": 0,
+      "startRow": 0,
+      "columnSpan": 1,
+      "rowSpan": 1,
+      "associate": "Grid",
+      "label": "inner",
+      "override": false,
+      "icon": null,
+      "gridItemSettings": {
+        "iconSize": 48,
+        "textColor": "System",
+        "textSize": 14,
+        "singleLineLabel": true,
+        "horizontalAlignment": "CenterHorizontally",
+        "verticalArrangement": "Center",
+        "customTextColor": 0,
+        "backgroundColor": "System",
+        "customBackgroundColor": 0,
+        "padding": 0,
+        "cornerRadius": 0,
+        "layoutType": "TopIconBottomLabel",
+        "horizontalArrangement": "Center",
+        "verticalAlignment": "CenterVertically",
+        "iconPadding": 0,
+        "textPadding": 0
+      },
+      "doubleTap": {
+        "eblanActionType": "None",
+        "serialNumber": 0,
+        "componentName": ""
+      },
+      "swipeUp": {
+        "eblanActionType": "None",
+        "serialNumber": 0,
+        "componentName": ""
+      },
+      "swipeDown": {
+        "eblanActionType": "None",
+        "serialNumber": 0,
+        "componentName": ""
+      },
+      "index": 0,
+      "folderId": "outer"
+    },
+    {
+      "id": "outer",
+      "page": 0,
+      "startColumn": 1,
+      "startRow": 0,
+      "columnSpan": 1,
+      "rowSpan": 1,
+      "associate": "Grid",
+      "label": "outer",
+      "override": false,
+      "icon": "icons/4",
+      "gridItemSettings": {
+        "iconSize": 48,
+        "textColor": "System",
+        "textSize": 14,
+        "singleLineLabel": true,
+        "horizontalAlignment": "CenterHorizontally",
+        "verticalArrangement": "Center",
+        "customTextColor": 0,
+        "backgroundColor": "System",
+        "customBackgroundColor": 0,
+        "padding": 0,
+        "cornerRadius": 0,
+        "layoutType": "TopIconBottomLabel",
+        "horizontalArrangement": "Center",
+        "verticalAlignment": "CenterVertically",
+        "iconPadding": 0,
+        "textPadding": 0
+      },
+      "doubleTap": {
+        "eblanActionType": "None",
+        "serialNumber": 0,
+        "componentName": ""
+      },
+      "swipeUp": {
+        "eblanActionType": "None",
+        "serialNumber": 0,
+        "componentName": ""
+      },
+      "swipeDown": {
+        "eblanActionType": "None",
+        "serialNumber": 0,
+        "componentName": ""
+      },
+      "index": -1,
+      "folderId": null
+    }
+  ],
+  "widgetGridItems": [
+    {
+      "id": "clock",
+      "page": 0,
+      "startColumn": 0,
+      "startRow": 3,
+      "columnSpan": 2,
+      "rowSpan": 1,
+      "associate": "Grid",
+      "appWidgetId": 0,
+      "packageName": "com.clock",
+      "serialNumber": 0,
+      "componentName": "com.clock/.Widget",
+      "configure": null,
+      "minWidth": 0,
+      "minHeight": 0,
+      "resizeMode": 0,
+      "minResizeWidth": 0,
+      "minResizeHeight": 0,
+      "maxResizeWidth": 0,
+      "maxResizeHeight": 0,
+      "targetCellHeight": 1,
+      "targetCellWidth": 2,
+      "preview": null,
+      "label": "Clock",
+      "icon": null,
+      "override": false,
+      "gridItemSettings": {
+        "iconSize": 48,
+        "textColor": "System",
+        "textSize": 14,
+        "singleLineLabel": true,
+        "horizontalAlignment": "CenterHorizontally",
+        "verticalArrangement": "Center",
+        "customTextColor": 0,
+        "backgroundColor": "System",
+        "customBackgroundColor": 0,
+        "padding": 0,
+        "cornerRadius": 0,
+        "layoutType": "TopIconBottomLabel",
+        "horizontalArrangement": "Center",
+        "verticalAlignment": "CenterVertically",
+        "iconPadding": 0,
+        "textPadding": 0
+      }
+    }
+  ],
+  "widgets": [],
+  "applications": [
+    {
+      "componentName": "com.camera/.Main",
+      "serialNumber": 0,
+      "customIcon": "icons/5",
+      "customLabel": "Drawer camera",
+      "isHidden": false,
+      "folderIndex": -1,
+      "folderId": null
+    },
+    {
+      "componentName": "com.maps/.Main",
+      "serialNumber": 0,
+      "customIcon": null,
+      "customLabel": null,
+      "isHidden": false,
+      "folderIndex": 2,
+      "folderId": "drawer-inner"
+    },
+    {
+      "componentName": "com.mail/.Main",
+      "serialNumber": 0,
+      "customIcon": null,
+      "customLabel": null,
+      "isHidden": true,
+      "folderIndex": -1,
+      "folderId": null
+    }
+  ],
+  "applicationFolders": [
+    {
+      "id": "drawer-inner",
+      "label": "Inner",
+      "icon": null,
+      "index": 0,
+      "folderIndex": 1,
+      "folderId": "drawer-outer"
+    },
+    {
+      "id": "drawer-outer",
+      "label": "Outer",
+      "icon": "icons/6",
+      "index": 4,
+      "folderIndex": -1,
+      "folderId": null
+    }
+  ],
+  "tags": [
+    {
+      "name": "Work",
+      "index": 0,
+      "applications": [
+        {
+          "componentName": "com.mail/.Main",
+          "serialNumber": 0
+        }
+      ]
+    },
+    {
+      "name": "Travel",
+      "index": 1,
+      "applications": [
+        {
+          "componentName": "com.maps/.Main",
+          "serialNumber": 0
+        }
+      ]
+    }
+  ]
+}

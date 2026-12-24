@@ -38,6 +38,16 @@ interface AndroidAppWidgetManagerWrapper {
 
     fun updateAppWidgetOptions(appWidgetId: Int, options: Bundle)
 
+    /** Returns whether the widget does not know its size yet, or was marked to be told again. */
+    fun isAppWidgetSizeOutdated(appWidgetId: Int): Boolean
+
+    /** Tells the widget the size in dp that it is shown with. */
+    fun updateAppWidgetSize(
+        appWidgetId: Int,
+        width: Int,
+        height: Int,
+    )
+
     suspend fun loadPreviewImageByteArray(
         appWidgetProviderInfo: AppWidgetProviderInfo,
         density: Int = 0,

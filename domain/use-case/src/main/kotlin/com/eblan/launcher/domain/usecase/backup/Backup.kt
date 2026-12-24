@@ -18,6 +18,7 @@
 package com.eblan.launcher.domain.usecase.backup
 
 import com.eblan.launcher.domain.model.grid.Associate
+import com.eblan.launcher.domain.model.launcherapps.EblanUserType
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 
@@ -29,23 +30,39 @@ internal const val BACKUP_VERSION = 1
  *
  * Settings and grid items are kept as raw JSON objects, so that fields added to them later can fall
  * back to a default when an older backup is restored. Icon fields hold the name of an archive entry.
+ *
+ * @property widgetGridItems The widgets, or `null` in the first backups, which only have [widgets].
+ * @property widgets What the first backups hold about widgets. It is not enough to restore them.
  */
 @Serializable
 internal data class Backup(
     val version: Int,
     val createdAt: Long,
+    val profiles: List<ProfileBackup> = emptyList(),
     val settings: JsonObject,
     val applicationInfoGridItems: List<JsonObject> = emptyList(),
     val shortcutInfoGridItems: List<JsonObject> = emptyList(),
     val shortcutConfigGridItems: List<JsonObject> = emptyList(),
     val folderGridItems: List<JsonObject> = emptyList(),
+    val widgetGridItems: List<JsonObject>? = null,
     val widgets: List<WidgetBackup> = emptyList(),
     val applications: List<ApplicationBackup> = emptyList(),
     val applicationFolders: List<ApplicationFolderBackup> = emptyList(),
     val tags: List<TagBackup> = emptyList(),
 )
 
-/** Identifies a widget the user has to add again. Widgets themselves cannot be restored. */
+/**
+ * Describes a serial number that the backup uses, as each device assigns its own.
+ *
+ * @property type The type of the profile, or `null` if this version of the app does not know it.
+ */
+@Serializable
+internal data class ProfileBackup(
+    val serialNumber: Long,
+    val type: EblanUserType? = null,
+)
+
+/** Identifies a widget the user has to add again, as its size is unknown. */
 @Serializable
 internal data class WidgetBackup(
     val componentName: String,

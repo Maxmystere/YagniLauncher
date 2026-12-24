@@ -46,22 +46,25 @@ internal class DefaultContentResolverWrapper @Inject constructor(
         uri: String,
         block: (InputStream) -> T,
     ): T? = withContext(ioDispatcher) {
-        try {
-            contentResolver.openInputStream(uri.toUri())?.use(block)
-        } catch (securityException: SecurityException) {
-            throw IOException(securityException)
-        }
+        openStream {
+            contentResolver.openInputStream(uri.toUri())
+        }?.use(block)
     }
 
     override suspend fun <T> writeTo(
         uri: String,
         block: (OutputStream) -> T,
     ): T? = withContext(ioDispatcher) {
-        try {
+        openStream {
             // Truncate, so that overwriting a longer file leaves nothing of it behind.
-            contentResolver.openOutputStream(uri.toUri(), "wt")?.use(block)
-        } catch (securityException: SecurityException) {
-            throw IOException(securityException)
-        }
+            contentResolver.openOutputStream(uri.toUri(), "wt")
+        }?.use(block)
+    }
+
+    /** Other apps provide the documents, and Android passes on almost any exception that they throw. */
+    private fun <T> openStream(open: () -> T): T = try {
+        open()
+    } catch (runtimeException: RuntimeException) {
+        throw IOException(runtimeException)
     }
 }

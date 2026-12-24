@@ -20,6 +20,7 @@ package com.eblan.launcher.domain.usecase.backup
 import com.eblan.launcher.domain.common.Dispatcher
 import com.eblan.launcher.domain.common.EblanDispatchers
 import com.eblan.launcher.domain.platform.ContentResolverWrapper
+import com.eblan.launcher.domain.platform.LauncherAppsWrapper
 import com.eblan.launcher.domain.repository.BackupRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
@@ -29,6 +30,7 @@ import javax.inject.Inject
 class ExportBackupUseCase @Inject constructor(
     private val backupRepository: BackupRepository,
     private val contentResolverWrapper: ContentResolverWrapper,
+    private val launcherAppsWrapper: LauncherAppsWrapper,
     @param:Dispatcher(EblanDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
 ) {
     /**
@@ -38,10 +40,12 @@ class ExportBackupUseCase @Inject constructor(
      */
     suspend operator fun invoke(uri: String): Boolean = withContext(ioDispatcher) {
         try {
+            val launcherData = backupRepository.getLauncherData()
             val backupArchive = createBackupArchive(
-                launcherData = backupRepository.getLauncherData(),
+                launcherData = launcherData,
                 createdAt = System.currentTimeMillis(),
-                includeApiKeys = false,
+                profiles = launcherAppsWrapper.getProfiles(launcherData.eblanApplicationInfos),
+                isPrivate = false,
             )
 
             contentResolverWrapper.writeTo(uri) { currentOutputStream ->

@@ -19,4 +19,13 @@ package com.eblan.launcher.domain.platform
 
 interface AppWidgetHostWrapper {
     fun deleteAppWidgetId(appWidgetId: Int)
+
+    /** Returns whether [appWidgetId] still belongs to the widget with [componentName]. */
+    fun isAppWidgetIdBound(
+        appWidgetId: Int,
+        componentName: String,
+    ): Boolean
+
+    /** Makes the home screen tell the widget its size again the next time it is shown. */
+    fun markAppWidgetSizeOutdated(appWidgetId: Int)
 }

@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
 import com.eblan.launcher.activity.settings.SettingsActivity
+import com.eblan.launcher.activity.widget.WidgetSetupActivity
 import com.eblan.launcher.domain.model.userdata.Theme
 import com.eblan.launcher.navigation.MainNavHost
 import com.eblan.launcher.platform.colorscheme.MaterialColorSchemeResolver
@@ -60,6 +61,7 @@ import com.eblan.launcher.ui.local.LocalRoleManager
 import com.eblan.launcher.ui.local.LocalStatusBarManager
 import com.eblan.launcher.ui.local.LocalUserManager
 import com.eblan.launcher.ui.local.LocalWallpaperManager
+import com.eblan.launcher.ui.local.LocalWidgetSetup
 import com.eblan.launcher.util.handleEdgeToEdge
 import com.eblan.launcher.util.produceApplicationThemeState
 import com.eblan.launcher.util.produceColorSchemeState
@@ -114,6 +116,9 @@ class MainActivity : AppCompatActivity() {
         setContent {
             CompositionLocalProvider(
                 LocalAppWidgetHost provides androidAppWidgetHostWrapper,
+                LocalWidgetSetup provides { currentGridItemId ->
+                    WidgetSetupActivity.start(context = this, gridItemId = currentGridItemId)
+                },
                 LocalAppWidgetManager provides androidAppWidgetManagerWrapper,
                 LocalLauncherApps provides androidLauncherAppsWrapper,
                 LocalPinItemRequest provides pinItemRequestWrapper,

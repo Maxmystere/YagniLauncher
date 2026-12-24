@@ -19,10 +19,12 @@ package com.eblan.launcher.domain.model.backup
 
 import com.eblan.launcher.domain.model.shortcutconfig.EblanShortcutConfig
 import com.eblan.launcher.domain.model.shortcutinfo.EblanShortcutInfo
+import com.eblan.launcher.domain.model.widget.EblanAppWidgetProviderInfo
 
 /** Content on this device that restored items can refer to, besides the installed applications. */
 data class AvailableContent(
     val eblanShortcutInfos: List<EblanShortcutInfo>,
     val eblanShortcutConfigs: List<EblanShortcutConfig>,
+    val eblanAppWidgetProviderInfos: List<EblanAppWidgetProviderInfo>,
     val aiIconsNames: Set<String>,
 )

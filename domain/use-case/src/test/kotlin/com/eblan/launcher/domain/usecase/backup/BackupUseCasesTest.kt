@@ -17,26 +17,39 @@
  */
 package com.eblan.launcher.domain.usecase.backup
 
+import com.eblan.launcher.domain.model.application.EblanApplicationInfoTag
+import com.eblan.launcher.domain.model.application.EblanApplicationInfoTagCrossRef
 import com.eblan.launcher.domain.model.backup.AvailableContent
 import com.eblan.launcher.domain.model.backup.BackupSource
 import com.eblan.launcher.domain.model.backup.ImportBackupResult
 import com.eblan.launcher.domain.model.backup.ImportBackupSummary
 import com.eblan.launcher.domain.model.backup.LauncherData
+import com.eblan.launcher.domain.model.grid.GridItemSettings
+import com.eblan.launcher.domain.model.grid.GridItems
+import com.eblan.launcher.domain.model.grid.WidgetGridItem
+import com.eblan.launcher.domain.model.launcherapps.EblanUserType
 import com.eblan.launcher.domain.model.shortcutconfig.EblanShortcutConfig
 import com.eblan.launcher.domain.model.userdata.AiOrganizerSettings
+import com.eblan.launcher.domain.model.userdata.EblanAction
 import com.eblan.launcher.domain.model.userdata.EblanActionType
 import com.eblan.launcher.domain.model.userdata.IconSource
+import com.eblan.launcher.domain.model.widget.EblanAppWidgetProviderInfo
 import com.eblan.launcher.domain.platform.AppWidgetHostWrapper
 import com.eblan.launcher.domain.platform.ContentResolverWrapper
 import com.eblan.launcher.domain.platform.FileManager
 import com.eblan.launcher.domain.platform.IconKeyGenerator
 import com.eblan.launcher.domain.repository.BackupRepository
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.io.IOException
@@ -57,8 +70,32 @@ class BackupUseCasesTest {
 
     private val deletedAppWidgetIds = mutableListOf<Int>()
 
+    /** The app widget ids that work on the device. */
+    private val boundAppWidgetIds = (1..10).toMutableSet()
+
+    private val outdatedAppWidgetIds = mutableSetOf<Int>()
+
+    /** The types of the profiles on the device that are not personal, by serial number. */
+    private var userTypes = emptyMap<Long, EblanUserType>()
+
+    private val appWidgetHostWrapper = object : AppWidgetHostWrapper {
+        override fun deleteAppWidgetId(appWidgetId: Int) {
+            deletedAppWidgetIds.add(appWidgetId)
+            boundAppWidgetIds.remove(appWidgetId)
+        }
+
+        override fun isAppWidgetIdBound(
+            appWidgetId: Int,
+            componentName: String,
+        ): Boolean = appWidgetId in boundAppWidgetIds
+
+        override fun markAppWidgetSizeOutdated(appWidgetId: Int) {
+            outdatedAppWidgetIds.add(appWidgetId)
+        }
+    }
+
     @Test
-    fun `restores everything except widgets and API keys on another device`() = runTest {
+    fun `restores everything except API keys and widget ids on another device`() = runTest {
         val exported = customizedLauncherData(File(tempDir, "old-device"))
         export(exported)
         File(tempDir, "old-device").deleteRecursively()
@@ -70,7 +107,7 @@ class BackupUseCasesTest {
             expectedOnAnotherDevice(customizedLauncherData(File(tempDir, "old-device"))),
             backupRepository.launcherData.withIconContents(),
         )
-        assertEquals(emptySummary.copy(missingWidgets = listOf("Clock")), summary)
+        assertEquals(emptySummary.copy(widgetsToSetUp = listOf("Clock")), summary)
         assertTrue(
             backupRepository.launcherData.iconPaths().all { currentPath ->
                 File(currentPath).parentFile == File(filesDirectory, FileManager.CUSTOM_ICONS_DIR)
@@ -81,19 +118,23 @@ class BackupUseCasesTest {
     @Test
     fun `restores a backup made with the first version of the format`() = runTest {
         // Renaming a field or enum constant breaks existing backups. Do not update the sample to fix this.
-        val json = checkNotNull(javaClass.getResource("/backup_v1.json")).readText()
-        val icons = listOf(
-            "custom/camera",
-            "shortcuts/compose",
-            "shortcuts/activity",
-            "shortcuts/intent",
-            "custom/folder",
-            "custom/drawer-camera",
-            "custom/drawer-folder",
-        ).withIndex().associate { (index, name) ->
-            "icons/$index" to "content of $name"
-        }
-        writeZip(mapOf("backup.json" to json) + icons)
+        writeSample("/backup_v1.json")
+        val backupRepository = FakeBackupRepository(freshLauncherData(CAMERA, MAPS, MAIL))
+
+        val summary = importSuccessfully(backupRepository)
+
+        val expected = expectedOnAnotherDevice(customizedLauncherData(File(tempDir, "expected")))
+        assertEquals(
+            expected.copy(gridItems = expected.gridItems.copy(widgetGridItems = emptyList())),
+            backupRepository.launcherData.withIconContents(),
+        )
+        assertEquals(emptySummary.copy(missingWidgets = listOf("Clock")), summary)
+    }
+
+    @Test
+    fun `restores a backup made with the first version that includes widgets`() = runTest {
+        // Renaming a field or enum constant breaks existing backups. Do not update the sample to fix this.
+        writeSample("/backup_v1_widgets.json")
         val backupRepository = FakeBackupRepository(freshLauncherData(CAMERA, MAPS, MAIL))
 
         importSuccessfully(backupRepository)
@@ -147,14 +188,14 @@ class BackupUseCasesTest {
         export(freshLauncherData(CAMERA, MAPS, MAIL))
         val customized = customizedLauncherData(File(tempDir, "icons"))
         val backupRepository = FakeBackupRepository(customized)
-        assertFalse(HasPreviousSetupUseCase(TestFileManager(filesDirectory), Dispatchers.Unconfined)())
+        assertFalse(hasPreviousSetup(backupRepository))
 
         importSuccessfully(backupRepository)
         val imported = backupRepository.launcherData
         File(tempDir, "icons/custom").deleteRecursively()
         File(tempDir, "icons/shortcuts").deleteRecursively()
 
-        assertTrue(HasPreviousSetupUseCase(TestFileManager(filesDirectory), Dispatchers.Unconfined)())
+        assertTrue(hasPreviousSetup(backupRepository))
         importSuccessfully(backupRepository, BackupSource.PreviousSetup)
 
         assertEquals(
@@ -182,7 +223,7 @@ class BackupUseCasesTest {
             emptySummary.copy(
                 skippedApplications = listOf("Photos"),
                 skippedShortcuts = listOf("Compose", "Way home"),
-                missingWidgets = listOf("Clock"),
+                widgetsToSetUp = listOf("Clock"),
             ),
             summary,
         )
@@ -205,7 +246,7 @@ class BackupUseCasesTest {
     }
 
     @Test
-    fun `removes only the widgets that no longer fit`() = runTest {
+    fun `keeps the widgets that fit when the backup cannot restore any`() = runTest {
         val exported = freshLauncherData(CAMERA)
         export(
             exported.copy(
@@ -214,33 +255,130 @@ class BackupUseCasesTest {
                 ),
             ),
         )
-        val current = freshLauncherData(CAMERA)
+        writeZip(mapOf("backup.json" to readBackupJson().replaceOnce("\"widgetGridItems\":[],", "")))
         val backupRepository = FakeBackupRepository(
-            current.copy(
-                gridItems = current.gridItems.copy(
-                    widgetGridItems = listOf(
-                        widgetGridItem(id = "covered", appWidgetId = 1),
-                        widgetGridItem(id = "free", appWidgetId = 2).copy(startRow = 1),
-                        widgetGridItem(id = "outside", appWidgetId = 3).copy(startColumn = 4, startRow = 2),
-                        widgetGridItem(id = "removed page", appWidgetId = 4).copy(page = 1),
-                    ),
-                ),
+            launcherDataWithWidgets(
+                widgetGridItem(id = "covered", appWidgetId = 1),
+                widgetGridItem(id = "free", appWidgetId = 2).copy(startRow = 1),
+                widgetGridItem(id = "outside", appWidgetId = 3).copy(startColumn = 4, startRow = 2),
+                widgetGridItem(id = "removed page", appWidgetId = 4).copy(page = 1),
             ),
         )
 
         importSuccessfully(backupRepository)
 
-        assertEquals(listOf("free"), backupRepository.launcherData.gridItems.widgetGridItems.map { it.id })
-        assertEquals(listOf(1, 3, 4), deletedAppWidgetIds)
+        assertEquals(listOf("free" to 2), backupRepository.widgets())
     }
 
     @Test
-    fun `does not list widgets that are still in place`() = runTest {
+    fun `moves current widgets to their place in the backup`() = runTest {
+        val clock = widgetGridItem(id = "clock", appWidgetId = 1)
+        val otherClock = widgetGridItem(id = "other clock", appWidgetId = 2).copy(startRow = 1)
+        val newClock = widgetGridItem(id = "new clock", appWidgetId = 3).copy(startRow = 2)
+        export(launcherDataWithWidgets(clock, otherClock, newClock))
+        val backupRepository = FakeBackupRepository(
+            launcherDataWithWidgets(
+                widgetGridItem(id = "added later", appWidgetId = 5),
+                otherClock.copy(startRow = 4, columnSpan = 4),
+                clock.copy(startRow = 3),
+            ),
+        )
+
+        val summary = importSuccessfully(backupRepository)
+
+        assertEquals(
+            listOf(clock, otherClock, newClock.copy(appWidgetId = 5)),
+            backupRepository.launcherData.gridItems.widgetGridItems,
+        )
+        assertEquals(emptySummary, summary)
+        assertEquals(setOf(1, 2, 5), outdatedAppWidgetIds)
+    }
+
+    @Test
+    fun `does not reuse widgets that no longer work`() = runTest {
+        val clock = widgetGridItem(id = "clock", appWidgetId = 1)
+        export(launcherDataWithWidgets(clock))
+        boundAppWidgetIds.remove(1)
+        val backupRepository = FakeBackupRepository(launcherDataWithWidgets(clock))
+
+        val summary = importSuccessfully(backupRepository)
+
+        assertEquals(listOf("clock" to 0), backupRepository.widgets())
+        assertEquals(emptySummary.copy(widgetsToSetUp = listOf("Clock")), summary)
+    }
+
+    @Test
+    fun `leaves out widgets that are not installed or overlap`() = runTest {
+        export(
+            launcherDataWithWidgets(
+                widgetGridItem(id = "clock", appWidgetId = 1),
+                widgetGridItem(id = "overlap", appWidgetId = 2).copy(startColumn = 1, label = "Overlap"),
+                widgetGridItem(id = "weather", appWidgetId = 3).copy(
+                    startRow = 1,
+                    componentName = "com.weather/.Widget",
+                    label = "Weather",
+                ),
+            ),
+        )
+        val backupRepository = FakeBackupRepository(freshLauncherData(CAMERA))
+
+        val summary = importSuccessfully(backupRepository)
+
+        assertEquals(listOf("clock" to 0), backupRepository.widgets())
+        assertEquals(
+            emptySummary.copy(
+                widgetsToSetUp = listOf("Clock"),
+                missingWidgets = listOf("Overlap", "Weather"),
+            ),
+            summary,
+        )
+    }
+
+    @Test
+    fun `undo brings back replaced widgets and a later import deletes them`() = runTest {
+        export(freshLauncherData(CAMERA))
+        val current = launcherDataWithWidgets(widgetGridItem(id = "clock", appWidgetId = 1))
+        val backupRepository = FakeBackupRepository(current)
+
+        importSuccessfully(backupRepository)
+        assertEquals(emptyList<Pair<String, Int>>(), backupRepository.widgets())
+        assertEquals(emptyList<Int>(), deletedAppWidgetIds)
+
+        importSuccessfully(backupRepository, BackupSource.PreviousSetup)
+        assertEquals(current, backupRepository.launcherData)
+        assertEquals(emptyList<Int>(), deletedAppWidgetIds)
+
+        importSuccessfully(backupRepository)
+        assertEquals(emptyList<Int>(), deletedAppWidgetIds)
+
+        importSuccessfully(backupRepository)
+        assertEquals(listOf(1), deletedAppWidgetIds)
+    }
+
+    @Test
+    fun `undo asks to set up widgets that were deleted in the meantime`() = runTest {
+        export(freshLauncherData(CAMERA))
+        val backupRepository = FakeBackupRepository(
+            launcherDataWithWidgets(widgetGridItem(id = "clock", appWidgetId = 1)),
+        )
+        importSuccessfully(backupRepository)
+        boundAppWidgetIds.remove(1)
+
+        val summary = importSuccessfully(backupRepository, BackupSource.PreviousSetup)
+
+        assertEquals(listOf("clock" to 0), backupRepository.widgets())
+        assertEquals(listOf("Clock"), summary.widgetsToSetUp)
+    }
+
+    @Test
+    fun `keeps all widgets when nothing changed since the export`() = runTest {
         val launcherData = customizedLauncherData(File(tempDir, "icons"))
         export(launcherData)
+        val backupRepository = FakeBackupRepository(launcherData)
 
-        val summary = importSuccessfully(FakeBackupRepository(launcherData))
+        val summary = importSuccessfully(backupRepository)
 
+        assertEquals(launcherData.gridItems.widgetGridItems, backupRepository.launcherData.gridItems.widgetGridItems)
         assertEquals(emptySummary, summary)
         assertEquals(emptyList<Int>(), deletedAppWidgetIds)
     }
@@ -331,7 +469,7 @@ class BackupUseCasesTest {
 
         assertEquals(List(6) { ImportBackupResult.InvalidFile }, results.dropLast(1))
         assertFalse(results.last() is ImportBackupResult.Success)
-        assertFalse(HasPreviousSetupUseCase(TestFileManager(filesDirectory), Dispatchers.Unconfined)())
+        assertFalse(hasPreviousSetup(FakeBackupRepository(launcherData)))
     }
 
     @Test
@@ -382,11 +520,178 @@ class BackupUseCasesTest {
         assertEquals(customized.userData, backupRepository.launcherData.userData)
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `runs imports one after the other`() = runTest {
+        export(customizedLauncherData(File(tempDir, "icons")))
+        val current = launcherDataWithWidgets(widgetGridItem(id = "clock", appWidgetId = 1))
+        val backupRepository = FakeBackupRepository(current)
+        val importBackupUseCase = importBackupUseCase(backupRepository)
+        val isStorable = CompletableDeferred<Unit>()
+        backupRepository.beforeReplace = isStorable::await
+
+        val firstResult = async { importBackupUseCase(document) }
+        val undoResult = async { importBackupUseCase(BackupSource.PreviousSetup) }
+        runCurrent()
+        isStorable.complete(Unit)
+
+        assertTrue(firstResult.await() is ImportBackupResult.Success)
+        assertTrue(undoResult.await() is ImportBackupResult.Success)
+        assertEquals(current, backupRepository.launcherData)
+    }
+
+    @Test
+    fun `can undo an import that was interrupted after storing it`() = runTest {
+        export(freshLauncherData(CAMERA))
+        val current = launcherDataWithWidgets(widgetGridItem(id = "clock", appWidgetId = 1))
+        val backupRepository = FakeBackupRepository(current)
+        backupRepository.afterReplace = { throw InterruptedImportError() }
+
+        assertThrows<InterruptedImportError> { importBackupUseCase(backupRepository)(document) }
+        backupRepository.afterReplace = {}
+
+        assertEquals(emptyList<Pair<String, Int>>(), backupRepository.widgets())
+        assertTrue(hasPreviousSetup(backupRepository))
+        importSuccessfully(backupRepository, BackupSource.PreviousSetup)
+        assertEquals(current, backupRepository.launcherData)
+        assertEquals(emptyList<Int>(), deletedAppWidgetIds)
+    }
+
+    @Test
+    fun `keeps the undo copy when an import was interrupted before storing it`() = runTest {
+        export(freshLauncherData(CAMERA))
+        val current = launcherDataWithWidgets(widgetGridItem(id = "clock", appWidgetId = 1))
+        val backupRepository = FakeBackupRepository(current)
+        importSuccessfully(backupRepository)
+        backupRepository.beforeReplace = { throw InterruptedImportError() }
+
+        assertThrows<InterruptedImportError> { importBackupUseCase(backupRepository)(document) }
+        backupRepository.beforeReplace = {}
+
+        assertTrue(hasPreviousSetup(backupRepository))
+        importSuccessfully(backupRepository, BackupSource.PreviousSetup)
+        assertEquals(current, backupRepository.launcherData)
+    }
+
+    @Test
+    fun `reports success and can still be undone when the undo copy cannot be moved at first`() = runTest {
+        export(freshLauncherData(CAMERA))
+        val current = launcherDataWithWidgets(widgetGridItem(id = "clock", appWidgetId = 1))
+        val backupRepository = FakeBackupRepository(current)
+        val obstacle = File(filesDirectory, "${FileManager.BACKUPS_DIR}/previous_setup.zip/file")
+        obstacle.parentFile.mkdirs()
+        obstacle.writeText("prevents replacing the directory")
+
+        importSuccessfully(backupRepository)
+        assertFalse(hasPreviousSetup(backupRepository))
+        obstacle.parentFile.deleteRecursively()
+
+        assertTrue(hasPreviousSetup(backupRepository))
+        importSuccessfully(backupRepository, BackupSource.PreviousSetup)
+        assertEquals(current, backupRepository.launcherData)
+    }
+
+    @Test
+    fun `undo brings back widgets that are hidden by a smaller grid`() = runTest {
+        export(freshLauncherData(CAMERA))
+        val current = launcherDataWithWidgets(
+            widgetGridItem(id = "hidden", appWidgetId = 1).copy(startColumn = 4),
+            widgetGridItem(id = "visible", appWidgetId = 2).copy(startColumn = 3),
+            widgetGridItem(id = "removed page", appWidgetId = 3).copy(page = 1),
+        )
+        val backupRepository = FakeBackupRepository(current)
+        importSuccessfully(backupRepository)
+
+        val summary = importSuccessfully(backupRepository, BackupSource.PreviousSetup)
+
+        assertEquals(current, backupRepository.launcherData)
+        assertEquals(emptySummary, summary)
+        assertEquals(emptyList<Int>(), deletedAppWidgetIds)
+    }
+
+    @Test
+    fun `restores profiles that have other serial numbers on this device`() = runTest {
+        userTypes = mapOf(10L to EblanUserType.Work, 11L to EblanUserType.Private)
+        export(launcherDataWithProfiles(workSerialNumber = 10L, privateSerialNumber = 11L))
+        userTypes = mapOf(11L to EblanUserType.Work, 12L to EblanUserType.Private)
+        val expected = launcherDataWithProfiles(workSerialNumber = 11L, privateSerialNumber = 12L)
+        val backupRepository = FakeBackupRepository(
+            freshLauncherData().copy(
+                eblanApplicationInfos = expected.eblanApplicationInfos.map { currentEblanApplicationInfo ->
+                    currentEblanApplicationInfo.copy(customLabel = null)
+                },
+            ),
+        )
+
+        val summary = importSuccessfully(backupRepository)
+
+        assertEquals(expected, backupRepository.launcherData)
+        assertEquals(emptySummary, summary)
+    }
+
+    @Test
+    fun `does not mix a missing profile with another one`() = runTest {
+        userTypes = mapOf(10L to EblanUserType.Work, 11L to EblanUserType.Private)
+        export(launcherDataWithProfiles(workSerialNumber = 10L, privateSerialNumber = 11L))
+        userTypes = mapOf(11L to EblanUserType.Work)
+        val backupRepository = FakeBackupRepository(
+            freshLauncherData(CAMERA).copy(
+                eblanApplicationInfos = listOf(0L, 11L).map { currentSerialNumber ->
+                    eblanApplicationInfo(CAMERA).copy(serialNumber = currentSerialNumber)
+                },
+            ),
+        )
+
+        val summary = importSuccessfully(backupRepository)
+
+        assertEquals(
+            listOf("work" to 11L),
+            backupRepository.launcherData.gridItems.applicationInfoGridItems.map { it.id to it.serialNumber },
+        )
+        assertEquals(
+            listOf(null, "Work"),
+            backupRepository.launcherData.eblanApplicationInfos.map { it.customLabel },
+        )
+        assertEquals(listOf("com.camera"), summary.skippedApplications)
+    }
+
+    @Test
+    fun `restores a backup with a profile type that is not known yet`() = runTest {
+        export(freshLauncherData(CAMERA))
+        val json = readBackupJson().replaceOnce("\"type\":\"Personal\"", "\"type\":\"AddedLater\"")
+        writeZip(mapOf("backup.json" to json))
+
+        importSuccessfully(FakeBackupRepository(freshLauncherData(CAMERA)))
+    }
+
+    @Test
+    fun `corrects sizes that would crash the home screen`() = runTest {
+        val launcherData = customizedLauncherData(File(tempDir, "icons"))
+        export(launcherData)
+        val json = readBackupJson()
+            .replace(Regex("\"(padding|iconPadding|textPadding|dockPadding|cornerRadius|borderWidth)\":0"), "\"$1\":-1")
+            .replace(Regex("\"(columnSpan|rowSpan)\":1"), "\"$1\":0")
+            .replaceOnce("\"maxAppResults\":10", "\"maxAppResults\":-10")
+        assertTrue("\"padding\":-1" in json)
+        writeZip(mapOf("backup.json" to json))
+        val backupRepository = FakeBackupRepository(launcherData)
+
+        importSuccessfully(backupRepository)
+
+        val userData = launcherData.userData
+        assertEquals(
+            userData.copy(searchSettings = userData.searchSettings.copy(maxAppResults = 2)),
+            backupRepository.launcherData.userData,
+        )
+        assertEquals(launcherData.gridItems.sizes(), backupRepository.launcherData.gridItems.sizes())
+    }
+
     @Test
     fun `reports when the backup cannot be written`() = runTest {
         val isExported = ExportBackupUseCase(
             backupRepository = FakeBackupRepository(freshLauncherData()),
             contentResolverWrapper = FileContentResolverWrapper(),
+            launcherAppsWrapper = FakeLauncherAppsWrapper(userTypes),
             ioDispatcher = Dispatchers.Unconfined,
         )(File(tempDir, "missing/backup.zip").path)
 
@@ -399,6 +704,7 @@ class BackupUseCasesTest {
         val isExported = ExportBackupUseCase(
             backupRepository = FakeBackupRepository(launcherData),
             contentResolverWrapper = FileContentResolverWrapper(),
+            launcherAppsWrapper = FakeLauncherAppsWrapper(userTypes),
             ioDispatcher = Dispatchers.Unconfined,
         )(backupFile.path)
 
@@ -421,13 +727,102 @@ class BackupUseCasesTest {
         contentResolverWrapper = FileContentResolverWrapper(),
         fileManager = TestFileManager(filesDirectory),
         iconKeyGenerator = FakeIconKeyGenerator(),
-        appWidgetHostWrapper = object : AppWidgetHostWrapper {
-            override fun deleteAppWidgetId(appWidgetId: Int) {
-                deletedAppWidgetIds.add(appWidgetId)
-            }
-        },
+        appWidgetHostWrapper = appWidgetHostWrapper,
+        launcherAppsWrapper = FakeLauncherAppsWrapper(userTypes),
+        previousSetupStore = previousSetupStore(backupRepository),
         ioDispatcher = Dispatchers.Unconfined,
     )
+
+    private suspend fun hasPreviousSetup(backupRepository: BackupRepository): Boolean = HasPreviousSetupUseCase(
+        previousSetupStore = previousSetupStore(backupRepository),
+        ioDispatcher = Dispatchers.Unconfined,
+    )()
+
+    private fun previousSetupStore(backupRepository: BackupRepository) = PreviousSetupStore(
+        backupRepository = backupRepository,
+        fileManager = TestFileManager(filesDirectory),
+        appWidgetHostWrapper = appWidgetHostWrapper,
+    )
+
+    /** The camera in the personal, work, and private profile. The last two are on the home screen. */
+    private fun launcherDataWithProfiles(
+        workSerialNumber: Long,
+        privateSerialNumber: Long,
+    ): LauncherData {
+        val launcherData = freshLauncherData()
+        val openWorkCamera = EblanAction(
+            eblanActionType = EblanActionType.OpenApp,
+            serialNumber = workSerialNumber,
+            componentName = CAMERA,
+        )
+
+        return launcherData.copy(
+            userData = launcherData.userData.copy(
+                gestureSettings = launcherData.userData.gestureSettings.copy(swipeUp = openWorkCamera),
+            ),
+            gridItems = launcherData.gridItems.copy(
+                applicationInfoGridItems = listOf(
+                    applicationInfoGridItem(id = "work", componentName = CAMERA).copy(
+                        serialNumber = workSerialNumber,
+                        doubleTap = openWorkCamera,
+                    ),
+                    applicationInfoGridItem(id = "private", componentName = CAMERA).copy(
+                        startColumn = 1,
+                        serialNumber = privateSerialNumber,
+                    ),
+                ),
+            ),
+            eblanApplicationInfos = listOf(
+                eblanApplicationInfo(CAMERA),
+                eblanApplicationInfo(CAMERA).copy(serialNumber = workSerialNumber, customLabel = "Work"),
+                eblanApplicationInfo(CAMERA).copy(serialNumber = privateSerialNumber, customLabel = "Private"),
+            ),
+            eblanApplicationInfoTags = listOf(EblanApplicationInfoTag(id = 1L, name = "Job", index = 0)),
+            eblanApplicationInfoTagCrossRefs = listOf(
+                EblanApplicationInfoTagCrossRef(componentName = CAMERA, serialNumber = workSerialNumber, id = 1L),
+            ),
+        )
+    }
+
+    private fun launcherDataWithWidgets(vararg widgetGridItems: WidgetGridItem): LauncherData {
+        val launcherData = freshLauncherData(CAMERA)
+
+        return launcherData.copy(
+            gridItems = launcherData.gridItems.copy(widgetGridItems = widgetGridItems.toList()),
+        )
+    }
+
+    /** The columns, rows, and appearance of each item by id. */
+    private fun GridItems.sizes(): Map<String, Triple<Int, Int, GridItemSettings>> = buildMap {
+        applicationInfoGridItems.forEach { put(it.id, Triple(it.columnSpan, it.rowSpan, it.gridItemSettings)) }
+        widgetGridItems.forEach { put(it.id, Triple(it.columnSpan, it.rowSpan, it.gridItemSettings)) }
+        shortcutInfoGridItems.forEach { put(it.id, Triple(it.columnSpan, it.rowSpan, it.gridItemSettings)) }
+        shortcutConfigGridItems.forEach { put(it.id, Triple(it.columnSpan, it.rowSpan, it.gridItemSettings)) }
+        folderGridItems.forEach { put(it.id, Triple(it.columnSpan, it.rowSpan, it.gridItemSettings)) }
+    }
+
+    private fun FakeBackupRepository.widgets(): List<Pair<String, Int>> = launcherData.gridItems.widgetGridItems
+        .map { currentWidgetGridItem ->
+            currentWidgetGridItem.id to currentWidgetGridItem.appWidgetId
+        }
+
+    /** Writes a backup file with a stored sample and the icons it refers to. */
+    private fun writeSample(resourceName: String) {
+        val json = checkNotNull(javaClass.getResource(resourceName)).readText()
+        val icons = listOf(
+            "custom/camera",
+            "shortcuts/compose",
+            "shortcuts/activity",
+            "shortcuts/intent",
+            "custom/folder",
+            "custom/drawer-camera",
+            "custom/drawer-folder",
+        ).withIndex().associate { (index, name) ->
+            "icons/$index" to "content of $name"
+        }
+
+        writeZip(mapOf("backup.json" to json) + icons)
+    }
 
     private fun readBackupJson(): String = ZipFile(backupFile).use { currentZipFile ->
         currentZipFile.getInputStream(currentZipFile.getEntry("backup.json")).readBytes().decodeToString()
@@ -452,7 +847,7 @@ class BackupUseCasesTest {
         return replaceFirst(oldValue, newValue)
     }
 
-    /** What is left of [launcherData] on a device that never had its widgets, API keys, and icon cache. */
+    /** What is left of [launcherData] on a device that never had its API keys, widget ids, and icon cache. */
     private fun expectedOnAnotherDevice(launcherData: LauncherData): LauncherData {
         val userData = launcherData.userData
 
@@ -464,7 +859,11 @@ class BackupUseCasesTest {
                         aiIconsSettings = userData.iconsSettings.aiIconsSettings.copy(apiKey = ""),
                     ),
                 ),
-                gridItems = launcherData.gridItems.copy(widgetGridItems = emptyList()),
+                gridItems = launcherData.gridItems.copy(
+                    widgetGridItems = launcherData.gridItems.widgetGridItems.map { currentWidgetGridItem ->
+                        currentWidgetGridItem.copy(appWidgetId = 0)
+                    },
+                ),
             ),
         )
     }
@@ -535,16 +934,25 @@ class BackupUseCasesTest {
     ) : BackupRepository {
         var failure: IOException? = null
 
+        var beforeReplace: suspend () -> Unit = {}
+
+        var afterReplace: () -> Unit = {}
+
         override suspend fun getLauncherData(): LauncherData = launcherData
 
         override suspend fun getAvailableContent(): AvailableContent = availableContent
 
         override suspend fun replaceLauncherData(launcherData: LauncherData) {
+            beforeReplace()
             failure?.let { currentFailure -> throw currentFailure }
 
             this.launcherData = launcherData
+            afterReplace()
         }
     }
+
+    /** Stands for the app being closed, as nothing in the app handles errors. */
+    private class InterruptedImportError : Error()
 
     private class FileContentResolverWrapper : ContentResolverWrapper {
         override suspend fun openInputStream(uri: String): ByteArray = File(uri).readBytes()
@@ -596,6 +1004,7 @@ class BackupUseCasesTest {
         val emptySummary = ImportBackupSummary(
             skippedApplications = emptyList(),
             skippedShortcuts = emptyList(),
+            widgetsToSetUp = emptyList(),
             missingWidgets = emptyList(),
             areApiKeysRemoved = false,
             isIconSourceMissing = false,
@@ -612,6 +1021,29 @@ class BackupUseCasesTest {
                     activityLabel = null,
                     applicationIcon = null,
                     applicationLabel = null,
+                ),
+            ),
+            eblanAppWidgetProviderInfos = listOf(
+                EblanAppWidgetProviderInfo(
+                    componentName = "com.clock/.Widget",
+                    serialNumber = 0L,
+                    configure = null,
+                    packageName = "com.clock",
+                    targetCellWidth = 2,
+                    targetCellHeight = 1,
+                    minWidth = 0,
+                    minHeight = 0,
+                    resizeMode = 0,
+                    minResizeWidth = 0,
+                    minResizeHeight = 0,
+                    maxResizeWidth = 0,
+                    maxResizeHeight = 0,
+                    preview = null,
+                    applicationIcon = null,
+                    applicationLabel = null,
+                    lastUpdateTime = 0L,
+                    label = null,
+                    description = null,
                 ),
             ),
             aiIconsNames = emptySet(),

@@ -42,6 +42,9 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import javax.inject.Inject
 
+/** A private widget option, set while the sizes in the other options may be wrong. */
+internal const val OPTION_SIZE_OUTDATED = "com.eblan.launcher.SIZE_OUTDATED"
+
 internal class DefaultAppWidgetManagerWrapper @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val androidUserManagerWrapper: AndroidUserManagerWrapper,
@@ -87,6 +90,30 @@ internal class DefaultAppWidgetManagerWrapper @Inject constructor(
 
     override fun updateAppWidgetOptions(appWidgetId: Int, options: Bundle) {
         appWidgetManager.updateAppWidgetOptions(appWidgetId, options)
+    }
+
+    override fun isAppWidgetSizeOutdated(appWidgetId: Int): Boolean {
+        val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
+
+        return options.getBoolean(OPTION_SIZE_OUTDATED) ||
+            options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH) == 0
+    }
+
+    override fun updateAppWidgetSize(
+        appWidgetId: Int,
+        width: Int,
+        height: Int,
+    ) {
+        appWidgetManager.updateAppWidgetOptions(
+            appWidgetId,
+            Bundle().apply {
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, width)
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, height)
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, width)
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, height)
+                putBoolean(OPTION_SIZE_OUTDATED, false)
+            },
+        )
     }
 
     override suspend fun loadPreviewImageByteArray(
