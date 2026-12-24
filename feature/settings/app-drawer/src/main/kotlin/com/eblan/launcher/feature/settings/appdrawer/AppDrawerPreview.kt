@@ -20,7 +20,7 @@ package com.eblan.launcher.feature.settings.appdrawer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
 import androidx.compose.material3.MaterialTheme
@@ -29,7 +29,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.eblan.launcher.domain.model.preview.PreviewItem
 import com.eblan.launcher.domain.model.userdata.AppDrawerSettings
@@ -52,30 +51,30 @@ internal fun AppDrawerPreview(
 ) {
     val systemTextColor by produceHomeTextColorState(theme)
 
-    val windowSize = LocalWindowInfo.current.containerSize
+    val windowHeight = LocalWindowInfo.current.containerSize.height
 
     val windowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
 
-    val cellSize = with(LocalDensity.current) {
-        val pageHeight = windowSize.height - windowInsets.getTop(this) - windowInsets.getBottom(this) -
-            SEARCH_BAR_HEIGHT.roundToPx()
+    val columns = when (appDrawerSettings.appDrawerType) {
+        AppDrawerType.Vertical -> appDrawerSettings.appDrawerColumns
+        AppDrawerType.Horizontal -> appDrawerSettings.horizontalAppDrawerColumns
+    }
 
-        when (appDrawerSettings.appDrawerType) {
-            AppDrawerType.Vertical -> DpSize(
-                width = (windowSize.width / appDrawerSettings.appDrawerColumns).toDp(),
-                height = appDrawerSettings.appDrawerRowsHeight.dp,
-            )
+    val rowHeight = when (appDrawerSettings.appDrawerType) {
+        AppDrawerType.Vertical -> appDrawerSettings.appDrawerRowsHeight.dp
 
-            AppDrawerType.Horizontal -> DpSize(
-                width = (windowSize.width / appDrawerSettings.horizontalAppDrawerColumns).toDp(),
-                height = (pageHeight / appDrawerSettings.horizontalAppDrawerRows).toDp(),
-            )
+        AppDrawerType.Horizontal -> with(LocalDensity.current) {
+            val pageHeight = windowHeight - windowInsets.getTop(this) - windowInsets.getBottom(this) -
+                SEARCH_BAR_HEIGHT.roundToPx()
+
+            (pageHeight / appDrawerSettings.horizontalAppDrawerRows).toDp()
         }
     }
 
     GridItemPreviewRow(
         // Item Data
         previewItems = previewItems,
+        columns = columns,
         gridItemSettings = appDrawerSettings.gridItemSettings,
         // Appearance
         textColor = getPreviewTextColorOnBackground(
@@ -85,10 +84,9 @@ internal fun AppDrawerPreview(
             systemTextColor = systemTextColor,
             systemCustomTextColor = homeSettings.gridItemSettings.customTextColor,
         ),
-        cellSize = cellSize,
         // Layout
         modifier = modifier
-            .fillMaxWidth()
+            .height(rowHeight)
             .background(
                 getBackgroundColor(
                     backgroundColor = appDrawerSettings.backgroundColor,

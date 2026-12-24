@@ -20,11 +20,10 @@ package com.eblan.launcher.ui.preview
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -41,7 +40,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
@@ -57,40 +55,40 @@ import com.eblan.launcher.ui.util.getHorizontalArrangement
 import com.eblan.launcher.ui.util.getVerticalAlignment
 import com.eblan.launcher.ui.util.getVerticalArrangement
 
-/** Shows as many of [previewItems] as fit next to each other in cells of [cellSize], up to three. */
+/** Shows one row of a grid that has [columns] columns, filled with [previewItems]. */
 @Composable
 fun GridItemPreviewRow(
     // Item Data
     previewItems: List<PreviewItem>,
+    columns: Int,
     gridItemSettings: GridItemSettings,
     // Appearance
     textColor: Color,
-    cellSize: DpSize,
     // Layout
     modifier: Modifier = Modifier,
 ) {
-    BoxWithConstraints(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(cellSize.height),
-    ) {
-        val count = (maxWidth / cellSize.width).toInt().coerceIn(1, 3)
-
-        Row(
-            modifier = Modifier.fillMaxSize(),
-            horizontalArrangement = Arrangement.Center,
-        ) {
-            previewItems.take(count).forEach { currentPreviewItem ->
-                PreviewGridItem(
-                    label = currentPreviewItem.label,
-                    gridItemSettings = gridItemSettings,
-                    textColor = textColor,
-                    modifier = Modifier.size(cellSize),
-                ) { currentModifier ->
-                    PreviewItemIcon(
-                        previewItem = currentPreviewItem,
-                        modifier = currentModifier,
-                    )
+    Row(modifier = modifier.fillMaxWidth()) {
+        repeat(columns) { index ->
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
+            ) {
+                previewItems.getOrNull(index)?.let { currentPreviewItem ->
+                    PreviewGridItem(
+                        // Item Data
+                        label = currentPreviewItem.label,
+                        gridItemSettings = gridItemSettings,
+                        // Appearance
+                        textColor = textColor,
+                        // Layout
+                        modifier = Modifier.fillMaxSize(),
+                    ) { currentModifier ->
+                        PreviewItemIcon(
+                            previewItem = currentPreviewItem,
+                            modifier = currentModifier,
+                        )
+                    }
                 }
             }
         }

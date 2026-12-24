@@ -19,7 +19,6 @@ package com.eblan.launcher.feature.settings.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -42,8 +41,6 @@ import com.eblan.launcher.domain.model.userdata.HomeSettings
 import com.eblan.launcher.domain.model.userdata.TextColor
 import com.eblan.launcher.ui.component.PageIndicator
 import com.eblan.launcher.ui.preview.GridItemPreviewRow
-import com.eblan.launcher.ui.preview.PreviewGridItem
-import com.eblan.launcher.ui.preview.PreviewItemIcon
 import com.eblan.launcher.ui.preview.getHomeCellSizes
 import com.eblan.launcher.ui.preview.getPreviewTextColor
 import com.eblan.launcher.ui.util.getBackgroundColor
@@ -60,6 +57,7 @@ internal fun HomeGridItemPreview(
     GridItemPreviewRow(
         // Item Data
         previewItems = previewItems,
+        columns = homeSettings.columns,
         gridItemSettings = homeSettings.gridItemSettings,
         // Appearance
         textColor = getPreviewTextColor(
@@ -67,9 +65,8 @@ internal fun HomeGridItemPreview(
             systemTextColor = systemTextColor,
             systemCustomTextColor = homeSettings.gridItemSettings.customTextColor,
         ),
-        cellSize = getHomeCellSizes(homeSettings).grid,
         // Layout
-        modifier = modifier,
+        modifier = modifier.height(getHomeCellSizes(homeSettings).grid.height),
     )
 }
 
@@ -85,8 +82,6 @@ internal fun DockPreview(
     systemTextColor: TextColor,
     modifier: Modifier = Modifier,
 ) {
-    val dockGridItemSettings = homeSettings.dockGridItemSettings
-
     // The height stays the same when the dock gets disabled, so that the settings do not move
     val dockHeight = getHomeCellSizes(homeSettings.copy(enableDock = true)).dock.height
 
@@ -119,40 +114,22 @@ internal fun DockPreview(
                     ),
             )
 
-            Row(
+            GridItemPreviewRow(
+                // Item Data
+                previewItems = previewItems,
+                columns = homeSettings.dockColumns,
+                gridItemSettings = homeSettings.dockGridItemSettings,
+                // Appearance
+                textColor = getPreviewTextColor(
+                    gridItemSettings = homeSettings.dockGridItemSettings,
+                    systemTextColor = systemTextColor,
+                    systemCustomTextColor = homeSettings.gridItemSettings.customTextColor,
+                ),
+                // Layout
                 modifier = Modifier
-                    .fillMaxSize()
+                    .matchParentSize()
                     .padding(bottom = navigationBarHeight),
-            ) {
-                repeat(homeSettings.dockColumns) { index ->
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxSize(),
-                    ) {
-                        previewItems.getOrNull(index)?.let { currentPreviewItem ->
-                            PreviewGridItem(
-                                // Item Data
-                                label = currentPreviewItem.label,
-                                gridItemSettings = dockGridItemSettings,
-                                // Appearance
-                                textColor = getPreviewTextColor(
-                                    gridItemSettings = dockGridItemSettings,
-                                    systemTextColor = systemTextColor,
-                                    systemCustomTextColor = homeSettings.gridItemSettings.customTextColor,
-                                ),
-                                // Layout
-                                modifier = Modifier.fillMaxSize(),
-                            ) { currentModifier ->
-                                PreviewItemIcon(
-                                    previewItem = currentPreviewItem,
-                                    modifier = currentModifier,
-                                )
-                            }
-                        }
-                    }
-                }
-            }
+            )
         }
     }
 }

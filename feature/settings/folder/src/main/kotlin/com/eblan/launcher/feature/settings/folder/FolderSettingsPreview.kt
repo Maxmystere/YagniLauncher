@@ -56,7 +56,7 @@ internal fun FolderSettingsPreview(
             ),
         ) {
             FolderIconPreview(
-                previewItems = previewItems,
+                previewItems = previewItems.take(MAX_FOLDER_PREVIEW_ITEMS),
                 folderSettings = folderSettings,
                 modifier = Modifier
                     .size(gridItemSettings.iconSize.dp)
@@ -67,3 +67,5 @@ internal fun FolderSettingsPreview(
 }
 
 private val FOLDER_PREVIEW_SIZE = 120.dp
+
+private const val MAX_FOLDER_PREVIEW_ITEMS = 9

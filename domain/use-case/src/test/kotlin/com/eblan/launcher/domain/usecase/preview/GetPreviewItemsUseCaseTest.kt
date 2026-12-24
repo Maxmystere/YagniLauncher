@@ -107,12 +107,12 @@ class GetPreviewItemsUseCaseTest {
     }
 
     @Test
-    fun `shows nine apps at most`() = runTest {
+    fun `shows enough apps for the widest grid at most`() = runTest {
         val previewItems = getPreviewItems(
-            eblanApplicationInfos = List(12) { index -> getEblanApplicationInfo(componentName = "app $index") },
+            eblanApplicationInfos = List(15) { index -> getEblanApplicationInfo(componentName = "app $index") },
         )
 
-        assertEquals(9, previewItems.size)
+        assertEquals(12, previewItems.size)
     }
 
     @Test

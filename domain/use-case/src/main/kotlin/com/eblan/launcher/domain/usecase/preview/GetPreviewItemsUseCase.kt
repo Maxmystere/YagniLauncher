@@ -125,6 +125,7 @@ class GetPreviewItemsUseCase @Inject constructor(
     )
 
     private companion object {
-        const val MAX_PREVIEW_ITEMS = 9
+        /** The number of columns that a grid can have. */
+        const val MAX_PREVIEW_ITEMS = 12
     }
 }
