@@ -48,8 +48,6 @@
     <string name="language">Idioma</string>
     <string name="system_default">Padrão do sistema</string>
     <string name="language_name">Português</string>
-    <string name="notification_dots">Pontos de notificação</string>
-    <string name="show_notification_dots">Mostrar pontos de notificação</string>
     <string name="apply_icons_from_supported_icon_packs">Aplicar ícones de pacotes de ícones compatíveis</string>
     <string name="tint_icons_using_the_selected_color_source">Colorir ícones com a origem de cor selecionada</string>
     <string name="icon_tint">Tonalidade do ícone</string>

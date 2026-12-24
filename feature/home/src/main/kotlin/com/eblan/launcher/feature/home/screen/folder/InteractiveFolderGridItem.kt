@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -103,9 +102,7 @@ internal fun InteractiveFolderGridItem(
     sharedTransitionScope: SharedTransitionScope,
     drag: Drag,
     hasShortcutHostPermission: Boolean,
-    isNotificationAccessGranted: Boolean,
     isScrollInProgress: Boolean,
-    statusBarNotifications: Map<String, Int>,
     isVisibleOverlay: Boolean,
     movingGridItemId: String?,
     progress: Float,
@@ -240,8 +237,6 @@ internal fun InteractiveFolderGridItem(
                 gridItem = gridItem,
                 gridItemSettings = currentGridItemSettings,
                 // State and Appearance
-                statusBarNotifications = statusBarNotifications,
-                isNotificationAccessGranted = isNotificationAccessGranted,
                 iconPackFilePaths = iconPackFilePaths,
                 isScrollInProgress = isScrollInProgress,
                 isSelected = isSelected,
@@ -398,8 +393,6 @@ private fun InteractiveApplicationInfoGridItem(
     gridItem: GridItem,
     gridItemSettings: GridItemSettings,
     // State and Appearance
-    statusBarNotifications: Map<String, Int>,
-    isNotificationAccessGranted: Boolean,
     iconPackFilePaths: Map<String, String?>,
     isScrollInProgress: Boolean,
     isSelected: Boolean,
@@ -442,9 +435,6 @@ private fun InteractiveApplicationInfoGridItem(
     val scope = rememberCoroutineScope()
 
     val coordinatesHolder = remember { LayoutCoordinatesHolder() }
-
-    val hasNotifications =
-        (statusBarNotifications[data.packageName] ?: 0) > 0
 
     val hasInteraction = isSelected && isVisibleOverlay
 
@@ -577,18 +567,6 @@ private fun InteractiveApplicationInfoGridItem(
                     )
                     .captureGraphicsLayer(graphicsLayer),
             )
-
-            if (isNotificationAccessGranted && hasNotifications) {
-                Box(
-                    modifier = Modifier
-                        .size(iconSize * 0.3f)
-                        .align(Alignment.TopEnd)
-                        .background(
-                            color = MaterialTheme.colorScheme.primary,
-                            shape = CircleShape,
-                        ),
-                )
-            }
         }
 
         Text(

@@ -84,7 +84,6 @@ internal fun SharedTransitionScope.PagerScreenOverlays(
     animations: Boolean,
     textColor: TextColor,
     hasShortcutHostPermission: Boolean,
-    isNotificationAccessGranted: Boolean,
     // Data
     folderGridItemEntries: List<FolderEntry>,
     folderEblanApplicationInfoEntries: List<FolderEntry>,
@@ -98,7 +97,6 @@ internal fun SharedTransitionScope.PagerScreenOverlays(
     universalSearchResultFlow: StateFlow<UniversalSearchResult>,
     searchZeroStateFlow: StateFlow<SearchZeroState>,
     getEblanApplicationInfosByTagFlow: StateFlow<GetEblanApplicationInfosByTag>,
-    statusBarNotifications: Map<String, Int>,
     // State
     pagerScreenState: PagerScreenState,
     moveGridItemResult: MoveGridItemResult?,
@@ -192,7 +190,6 @@ internal fun SharedTransitionScope.PagerScreenOverlays(
                 folderCellHeight = folderSettings.folderCellHeight,
                 folderPopups = folderPopups,
                 iconPackFilePaths = iconPackFilePaths,
-                statusBarNotifications = statusBarNotifications,
                 // Appearance and Style
                 animations = animations,
                 systemTextColor = textColor,
@@ -216,7 +213,6 @@ internal fun SharedTransitionScope.PagerScreenOverlays(
                 // Overlay and Permission State
                 isVisibleOverlay = isVisibleOverlay,
                 hasShortcutHostPermission = hasShortcutHostPermission,
-                isNotificationAccessGranted = isNotificationAccessGranted,
                 showFolderGridItemMenu = pagerScreenState.showFolderGridItemMenu,
                 // Folder Actions
                 onCloseFolder = onDeleteFolderGridItemEntry,

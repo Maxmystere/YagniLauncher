@@ -45,13 +45,11 @@ import com.eblan.launcher.platform.colorscheme.MaterialColorSchemeResolver
 import com.eblan.launcher.platform.locale.LocaleWrapper
 import com.eblan.launcher.platform.packagemanager.AndroidPackageManagerWrapper
 import com.eblan.launcher.platform.rolemanager.AndroidRoleManagerWrapper
-import com.eblan.launcher.platform.settings.AndroidSettingsWrapper
 import com.eblan.launcher.platform.wallpapermanager.AndroidWallpaperManagerWrapper
 import com.eblan.launcher.ui.local.LocalLocaleWrapper
 import com.eblan.launcher.ui.local.LocalMaterialColorSchemeResolver
 import com.eblan.launcher.ui.local.LocalPackageManager
 import com.eblan.launcher.ui.local.LocalRoleManager
-import com.eblan.launcher.ui.local.LocalSettings
 import com.eblan.launcher.ui.local.LocalWallpaperManager
 import com.eblan.launcher.util.handleEdgeToEdge
 import com.eblan.launcher.util.produceApplicationThemeState
@@ -70,9 +68,6 @@ class SettingsActivity : AppCompatActivity() {
     lateinit var androidRoleManagerWrapper: AndroidRoleManagerWrapper
 
     @Inject
-    lateinit var androidSettingsWrapper: AndroidSettingsWrapper
-
-    @Inject
     lateinit var localeWrapper: LocaleWrapper
 
     @Inject
@@ -88,7 +83,6 @@ class SettingsActivity : AppCompatActivity() {
             CompositionLocalProvider(
                 LocalPackageManager provides androidPackageManagerWrapper,
                 LocalRoleManager provides androidRoleManagerWrapper,
-                LocalSettings provides androidSettingsWrapper,
                 LocalLocaleWrapper provides localeWrapper,
                 LocalMaterialColorSchemeResolver provides materialColorSchemeResolver,
                 LocalWallpaperManager provides androidWallpaperManagerWrapper,

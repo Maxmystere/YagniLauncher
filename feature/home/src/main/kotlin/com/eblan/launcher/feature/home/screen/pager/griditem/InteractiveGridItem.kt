@@ -69,8 +69,6 @@ internal fun InteractiveGridItem(
     gridItem: GridItem,
     gridItemSettings: GridItemSettings,
     sharedElementParent: SharedElementKey.Parent,
-    isNotificationAccessGranted: Boolean,
-    statusBarNotifications: Map<String, Int>,
     moveGridItemResult: MoveGridItemResult?,
     folderPopups: Map<String, FolderPopup>,
     // Layout and Dimensions
@@ -200,8 +198,6 @@ internal fun InteractiveGridItem(
                 // State
                 hasInteraction = hasInteraction,
                 animations = animations,
-                hasNotifications = isNotificationAccessGranted &&
-                    (statusBarNotifications[data.packageName] ?: 0) > 0,
                 iconPackFilePath = iconPackFilePaths[data.componentName],
                 // Appearance
                 textColor = currentTextColor,

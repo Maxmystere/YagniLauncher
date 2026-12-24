@@ -96,7 +96,6 @@ internal fun FolderScreen(
     folderCellHeight: Int,
     folderPopups: Map<String, FolderPopup>,
     iconPackFilePaths: Map<String, String?>,
-    statusBarNotifications: Map<String, Int>,
     // Appearance and Style
     animations: Boolean,
     systemTextColor: TextColor,
@@ -120,7 +119,6 @@ internal fun FolderScreen(
     // Overlay and Permission State
     isVisibleOverlay: Boolean,
     hasShortcutHostPermission: Boolean,
-    isNotificationAccessGranted: Boolean,
     showFolderGridItemMenu: Boolean,
     // Folder Actions
     onCloseFolder: (FolderEntry) -> Unit,
@@ -502,9 +500,7 @@ internal fun FolderScreen(
                                 sharedTransitionScope = sharedTransitionScope,
                                 drag = drag,
                                 hasShortcutHostPermission = hasShortcutHostPermission,
-                                isNotificationAccessGranted = isNotificationAccessGranted,
                                 isScrollInProgress = folderGridHorizontalPagerState.isScrollInProgress,
-                                statusBarNotifications = statusBarNotifications,
                                 isVisibleOverlay = isVisibleOverlay,
                                 movingGridItemId = moveGridItemResult?.movingGridItem?.id,
                                 progress = progress.value,

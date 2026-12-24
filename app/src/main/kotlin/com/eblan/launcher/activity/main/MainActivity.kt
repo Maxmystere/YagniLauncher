@@ -43,7 +43,6 @@ import com.eblan.launcher.platform.launcherapps.AndroidLauncherAppsWrapper
 import com.eblan.launcher.platform.launcherapps.PinItemRequestWrapper
 import com.eblan.launcher.platform.packagemanager.AndroidPackageManagerWrapper
 import com.eblan.launcher.platform.rolemanager.AndroidRoleManagerWrapper
-import com.eblan.launcher.platform.settings.AndroidSettingsWrapper
 import com.eblan.launcher.platform.statusbarmanager.AndroidStatusBarManagerWrapper
 import com.eblan.launcher.platform.usermanager.AndroidUserManagerWrapper
 import com.eblan.launcher.platform.wallpapermanager.AndroidWallpaperManagerWrapper
@@ -58,7 +57,6 @@ import com.eblan.launcher.ui.local.LocalMaterialColorSchemeResolver
 import com.eblan.launcher.ui.local.LocalPackageManager
 import com.eblan.launcher.ui.local.LocalPinItemRequest
 import com.eblan.launcher.ui.local.LocalRoleManager
-import com.eblan.launcher.ui.local.LocalSettings
 import com.eblan.launcher.ui.local.LocalStatusBarManager
 import com.eblan.launcher.ui.local.LocalUserManager
 import com.eblan.launcher.ui.local.LocalWallpaperManager
@@ -101,9 +99,6 @@ class MainActivity : AppCompatActivity() {
     lateinit var androidUserManagerWrapper: AndroidUserManagerWrapper
 
     @Inject
-    lateinit var androidSettingsWrapper: AndroidSettingsWrapper
-
-    @Inject
     lateinit var androidIconPackManager: AndroidIconPackManager
 
     @Inject
@@ -128,7 +123,6 @@ class MainActivity : AppCompatActivity() {
                 LocalImageSerializer provides imageSerializer,
                 LocalMaterialColorSchemeResolver provides materialColorSchemeResolver,
                 LocalUserManager provides androidUserManagerWrapper,
-                LocalSettings provides androidSettingsWrapper,
                 LocalIconPackManager provides androidIconPackManager,
                 LocalStatusBarManager provides androidStatusBarManagerWrapper,
             ) {

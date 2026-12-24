@@ -55,8 +55,6 @@ import com.eblan.launcher.platform.packagemanager.AndroidPackageManagerWrapper
 import com.eblan.launcher.platform.packagemanager.DefaultPackageManagerWrapper
 import com.eblan.launcher.platform.rolemanager.AndroidRoleManagerWrapper
 import com.eblan.launcher.platform.rolemanager.DefaultRoleManagerWrapper
-import com.eblan.launcher.platform.settings.AndroidSettingsWrapper
-import com.eblan.launcher.platform.settings.DefaultSettingsWrapper
 import com.eblan.launcher.platform.statusbarmanager.AndroidStatusBarManagerWrapper
 import com.eblan.launcher.platform.statusbarmanager.DefaultStatusBarManagerWrapper
 import com.eblan.launcher.platform.usermanager.AndroidUserManagerWrapper
@@ -143,10 +141,6 @@ internal interface PlatformModule {
     @Binds
     @Singleton
     fun roleManagerWrapper(impl: DefaultRoleManagerWrapper): AndroidRoleManagerWrapper
-
-    @Binds
-    @Singleton
-    fun settingsWrapper(impl: DefaultSettingsWrapper): AndroidSettingsWrapper
 
     @Binds
     @Singleton

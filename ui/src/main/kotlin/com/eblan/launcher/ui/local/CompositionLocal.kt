@@ -26,7 +26,6 @@ import com.eblan.launcher.platform.launcherapps.PinItemRequestWrapper
 import com.eblan.launcher.platform.locale.LocaleWrapper
 import com.eblan.launcher.platform.packagemanager.AndroidPackageManagerWrapper
 import com.eblan.launcher.platform.rolemanager.AndroidRoleManagerWrapper
-import com.eblan.launcher.platform.settings.AndroidSettingsWrapper
 import com.eblan.launcher.platform.statusbarmanager.AndroidStatusBarManagerWrapper
 import com.eblan.launcher.platform.usermanager.AndroidUserManagerWrapper
 import com.eblan.launcher.platform.wallpapermanager.AndroidWallpaperManagerWrapper
@@ -71,10 +70,6 @@ val LocalMaterialColorSchemeResolver = staticCompositionLocalOf<MaterialColorSch
 
 val LocalUserManager = staticCompositionLocalOf<AndroidUserManagerWrapper> {
     error("No UserManagerWrapper provided")
-}
-
-val LocalSettings = staticCompositionLocalOf<AndroidSettingsWrapper> {
-    error("No AndroidSettingsWrapper provided")
 }
 
 val LocalIconPackManager = staticCompositionLocalOf<AndroidIconPackManager> {
