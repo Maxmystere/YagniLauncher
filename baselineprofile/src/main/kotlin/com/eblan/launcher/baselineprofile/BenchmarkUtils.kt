@@ -17,7 +17,6 @@
  */
 package com.eblan.launcher.baselineprofile
 
-import android.os.Build
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
 
@@ -30,10 +29,6 @@ internal fun prepareTarget(): String {
     val packageName = InstrumentationRegistry.getArguments().getString("targetAppId")
         ?: "com.eblan.launcher"
     val uiDevice = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        uiDevice.executeShellCommand("pm grant $packageName android.permission.POST_NOTIFICATIONS")
-    }
-    uiDevice.executeShellCommand("pm grant $packageName android.permission.CALL_PHONE")
     val resolvedHome = uiDevice.executeShellCommand(
         "cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME",
     ).lineSequence()

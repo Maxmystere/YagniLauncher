@@ -49,8 +49,6 @@ import com.eblan.launcher.platform.launcherapps.DefaultPinItemRequestWrapper
 import com.eblan.launcher.platform.launcherapps.PinItemRequestWrapper
 import com.eblan.launcher.platform.locale.DefaultLocaleWrapper
 import com.eblan.launcher.platform.locale.LocaleWrapper
-import com.eblan.launcher.platform.notificationmanager.AndroidNotificationManagerWrapper
-import com.eblan.launcher.platform.notificationmanager.DefaultNotificationManagerWrapper
 import com.eblan.launcher.platform.packagemanager.AndroidPackageManagerWrapper
 import com.eblan.launcher.platform.packagemanager.DefaultPackageManagerWrapper
 import com.eblan.launcher.platform.rolemanager.AndroidRoleManagerWrapper
@@ -125,10 +123,6 @@ internal interface PlatformModule {
     @Binds
     @Singleton
     fun localeWrapper(impl: DefaultLocaleWrapper): LocaleWrapper
-
-    @Binds
-    @Singleton
-    fun notificationManagerWrapper(impl: DefaultNotificationManagerWrapper): AndroidNotificationManagerWrapper
 
     @Binds
     @Singleton

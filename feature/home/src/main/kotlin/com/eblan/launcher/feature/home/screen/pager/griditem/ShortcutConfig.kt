@@ -17,7 +17,6 @@
  */
 package com.eblan.launcher.feature.home.screen.pager.griditem
 
-import android.content.Intent.parseUri
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -64,6 +63,7 @@ import com.eblan.launcher.feature.home.component.toImageBitmapOrNull
 import com.eblan.launcher.feature.home.component.whiteBox
 import com.eblan.launcher.feature.home.model.SharedElementKey
 import com.eblan.launcher.feature.home.util.LocalRecordAppLaunch
+import com.eblan.launcher.feature.home.util.LocalStartShortcutIntent
 import com.eblan.launcher.feature.home.util.getGridItemBackgroundColor
 import com.eblan.launcher.feature.home.util.getGridItemIconPath
 import com.eblan.launcher.feature.home.util.getGridItemLabel
@@ -110,6 +110,7 @@ internal fun InteractiveShortcutConfigGridItem(
     val launcherApps = LocalLauncherApps.current
     val androidStatusBarManagerWrapper = LocalStatusBarManager.current
     val onRecordAppLaunch = LocalRecordAppLaunch.current
+    val onStartShortcutIntent = LocalStartShortcutIntent.current
     val context = LocalContext.current
 
     val scope = rememberCoroutineScope()
@@ -123,6 +124,7 @@ internal fun InteractiveShortcutConfigGridItem(
     val currentOnOpenAppDrawer by rememberUpdatedState(onOpenAppDrawer)
     val currentOnLongPressGridItem by rememberUpdatedState(onLongPressGridItem)
     val currentOnRecordAppLaunch by rememberUpdatedState(onRecordAppLaunch)
+    val currentOnStartShortcutIntent by rememberUpdatedState(onStartShortcutIntent)
 
     val iconPath = getGridItemIconPath(data = data)
     val iconImageRequest = remember(
@@ -189,7 +191,7 @@ internal fun InteractiveShortcutConfigGridItem(
                         },
                         onTap = {
                             data.shortcutIntentUri?.let { currentShortcutIntentUri ->
-                                context.startActivity(parseUri(currentShortcutIntentUri, 0))
+                                currentOnStartShortcutIntent(currentShortcutIntentUri)
                             }
                         },
                     )

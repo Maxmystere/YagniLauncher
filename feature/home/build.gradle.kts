@@ -43,7 +43,6 @@ dependencies {
     implementation(projects.platform)
 
     // Libraries
-    implementation(libs.accompanist.permissions)
     implementation(libs.androidx.core.core)
     implementation(libs.material.kolor.core)
 

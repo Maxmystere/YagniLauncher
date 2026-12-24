@@ -16,13 +16,10 @@
   ~
   -->
 <resources>
-    <string name="later">لاحقا</string>
     <string name="shortcuts">الإختصارات</string>
     <string name="wallpaper">خلفية الشاشة</string>
     <string name="search_widgets">البحث في التطبيقات المصغرة</string>
-    <string name="request_permissions">طلب أذونات</string>
     <string name="widgets">التطبيقات المصغرة</string>
-    <string name="allow_permissions_so_we_can_inform_you_about_important_crash_reports_and_make_phone_shortcuts">السماح بالأذونات لإعلامك بتقارير الأعطال المهمة وإنشاء اختصارات للهاتف</string>
     <string name="personal">شخصي</string>
     <string name="work">العمل</string>
     <string name="edit_pages">تعديل الصفحات</string>

@@ -18,8 +18,10 @@
 package com.eblan.launcher.feature.settings.settings
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.provider.Settings
+import android.text.format.DateUtils
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -59,6 +61,8 @@ import androidx.compose.ui.unit.dp
 import com.eblan.launcher.designsystem.icon.EblanLauncherIcons
 import com.eblan.launcher.designsystem.theme.EblanShapes
 import com.eblan.launcher.designsystem.theme.EblanSpacing
+import com.eblan.launcher.platform.crashreport.createShareLastCrashReportIntent
+import com.eblan.launcher.platform.crashreport.lastCrashReportFile
 import com.eblan.launcher.ui.local.LocalRoleManager
 import com.eblan.launcher.ui.settings.SettingsRowItem
 import com.eblan.launcher.ui.settings.produceIsDefaultLauncherState
@@ -133,6 +137,8 @@ internal fun SettingsScreen(
     }
 
     val isDefaultLauncher by produceIsDefaultLauncherState()
+
+    val lastCrashReportDate = remember(key1 = context) { getLastCrashReportDate(context = context) }
 
     BackHandler {
         onFinish()
@@ -300,13 +306,41 @@ internal fun SettingsScreen(
                     subtitle = stringResource(R.string.advanced_options_for_power_users),
                     imageVector = EblanLauncherIcons.DeveloperMode,
                     // Appearance
-                    shape = EblanShapes.last,
+                    shape = if (lastCrashReportDate != null) EblanShapes.middle else EblanShapes.last,
                     // Action
                     onClick = onExperimental,
                 )
+
+                if (lastCrashReportDate != null) {
+                    SettingsRowItem(
+                        // Content
+                        title = stringResource(R.string.share_last_crash_report),
+                        subtitle = lastCrashReportDate,
+                        imageVector = EblanLauncherIcons.BugReport,
+                        // Appearance
+                        shape = EblanShapes.last,
+                        // Action
+                        onClick = {
+                            context.startActivity(context.createShareLastCrashReportIntent())
+                        },
+                    )
+                }
             }
         }
     }
+}
+
+/** Returns null when the launcher has never crashed. */
+private fun getLastCrashReportDate(context: Context): String? {
+    val lastCrashReportFile = context.lastCrashReportFile
+
+    if (!lastCrashReportFile.exists()) return null
+
+    return DateUtils.formatDateTime(
+        context,
+        lastCrashReportFile.lastModified(),
+        DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME,
+    )
 }
 
 @Composable
