@@ -28,6 +28,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.testTimeSource
@@ -133,6 +134,30 @@ class GridChangeSchedulerTest {
         advanceUntilIdle()
 
         assertEquals(emptyList<Int>(), applied)
+    }
+
+    @Test
+    fun `applies a waiting change at once when it is finished`() = runTest {
+        val scheduler = getScheduler()
+
+        scheduler.scheduleMove(startColumn = 3, duration = 30)
+        advanceTimeBy(10)
+        scheduler.finish(job)
+
+        assertEquals(listOf(3), applied)
+        assertEquals(40, currentTime)
+    }
+
+    @Test
+    fun `waits for a change that is being applied when it is finished`() = runTest {
+        val scheduler = getScheduler()
+
+        scheduler.scheduleMove(startColumn = 1, duration = 30)
+        advanceTimeBy(10)
+        scheduler.finish(job)
+
+        assertEquals(listOf(1), applied)
+        assertEquals(30, currentTime)
     }
 
     private fun TestScope.getScheduler() = GridChangeScheduler(
