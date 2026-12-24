@@ -25,6 +25,11 @@ import com.eblan.launcher.domain.model.userdata.SearchSettings
 import com.eblan.launcher.domain.model.userdata.UserData
 
 // The ranges of the sliders in the settings. Values outside of them can make the home screen crash.
+private val gridRange = 1..12
+private val dockRowsRange = 1..4
+private val horizontalAppDrawerGridRange = 3..12
+private val folderMaxGridRange = 1..10
+private val folderPreviewGridRange = 1..5
 private val iconSizeRange = 24..120
 private val textSizeRange = 6..32
 private val paddingRange = 0..32
@@ -36,6 +41,9 @@ private val folderBorderWidthRange = 0..16
 private val folderPreviewItemCountRange = 2..6
 private val appResultsRange = 2..20
 private val resultsRange = 2..10
+
+// The settings do not limit the pages, this is only more than anyone needs.
+private val pageCountRange = 1..100
 private val webSuggestionTimeoutMillisRange =
     SearchSettings.MIN_WEB_SUGGESTION_TIMEOUT_MILLIS..SearchSettings.MAX_WEB_SUGGESTION_TIMEOUT_MILLIS
 
@@ -57,18 +65,17 @@ internal fun GridItemSettings.withinLimits(): GridItemSettings = copy(
 )
 
 private fun HomeSettings.withinLimits(): HomeSettings {
-    // The layout is divided by these counts, so they must not be zero.
-    val pageCount = pageCount.coerceAtLeast(1)
-    val dockPageCount = dockPageCount.coerceAtLeast(1)
+    val pageCount = pageCount.coerceIn(pageCountRange)
+    val dockPageCount = dockPageCount.coerceIn(pageCountRange)
 
     return copy(
-        columns = columns.coerceAtLeast(1),
-        rows = rows.coerceAtLeast(1),
+        columns = columns.coerceIn(gridRange),
+        rows = rows.coerceIn(gridRange),
         pageCount = pageCount,
         initialPage = initialPage.coerceIn(0, pageCount - 1),
         gridItemSettings = gridItemSettings.withinLimits(),
-        dockColumns = dockColumns.coerceAtLeast(1),
-        dockRows = dockRows.coerceAtLeast(1),
+        dockColumns = dockColumns.coerceIn(gridRange),
+        dockRows = dockRows.coerceIn(dockRowsRange),
         dockPageCount = dockPageCount,
         dockInitialPage = dockInitialPage.coerceIn(0, dockPageCount - 1),
         dockPadding = dockPadding.coerceIn(dockPaddingRange),
@@ -81,22 +88,22 @@ private fun HomeSettings.withinLimits(): HomeSettings {
 }
 
 private fun AppDrawerSettings.withinLimits(): AppDrawerSettings = copy(
-    appDrawerColumns = appDrawerColumns.coerceAtLeast(1),
+    appDrawerColumns = appDrawerColumns.coerceIn(gridRange),
     appDrawerRowsHeight = appDrawerRowsHeight.coerceIn(appDrawerRowsHeightRange),
     gridItemSettings = gridItemSettings.withinLimits(),
-    horizontalAppDrawerColumns = horizontalAppDrawerColumns.coerceAtLeast(1),
-    horizontalAppDrawerRows = horizontalAppDrawerRows.coerceAtLeast(1),
+    horizontalAppDrawerColumns = horizontalAppDrawerColumns.coerceIn(horizontalAppDrawerGridRange),
+    horizontalAppDrawerRows = horizontalAppDrawerRows.coerceIn(horizontalAppDrawerGridRange),
 )
 
 private fun FolderSettings.withinLimits(): FolderSettings = copy(
     folderCellWidth = folderCellWidth.coerceIn(folderCellSizeRange),
     folderCellHeight = folderCellHeight.coerceIn(folderCellSizeRange),
-    maxFolderColumns = maxFolderColumns.coerceAtLeast(1),
-    maxFolderRows = maxFolderRows.coerceAtLeast(1),
+    maxFolderColumns = maxFolderColumns.coerceIn(folderMaxGridRange),
+    maxFolderRows = maxFolderRows.coerceIn(folderMaxGridRange),
     folderCornerRadius = folderCornerRadius.coerceIn(cornerRadiusRange),
     borderWidth = borderWidth.coerceIn(folderBorderWidthRange),
-    folderPreviewColumns = folderPreviewColumns.coerceAtLeast(1),
-    folderPreviewRows = folderPreviewRows.coerceAtLeast(1),
+    folderPreviewColumns = folderPreviewColumns.coerceIn(folderPreviewGridRange),
+    folderPreviewRows = folderPreviewRows.coerceIn(folderPreviewGridRange),
     folderPreviewItemCount = folderPreviewItemCount.coerceIn(folderPreviewItemCountRange),
 )
 

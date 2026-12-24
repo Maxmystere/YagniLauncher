@@ -27,7 +27,9 @@ import com.eblan.launcher.domain.platform.ContentResolverWrapper
 import com.eblan.launcher.domain.platform.FileManager
 import com.eblan.launcher.domain.platform.IconKeyGenerator
 import com.eblan.launcher.domain.platform.LauncherAppsWrapper
+import com.eblan.launcher.domain.platform.ShortcutIntentWrapper
 import com.eblan.launcher.domain.repository.BackupRepository
+import com.eblan.launcher.domain.usecase.util.LauncherDataLock
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.withLock
@@ -50,6 +52,8 @@ class ImportBackupUseCase @Inject constructor(
     private val appWidgetHostWrapper: AppWidgetHostWrapper,
     private val launcherAppsWrapper: LauncherAppsWrapper,
     private val previousSetupStore: PreviousSetupStore,
+    private val shortcutIntentWrapper: ShortcutIntentWrapper,
+    private val launcherDataLock: LauncherDataLock,
     @param:Dispatcher(EblanDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
 ) {
     /**
@@ -57,14 +61,26 @@ class ImportBackupUseCase @Inject constructor(
      *
      * The backup is read completely, and the current setup is saved, before anything is changed. Only one
      * import runs at a time.
+     *
+     * @param beforeRestore Called once the backup is read, as access to the file can end when the user leaves the
+     * screen that opened it.
      */
-    suspend operator fun invoke(backupSource: BackupSource): ImportBackupResult = withContext(ioDispatcher) {
+    suspend operator fun invoke(
+        backupSource: BackupSource,
+        beforeRestore: suspend () -> Unit = {},
+    ): ImportBackupResult = withContext(ioDispatcher) {
         previousSetupStore.mutex.withLock {
-            importBackup(backupSource)
+            importBackup(
+                backupSource = backupSource,
+                beforeRestore = beforeRestore,
+            )
         }
     }
 
-    private suspend fun importBackup(backupSource: BackupSource): ImportBackupResult {
+    private suspend fun importBackup(
+        backupSource: BackupSource,
+        beforeRestore: suspend () -> Unit,
+    ): ImportBackupResult {
         val stagingDirectory = File(
             fileManager.getFilesDirectory(FileManager.BACKUPS_DIR),
             "staging",
@@ -88,13 +104,17 @@ class ImportBackupUseCase @Inject constructor(
 
             val backup = backupJson.decodeFromString(Backup.serializer(), backupArchive.json)
 
-            withContext(NonCancellable) {
-                restoreBackup(
-                    backup = backup,
-                    restoreApiKeys = backupSource == BackupSource.PreviousSetup,
-                    stagedIconFiles = backupArchive.iconFiles,
-                    stagingDirectory = stagingDirectory,
-                )
+            beforeRestore()
+
+            launcherDataLock.mutex.withLock {
+                withContext(NonCancellable) {
+                    restoreBackup(
+                        backup = backup,
+                        isPreviousSetup = backupSource == BackupSource.PreviousSetup,
+                        stagedIconFiles = backupArchive.iconFiles,
+                        stagingDirectory = stagingDirectory,
+                    )
+                }
             }
         } catch (_: ZipException) {
             ImportBackupResult.InvalidFile
@@ -128,7 +148,7 @@ class ImportBackupUseCase @Inject constructor(
 
     private suspend fun restoreBackup(
         backup: Backup,
-        restoreApiKeys: Boolean,
+        isPreviousSetup: Boolean,
         stagedIconFiles: Map<String, File>,
         stagingDirectory: File,
     ): ImportBackupResult {
@@ -146,7 +166,15 @@ class ImportBackupUseCase @Inject constructor(
             current = currentLauncherData,
             availableContent = backupRepository.getAvailableContent(),
             iconPaths = moveToCustomIcons(stagedIconFiles),
-            restoreApiKeys = restoreApiKeys,
+            restoreApiKeys = isPreviousSetup,
+            withSafeIntent = { currentShortcutIntentUri ->
+                // Anyone can make a backup file, but the previous setup never leaves the launcher.
+                if (isPreviousSetup) {
+                    currentShortcutIntentUri
+                } else {
+                    shortcutIntentWrapper.withoutDirectCall(currentShortcutIntentUri)
+                }
+            },
             isWidgetBound = { currentWidgetGridItem ->
                 appWidgetHostWrapper.isAppWidgetIdBound(
                     appWidgetId = currentWidgetGridItem.appWidgetId,

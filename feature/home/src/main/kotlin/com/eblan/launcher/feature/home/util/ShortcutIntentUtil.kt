@@ -20,8 +20,8 @@ package com.eblan.launcher.feature.home.util
 import android.Manifest
 import android.content.Context
 import android.content.Intent
-import android.content.Intent.parseUri
 import android.content.pm.PackageManager
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -33,6 +33,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import com.eblan.launcher.feature.home.R
+import com.eblan.launcher.platform.shortcutintent.parseShortcutIntent
+import com.eblan.launcher.platform.shortcutintent.startShortcutIntent
 
 /** Starts the intent of a shortcut, see [rememberStartShortcutIntent]. */
 internal val LocalStartShortcutIntent = staticCompositionLocalOf<(shortcutIntentUri: String) -> Unit> {
@@ -59,10 +62,10 @@ internal fun rememberStartShortcutIntent(): (shortcutIntentUri: String) -> Unit 
         val currentCallIntentUri = callIntentUri
 
         if (isGranted != null && currentCallIntentUri != null) {
-            val callIntent = parseUri(currentCallIntentUri, 0)
+            val callIntent = parseShortcutIntent(currentCallIntentUri)
 
-            context.startActivity(
-                if (isGranted) callIntent else Intent(Intent.ACTION_DIAL, callIntent.data),
+            context.startOrShowMessage(
+                intent = if (isGranted) callIntent else Intent(Intent.ACTION_DIAL, callIntent?.data),
             )
 
             callIntentUri = null
@@ -71,16 +74,26 @@ internal fun rememberStartShortcutIntent(): (shortcutIntentUri: String) -> Unit 
 
     return remember(key1 = context, key2 = callPermissionLauncher) {
         { shortcutIntentUri ->
-            val intent = parseUri(shortcutIntentUri, 0)
+            val intent = parseShortcutIntent(shortcutIntentUri)
 
-            if (intent.action == Intent.ACTION_CALL && !hasCallPhonePermission(context = context)) {
+            if (intent?.action == Intent.ACTION_CALL && !hasCallPhonePermission(context = context)) {
                 callIntentUri = shortcutIntentUri
 
                 callPermissionLauncher.launch(arrayOf(Manifest.permission.CALL_PHONE))
             } else {
-                context.startActivity(intent)
+                context.startOrShowMessage(intent = intent)
             }
         }
+    }
+}
+
+private fun Context.startOrShowMessage(intent: Intent?) {
+    if (intent == null || !startShortcutIntent(intent)) {
+        Toast.makeText(
+            this,
+            R.string.this_shortcut_can_t_be_opened,
+            Toast.LENGTH_SHORT,
+        ).show()
     }
 }
 

@@ -24,7 +24,8 @@ import java.io.File
 
 /** The report of the last crash, it only exists once the launcher has crashed. */
 val Context.lastCrashReportFile: File
-    get() = File(filesDir, "last_crash.txt")
+    // The only directory that file_paths.xml allows other apps to read from
+    get() = File(filesDir, "crash/last_crash.txt")
 
 fun Context.createShareLastCrashReportIntent(): Intent {
     val uri = FileProvider.getUriForFile(

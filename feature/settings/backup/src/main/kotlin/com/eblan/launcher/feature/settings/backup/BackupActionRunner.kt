@@ -26,6 +26,7 @@ import com.eblan.launcher.domain.usecase.backup.ImportBackupUseCase
 import com.eblan.launcher.domain.usecase.launcherapps.SyncDataUseCase
 import com.eblan.launcher.feature.settings.backup.model.BackupOutcome
 import com.eblan.launcher.feature.settings.backup.model.BackupSettingsUiState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -62,21 +63,22 @@ internal class BackupActionRunner @Inject constructor(
     }
 
     fun exportBackup(uri: String) {
-        launchAction {
+        launchAction(failedOutcome = BackupOutcome.Exported(isSuccessful = false)) {
             BackupOutcome.Exported(isSuccessful = exportBackupUseCase(uri))
         }
     }
 
     fun importBackup(backupSource: BackupSource) {
-        launchAction {
-            // On a new device, the installed applications may not be known yet.
-            syncDataUseCase()
-
-            val importBackupResult = importBackupUseCase(backupSource)
+        launchAction(failedOutcome = BackupOutcome.Imported(ImportBackupResult.Failed)) {
+            val importBackupResult = importBackupUseCase(
+                backupSource = backupSource,
+                // On a new device, the installed applications may not be known yet.
+                beforeRestore = { syncDataUseCase() },
+            )
 
             if (importBackupResult is ImportBackupResult.Success) {
-                // Loads the icons that the restored settings need.
-                syncDataUseCase()
+                // Loads the icons that the restored settings need. The home screen tries again if this fails.
+                getOrElse(fallback = Unit) { syncDataUseCase() }
             }
 
             BackupOutcome.Imported(importBackupResult)
@@ -89,7 +91,10 @@ internal class BackupActionRunner @Inject constructor(
         }
     }
 
-    private fun launchAction(action: suspend () -> BackupOutcome) {
+    private fun launchAction(
+        failedOutcome: BackupOutcome,
+        action: suspend () -> BackupOutcome,
+    ) {
         val previousUiState = _backupSettingsUiState.getAndUpdate { currentUiState ->
             currentUiState.copy(isRunning = true)
         }
@@ -97,8 +102,13 @@ internal class BackupActionRunner @Inject constructor(
         if (previousUiState.isRunning) return
 
         applicationScope.launch {
-            val outcome = action()
-            val hasPreviousSetup = hasPreviousSetupUseCase()
+            val outcome = getOrElse(
+                fallback = failedOutcome,
+                block = action,
+            )
+            val hasPreviousSetup = getOrElse(fallback = previousUiState.hasPreviousSetup) {
+                hasPreviousSetupUseCase()
+            }
 
             _backupSettingsUiState.update {
                 BackupSettingsUiState(
@@ -108,5 +118,17 @@ internal class BackupActionRunner @Inject constructor(
                 )
             }
         }
+    }
+
+    /** Nothing else handles exceptions in the application scope, so they would close the launcher. */
+    private suspend fun <T> getOrElse(
+        fallback: T,
+        block: suspend () -> T,
+    ): T = try {
+        block()
+    } catch (cancellationException: CancellationException) {
+        throw cancellationException
+    } catch (_: Exception) {
+        fallback
     }
 }

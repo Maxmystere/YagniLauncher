@@ -50,6 +50,7 @@ import com.eblan.launcher.domain.usecase.cache.CleanUpCacheUseCase
 import com.eblan.launcher.domain.usecase.folder.CleanupFolderEblanApplicationInfosUseCase
 import com.eblan.launcher.domain.usecase.folder.CleanupFolderGridItemsUseCase
 import com.eblan.launcher.domain.usecase.iconpack.UpdateIconPacksUseCase
+import com.eblan.launcher.domain.usecase.util.LauncherDataLock
 import com.eblan.launcher.domain.usecase.util.PERSONAL_USER_SERIAL_NUMBER
 import com.eblan.launcher.domain.usecase.util.emptyEblanAction
 import com.eblan.launcher.domain.usecase.util.isTopLevel
@@ -58,6 +59,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import javax.inject.Inject
@@ -86,26 +88,33 @@ class SyncDataUseCase @Inject constructor(
     private val cleanupFolderGridItemsUseCase: CleanupFolderGridItemsUseCase,
     private val cleanupFolderEblanApplicationInfosUseCase: CleanupFolderEblanApplicationInfosUseCase,
     private val cleanUpCacheUseCase: CleanUpCacheUseCase,
+    private val launcherDataLock: LauncherDataLock,
     @param:Dispatcher(EblanDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
 ) {
     /** Refreshes launcher data and icon-pack caches using the current user settings. */
     suspend operator fun invoke() {
         withContext(ioDispatcher) {
-            val userData = userDataRepository.userDataFlow.first()
-
-            syncApplicationsAndShortcutConfigs(userData = userData)
-
-            syncWidgetProviders()
-
-            syncLauncherShortcuts()
-
-            syncIconPacks(iconsSettings = userData.iconsSettings)
-
-            cleanupFolderGridItemsUseCase()
-
-            if (userData.experimentalSettings.cleanCache) {
-                cleanUpCacheUseCase()
+            launcherDataLock.mutex.withLock {
+                syncData()
             }
+        }
+    }
+
+    private suspend fun syncData() {
+        val userData = userDataRepository.userDataFlow.first()
+
+        syncApplicationsAndShortcutConfigs(userData = userData)
+
+        syncWidgetProviders()
+
+        syncLauncherShortcuts()
+
+        syncIconPacks(iconsSettings = userData.iconsSettings)
+
+        cleanupFolderGridItemsUseCase()
+
+        if (userData.experimentalSettings.cleanCache) {
+            cleanUpCacheUseCase()
         }
     }
 
