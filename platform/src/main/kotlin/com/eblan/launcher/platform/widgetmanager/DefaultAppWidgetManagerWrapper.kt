@@ -88,10 +88,6 @@ internal class DefaultAppWidgetManagerWrapper @Inject constructor(
         Bundle.EMPTY,
     )
 
-    override fun updateAppWidgetOptions(appWidgetId: Int, options: Bundle) {
-        appWidgetManager.updateAppWidgetOptions(appWidgetId, options)
-    }
-
     override fun isAppWidgetSizeOutdated(appWidgetId: Int): Boolean {
         val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
 

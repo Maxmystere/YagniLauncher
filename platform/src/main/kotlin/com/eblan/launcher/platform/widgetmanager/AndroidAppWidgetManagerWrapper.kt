@@ -19,7 +19,6 @@ package com.eblan.launcher.platform.widgetmanager
 
 import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
-import android.os.Bundle
 import android.os.UserHandle
 
 interface AndroidAppWidgetManagerWrapper {
@@ -35,8 +34,6 @@ interface AndroidAppWidgetManagerWrapper {
         userHandle: UserHandle,
         provider: ComponentName?,
     ): Boolean
-
-    fun updateAppWidgetOptions(appWidgetId: Int, options: Bundle)
 
     /** Returns whether the widget does not know its size yet, or was marked to be told again. */
     fun isAppWidgetSizeOutdated(appWidgetId: Int): Boolean
