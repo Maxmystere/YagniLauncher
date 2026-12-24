@@ -25,10 +25,19 @@ android {
     namespace = "com.eblan.launcher.data.repository"
 }
 
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
+}
+
 dependencies {
     // Projects
     implementation(projects.data.datastore)
     implementation(projects.data.network)
     implementation(projects.data.room)
     implementation(projects.domain.repository)
+
+    // Tests
+    testImplementation(testFixtures(projects.domain.model))
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
 }

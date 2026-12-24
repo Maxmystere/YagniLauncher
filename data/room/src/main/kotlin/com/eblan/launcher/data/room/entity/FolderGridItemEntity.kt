@@ -17,6 +17,7 @@
  */
 package com.eblan.launcher.data.room.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -57,4 +58,6 @@ data class FolderGridItemEntity(
     @Embedded(prefix = "swipeDown_") val swipeDown: EblanAction,
     val index: Int,
     val folderId: String?,
+    @ColumnInfo(defaultValue = "0")
+    val isAppFolder: Boolean,
 )

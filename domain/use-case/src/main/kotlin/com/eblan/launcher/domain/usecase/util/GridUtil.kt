@@ -376,6 +376,7 @@ internal fun FolderGridItem.asGridItem(): GridItem = GridItem(
         icon = icon,
         index = index,
         folderId = folderId,
+        isAppFolder = isAppFolder,
     ),
     associate = associate,
     override = override,

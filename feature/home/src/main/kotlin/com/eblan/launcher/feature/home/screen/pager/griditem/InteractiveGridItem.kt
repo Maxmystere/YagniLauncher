@@ -73,6 +73,7 @@ import com.eblan.launcher.feature.home.util.getHorizontalAlignment
 import com.eblan.launcher.feature.home.util.getHorizontalArrangement
 import com.eblan.launcher.feature.home.util.getVerticalAlignment
 import com.eblan.launcher.feature.home.util.getVerticalArrangement
+import com.eblan.launcher.feature.home.util.withAppFolderVisuals
 import com.eblan.launcher.ui.local.LocalAppWidgetHost
 import com.eblan.launcher.ui.local.LocalAppWidgetManager
 import com.eblan.launcher.ui.local.LocalWidgetSetup
@@ -302,7 +303,10 @@ internal fun InteractiveGridItem(
                 // Configuration
                 iconPackFilePaths = iconPackFilePaths,
                 folderGridItems = currentFolderPopup?.folderGridItems,
-                firstPageFolderGridItems = currentFolderPopup?.folderGridItemsByPage?.get(0),
+                firstPageFolderGridItems = remember(currentFolderPopup, folderPopups) {
+                    currentFolderPopup?.folderGridItemsByPage?.get(0)?.withAppFolderVisuals(folderPopups)
+                },
+                appFolderGridItem = currentFolderPopup?.appFolderGridItem,
                 folderColumns = currentFolderPopup?.columns ?: 0,
                 folderRows = currentFolderPopup?.rows ?: 0,
                 gridItemSettings = currentGridItemSettings,
@@ -319,6 +323,7 @@ internal fun InteractiveGridItem(
                 lockMovement = lockMovement,
                 isCurrentPage = isCurrentPage,
                 isScrollInProgress = isScrollInProgress,
+                sourceBounds = sourceBounds,
                 // Appearance
                 textColor = currentTextColor,
                 folderCornerRadius = folderCornerRadius,

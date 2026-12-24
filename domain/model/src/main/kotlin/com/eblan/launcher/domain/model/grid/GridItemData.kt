@@ -70,6 +70,7 @@ sealed interface GridItemData {
         val icon: String?,
         val index: Int,
         val folderId: String?,
+        val isAppFolder: Boolean = false,
     ) : GridItemData
 
     data class ShortcutConfig(

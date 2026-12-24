@@ -50,12 +50,14 @@ import com.eblan.launcher.domain.model.grid.GridItemSettings
 import com.eblan.launcher.domain.model.userdata.BackgroundColor
 import com.eblan.launcher.domain.model.userdata.FolderPreviewStyle
 import com.eblan.launcher.domain.model.userdata.TextColor
+import com.eblan.launcher.feature.home.component.AppFolderIcon
 import com.eblan.launcher.feature.home.component.GridItemLayoutType
 import com.eblan.launcher.feature.home.component.PreviewFolderGridLayout
 import com.eblan.launcher.feature.home.util.getBackgroundColor
 import com.eblan.launcher.feature.home.util.getFolderBorderColor
 import com.eblan.launcher.feature.home.util.getGridItemBackgroundColor
 import com.eblan.launcher.feature.home.util.getGridItemIconPath
+import com.eblan.launcher.feature.home.util.getGridItemLabel
 import com.eblan.launcher.feature.home.util.getTextColorFromBackgroundColor
 
 @Composable
@@ -67,6 +69,7 @@ internal fun FolderGridItem(
     iconPackFilePaths: Map<String, String?>,
     hasShortcutHostPermission: Boolean,
     firstPageFolderGridItems: List<GridItem>?,
+    appFolderGridItem: GridItem?,
     folderColumns: Int,
     folderRows: Int,
     maxLines: Int,
@@ -112,7 +115,17 @@ internal fun FolderGridItem(
         .padding(gridItemSettings.iconPadding.dp)
 
     val iconContent: @Composable () -> Unit = {
-        if (icon != null) {
+        if (appFolderGridItem != null) {
+            AppFolderIcon(
+                // Item Data
+                appFolderGridItem = appFolderGridItem,
+                iconPackFilePaths = iconPackFilePaths,
+                hasShortcutHostPermission = hasShortcutHostPermission,
+                // Layout
+                iconSize = gridItemSettings.iconSize.dp,
+                modifier = commonModifier,
+            )
+        } else if (icon != null) {
             AsyncImage(
                 model = Builder(context)
                     .data(icon)
@@ -177,7 +190,7 @@ internal fun FolderGridItem(
     val labelContent: @Composable () -> Unit = {
         Text(
             modifier = commonModifier,
-            text = data.label,
+            text = appFolderGridItem?.let { getGridItemLabel(it.data) } ?: data.label,
             color = textColor,
             textAlign = TextAlign.Center,
             maxLines = maxLines,

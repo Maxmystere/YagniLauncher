@@ -313,6 +313,8 @@ private fun Success(
             doubleTap = gridItem.doubleTap,
             swipeUp = gridItem.swipeUp,
             swipeDown = gridItem.swipeDown,
+            // Swiping up on an app folder always opens the folder
+            isSwipeUpVisible = (gridItem.data as? GridItemData.Folder)?.isAppFolder != true,
             // Application Info
             eblanApplicationInfos = eblanApplicationInfos,
             // Action Callbacks
@@ -479,6 +481,24 @@ private fun EditFolder(
         // Actions
         onClick = {
             showSelectApplicationsDialog = true
+        },
+    )
+
+    SettingsSwitchItem(
+        // Content
+        title = stringResource(R.string.app_folder),
+        subtitle = stringResource(R.string.app_folder_description),
+        // State
+        checked = data.isAppFolder,
+        // Appearance
+        shape = EblanShapes.middle,
+        modifier = modifier,
+        // Callbacks
+        onClick = {
+            onUpdateGridItem(gridItem.copy(data = data.copy(isAppFolder = !data.isAppFolder)))
+        },
+        onCheckedChange = { currentIsAppFolder ->
+            onUpdateGridItem(gridItem.copy(data = data.copy(isAppFolder = currentIsAppFolder)))
         },
     )
 

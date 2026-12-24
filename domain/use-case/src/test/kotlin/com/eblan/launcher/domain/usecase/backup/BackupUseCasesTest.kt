@@ -116,6 +116,28 @@ class BackupUseCasesTest {
     }
 
     @Test
+    fun `restores app folders`() = runTest {
+        val launcherData = customizedLauncherData(File(tempDir, "old-device"))
+        export(
+            launcherData.copy(
+                gridItems = launcherData.gridItems.copy(
+                    folderGridItems = launcherData.gridItems.folderGridItems.map { currentFolderGridItem ->
+                        currentFolderGridItem.copy(isAppFolder = currentFolderGridItem.id == "outer")
+                    },
+                ),
+            ),
+        )
+        val backupRepository = FakeBackupRepository(freshLauncherData(CAMERA, MAPS, MAIL))
+
+        importSuccessfully(backupRepository)
+
+        assertEquals(
+            mapOf("inner" to false, "outer" to true),
+            backupRepository.launcherData.gridItems.folderGridItems.associate { it.id to it.isAppFolder },
+        )
+    }
+
+    @Test
     fun `restores a backup made with the first version of the format`() = runTest {
         // Renaming a field or enum constant breaks existing backups. Do not update the sample to fix this.
         writeSample("/backup_v1.json")

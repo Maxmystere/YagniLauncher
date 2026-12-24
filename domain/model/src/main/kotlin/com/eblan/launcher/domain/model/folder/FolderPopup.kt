@@ -19,6 +19,7 @@ package com.eblan.launcher.domain.model.folder
 
 import com.eblan.launcher.domain.model.grid.FolderGridItem
 import com.eblan.launcher.domain.model.grid.GridItem
+import com.eblan.launcher.domain.model.grid.GridItemData
 
 data class FolderPopup(
     val folderGridItem: FolderGridItem,
@@ -26,4 +27,14 @@ data class FolderPopup(
     val folderGridItemsByPage: Map<Int, List<GridItem>>,
     val columns: Int,
     val rows: Int,
-)
+) {
+    /**
+     * The item that this folder looks and opens like, or null when it is a normal folder.
+     *
+     * A folder cannot stand in for another folder, so an app folder that starts with one stays a normal folder.
+     */
+    val appFolderGridItem: GridItem?
+        get() = folderGridItems.firstOrNull()?.takeIf { firstGridItem ->
+            folderGridItem.isAppFolder && firstGridItem.data !is GridItemData.Folder
+        }
+}

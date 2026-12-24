@@ -17,6 +17,7 @@
  */
 package com.eblan.launcher.feature.home.screen.pager.griditem
 
+import android.graphics.Rect
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -65,6 +66,7 @@ import com.eblan.launcher.domain.model.userdata.BackgroundColor
 import com.eblan.launcher.domain.model.userdata.EblanActionType
 import com.eblan.launcher.domain.model.userdata.FolderPreviewStyle
 import com.eblan.launcher.domain.model.userdata.TextColor
+import com.eblan.launcher.feature.home.component.AppFolderIcon
 import com.eblan.launcher.feature.home.component.GridItemLayoutType
 import com.eblan.launcher.feature.home.component.LayoutCoordinatesHolder
 import com.eblan.launcher.feature.home.component.PreviewFolderGridLayout
@@ -78,12 +80,15 @@ import com.eblan.launcher.feature.home.model.Drag
 import com.eblan.launcher.feature.home.model.SharedElementKey
 import com.eblan.launcher.feature.home.screen.pager.handleConflictingGridItem
 import com.eblan.launcher.feature.home.util.LocalRecordAppLaunch
+import com.eblan.launcher.feature.home.util.getAppFolderAlpha
 import com.eblan.launcher.feature.home.util.getBackgroundColor
 import com.eblan.launcher.feature.home.util.getFolderBorderColor
 import com.eblan.launcher.feature.home.util.getGridItemBackgroundColor
 import com.eblan.launcher.feature.home.util.getGridItemIconPath
+import com.eblan.launcher.feature.home.util.getGridItemLabel
 import com.eblan.launcher.feature.home.util.getTextColorFromBackgroundColor
 import com.eblan.launcher.feature.home.util.handleEblanAction
+import com.eblan.launcher.feature.home.util.openAppFolderGridItem
 import com.eblan.launcher.ui.local.LocalLauncherApps
 import com.eblan.launcher.ui.local.LocalStatusBarManager
 import kotlinx.coroutines.launch
@@ -100,6 +105,7 @@ internal fun InteractiveFolderGridItem(
     iconPackFilePaths: Map<String, String?>,
     folderGridItems: List<GridItem>?,
     firstPageFolderGridItems: List<GridItem>?,
+    appFolderGridItem: GridItem?,
     folderColumns: Int,
     folderRows: Int,
     gridItemSettings: GridItemSettings,
@@ -116,6 +122,7 @@ internal fun InteractiveFolderGridItem(
     lockMovement: Boolean,
     isCurrentPage: Boolean,
     isScrollInProgress: Boolean,
+    sourceBounds: Rect,
     // Appearance
     textColor: Color,
     folderCornerRadius: Int,
@@ -178,7 +185,48 @@ internal fun InteractiveFolderGridItem(
     val currentOnShowFolderWhenDragging by rememberUpdatedState(onShowFolderWhenDragging)
     val currentOnRecordAppLaunch by rememberUpdatedState(onRecordAppLaunch)
 
-    val textAlpha = if (hasInteraction) 0f else 1f
+    val label = appFolderGridItem?.let { getGridItemLabel(it.data) } ?: data.label
+
+    val appFolderAlpha = getAppFolderAlpha(
+        appFolderGridItem = appFolderGridItem,
+        hasShortcutHostPermission = hasShortcutHostPermission,
+    )
+
+    val openFolder: () -> Unit = {
+        val intOffset = coordinatesHolder.positionInRootOrZero()
+        val intSize = coordinatesHolder.sizeOrZero()
+
+        currentOnTapFolderGridItem(
+            FolderEntry(
+                id = gridItem.id,
+                x = intOffset.x,
+                y = intOffset.y,
+                width = intSize.width,
+                height = intSize.height,
+                isCloseFolder = false,
+            ),
+        )
+    }
+
+    val currentOnTap by rememberUpdatedState {
+        if (appFolderGridItem != null) {
+            openAppFolderGridItem(
+                // Item Data
+                appFolderGridItem = appFolderGridItem,
+                hasShortcutHostPermission = hasShortcutHostPermission,
+                sourceBounds = sourceBounds,
+                // Android Context and Wrappers
+                context = context,
+                launcherApps = launcherApps,
+                // Callbacks
+                onRecordAppLaunch = onRecordAppLaunch,
+            )
+        } else {
+            openFolder()
+        }
+    }
+
+    val textAlpha = if (hasInteraction) 0f else appFolderAlpha
     val iconAlpha = if (hasInteraction || isVisibleFolder) 0f else 1f
 
     val movingGridItemId = moveGridItemResult?.movingGridItem?.id
@@ -292,19 +340,7 @@ internal fun InteractiveFolderGridItem(
                             }
                         },
                         onTap = {
-                            val intOffset = coordinatesHolder.positionInRootOrZero()
-                            val intSize = coordinatesHolder.sizeOrZero()
-
-                            currentOnTapFolderGridItem(
-                                FolderEntry(
-                                    id = gridItem.id,
-                                    x = intOffset.x,
-                                    y = intOffset.y,
-                                    width = intSize.width,
-                                    height = intSize.height,
-                                    isCloseFolder = false,
-                                ),
-                            )
+                            currentOnTap()
                         },
                     )
                 }
@@ -313,11 +349,14 @@ internal fun InteractiveFolderGridItem(
             }
         }
         .swipeGestures(
+            // State
+            enabled = !isVisibleOverlay,
             // Gestures
             swipeDown = gridItem.swipeDown,
             swipeUp = gridItem.swipeUp,
             // Actions
             onOpenAppDrawer = onOpenAppDrawer,
+            onSwipeUp = openFolder.takeIf { appFolderGridItem != null },
         )
 
     val sharedElementModifier = Modifier
@@ -341,7 +380,17 @@ internal fun InteractiveFolderGridItem(
             }
             .then(sharedElementModifier)
 
-        if (iconImageRequest != null) {
+        if (appFolderGridItem != null) {
+            AppFolderIcon(
+                // Item Data
+                appFolderGridItem = appFolderGridItem,
+                iconPackFilePaths = iconPackFilePaths,
+                hasShortcutHostPermission = hasShortcutHostPermission,
+                // Layout
+                iconSize = gridItemSettings.iconSize.dp,
+                modifier = commonModifier,
+            )
+        } else if (iconImageRequest != null) {
             AsyncImage(
                 model = iconImageRequest,
                 contentDescription = null,
@@ -413,7 +462,7 @@ internal fun InteractiveFolderGridItem(
                 .graphicsLayer {
                     this.alpha = textAlpha
                 },
-            text = data.label,
+            text = label,
             color = textColor,
             textAlign = TextAlign.Center,
             maxLines = maxLines,
@@ -430,7 +479,7 @@ internal fun InteractiveFolderGridItem(
                     this.alpha = textAlpha
                 }
                 .then(sharedElementModifier),
-            text = data.label,
+            text = label,
             color = textColor,
             textAlign = TextAlign.Center,
             maxLines = maxLines,

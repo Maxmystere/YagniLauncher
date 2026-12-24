@@ -46,6 +46,8 @@ fun EblanActionSettings(
     doubleTap: EblanAction,
     swipeUp: EblanAction,
     swipeDown: EblanAction,
+    // State
+    isSwipeUpVisible: Boolean = true,
     // Application Info
     eblanApplicationInfos: List<EblanApplicationInfo>,
     // Action Callbacks
@@ -80,20 +82,22 @@ fun EblanActionSettings(
             },
         )
 
-        SettingsColumnItem(
-            // Content
-            title = stringResource(R.string.swipe_up),
-            subtitle = swipeUp.eblanActionType.getEblanActionTypeSubtitle(
-                context = context,
-                componentName = swipeUp.componentName,
-            ),
-            // Layout
-            shape = EblanShapes.middle,
-            // Actions
-            onClick = {
-                showSwipeUpDialog = true
-            },
-        )
+        if (isSwipeUpVisible) {
+            SettingsColumnItem(
+                // Content
+                title = stringResource(R.string.swipe_up),
+                subtitle = swipeUp.eblanActionType.getEblanActionTypeSubtitle(
+                    context = context,
+                    componentName = swipeUp.componentName,
+                ),
+                // Layout
+                shape = EblanShapes.middle,
+                // Actions
+                onClick = {
+                    showSwipeUpDialog = true
+                },
+            )
+        }
 
         SettingsColumnItem(
             // Content

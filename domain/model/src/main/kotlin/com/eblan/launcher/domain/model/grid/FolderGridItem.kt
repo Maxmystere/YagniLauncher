@@ -38,4 +38,5 @@ data class FolderGridItem(
     val swipeDown: EblanAction,
     val index: Int,
     val folderId: String?,
+    val isAppFolder: Boolean = false,
 )

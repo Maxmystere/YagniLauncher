@@ -16,6 +16,8 @@
   ~
   -->
 <resources>
+    <string name="app_folder">App Folder</string>
+    <string name="app_folder_description">Looks and opens like the first item inside. Swipe up to open the folder.</string>
     <string name="custom_short_label">Custom Short Label</string>
     <string name="grid_item_actions">Grid Item Actions</string>
     <string name="override">Override</string>

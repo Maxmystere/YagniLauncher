@@ -76,6 +76,7 @@ import com.eblan.launcher.feature.home.util.getFolderPopupLayoutInfo
 import com.eblan.launcher.feature.home.util.handleAnimateScrollToPage
 import com.eblan.launcher.feature.home.util.handleDropFolderGridItem
 import com.eblan.launcher.feature.home.util.handlePageDirection
+import com.eblan.launcher.feature.home.util.withAppFolderVisuals
 import kotlin.math.roundToInt
 
 @Composable
@@ -506,7 +507,10 @@ internal fun FolderScreen(
                                 progress = progress.value,
                                 startSlotSizePx = startSlotSizePx,
                                 showFolderGridItemMenu = showFolderGridItemMenu,
-                                nestedFolderFirstPageGridItems = nestedFolderPopup?.folderGridItemsByPage?.get(0),
+                                nestedFolderFirstPageGridItems = remember(nestedFolderPopup, folderPopups) {
+                                    nestedFolderPopup?.folderGridItemsByPage?.get(0)?.withAppFolderVisuals(folderPopups)
+                                },
+                                nestedAppFolderGridItem = nestedFolderPopup?.appFolderGridItem,
                                 nestedFolderColumns = nestedFolderPopup?.columns ?: 0,
                                 nestedFolderRows = nestedFolderPopup?.rows ?: 0,
                                 minCellWidthPx = folderPopupLayoutInfo.minCellWidthPx,
