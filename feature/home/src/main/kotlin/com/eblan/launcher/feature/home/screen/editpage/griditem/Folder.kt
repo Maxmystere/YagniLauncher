@@ -44,6 +44,8 @@ import coil3.request.ImageRequest.Builder
 import coil3.request.addLastModifiedToFileCacheKey
 import coil3.size.Size
 import com.eblan.launcher.designsystem.icon.EblanLauncherIcons
+import com.eblan.launcher.domain.grid.getGridItemIconPath
+import com.eblan.launcher.domain.grid.getGridItemLabel
 import com.eblan.launcher.domain.model.grid.GridItem
 import com.eblan.launcher.domain.model.grid.GridItemData
 import com.eblan.launcher.domain.model.grid.GridItemSettings
@@ -51,14 +53,12 @@ import com.eblan.launcher.domain.model.userdata.BackgroundColor
 import com.eblan.launcher.domain.model.userdata.FolderPreviewStyle
 import com.eblan.launcher.domain.model.userdata.TextColor
 import com.eblan.launcher.feature.home.component.AppFolderIcon
-import com.eblan.launcher.feature.home.component.GridItemLayoutType
-import com.eblan.launcher.feature.home.component.PreviewFolderGridLayout
-import com.eblan.launcher.feature.home.util.getBackgroundColor
-import com.eblan.launcher.feature.home.util.getFolderBorderColor
-import com.eblan.launcher.feature.home.util.getGridItemBackgroundColor
-import com.eblan.launcher.feature.home.util.getGridItemIconPath
-import com.eblan.launcher.feature.home.util.getGridItemLabel
-import com.eblan.launcher.feature.home.util.getTextColorFromBackgroundColor
+import com.eblan.launcher.ui.component.GridItemLayoutType
+import com.eblan.launcher.ui.component.PreviewFolderGridLayout
+import com.eblan.launcher.ui.util.getBackgroundColor
+import com.eblan.launcher.ui.util.getFolderBorderColor
+import com.eblan.launcher.ui.util.getGridItemBackgroundColor
+import com.eblan.launcher.ui.util.getTextColorFromBackgroundColor
 
 @Composable
 internal fun FolderGridItem(

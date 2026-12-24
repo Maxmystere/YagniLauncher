@@ -74,12 +74,12 @@ import com.eblan.launcher.feature.home.model.Drag
 import com.eblan.launcher.feature.home.model.PageDirection
 import com.eblan.launcher.feature.home.model.SharedElementKey
 import com.eblan.launcher.feature.home.util.getAnimatedRect
-import com.eblan.launcher.feature.home.util.getBackgroundColor
-import com.eblan.launcher.feature.home.util.getFolderBorderColor
 import com.eblan.launcher.feature.home.util.getFolderPopupLayoutInfo
 import com.eblan.launcher.feature.home.util.handleAnimateScrollToPage
 import com.eblan.launcher.feature.home.util.handleDropFolderGridItem
 import com.eblan.launcher.feature.home.util.handlePageDirection
+import com.eblan.launcher.ui.util.getBackgroundColor
+import com.eblan.launcher.ui.util.getFolderBorderColor
 import kotlin.math.roundToInt
 import kotlin.uuid.Uuid
 

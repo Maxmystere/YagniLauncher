@@ -15,14 +15,14 @@
  *   limitations under the License.
  *
  */
-package com.eblan.launcher.feature.home.util
+package com.eblan.launcher.ui.util
 
 import androidx.compose.ui.graphics.Color
 import com.eblan.launcher.domain.model.userdata.BackgroundColor
 import com.eblan.launcher.domain.model.userdata.TextColor
 import com.materialkolor.ktx.contrastRatio
 
-internal fun getGridItemTextColor(
+fun getGridItemTextColor(
     // Grid Item Text Colors
     gridItemTextColor: TextColor,
     gridItemCustomTextColor: Int,
@@ -64,7 +64,7 @@ internal fun getGridItemTextColor(
     )
 }
 
-internal fun getTextColor(
+fun getTextColor(
     // Text Colors
     textColor: TextColor,
     customTextColor: Int,
@@ -76,7 +76,7 @@ internal fun getTextColor(
     TextColor.Custom -> Color(customTextColor)
 }
 
-internal fun getTextColorFromBackgroundColor(
+fun getTextColorFromBackgroundColor(
     // Background Color
     backgroundColor: BackgroundColor,
     customBackgroundColor: Int,
@@ -113,7 +113,7 @@ internal fun getTextColorFromBackgroundColor(
     }
 }
 
-internal fun getGridItemTextColorFromBackgroundColor(
+fun getGridItemTextColorFromBackgroundColor(
     // Container Background Color
     backgroundColor: BackgroundColor,
     customBackgroundColor: Int,
@@ -161,7 +161,7 @@ internal fun getGridItemTextColorFromBackgroundColor(
     }
 }
 
-internal fun getApplicationScreenTextColor(
+fun getApplicationScreenTextColor(
     // Background Colors
     backgroundColor: BackgroundColor,
     customBackgroundColor: Int,
@@ -189,7 +189,7 @@ internal fun getApplicationScreenTextColor(
     }
 }
 
-internal fun getGridItemBackgroundColor(
+fun getGridItemBackgroundColor(
     backgroundColor: BackgroundColor,
     customBackgroundColor: Int,
 ): Color = when (backgroundColor) {
@@ -197,7 +197,7 @@ internal fun getGridItemBackgroundColor(
     BackgroundColor.Custom -> Color(customBackgroundColor)
 }
 
-internal fun getFolderBorderColor(
+fun getFolderBorderColor(
     folderBorderColor: BackgroundColor,
     customFolderBorderColor: Int,
 ): Color = when (folderBorderColor) {
@@ -205,7 +205,7 @@ internal fun getFolderBorderColor(
     BackgroundColor.Custom -> Color(customFolderBorderColor)
 }
 
-internal fun getBackgroundColor(
+fun getBackgroundColor(
     backgroundColor: BackgroundColor,
     customBackgroundColor: Int,
     defaultColor: Color = Color.Transparent,

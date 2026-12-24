@@ -52,6 +52,8 @@ import coil3.request.ImageRequest
 import coil3.request.addLastModifiedToFileCacheKey
 import coil3.request.crossfade
 import coil3.size.Size
+import com.eblan.launcher.domain.grid.getIconPath
+import com.eblan.launcher.domain.grid.getLabel
 import com.eblan.launcher.domain.model.application.EblanApplicationInfo
 import com.eblan.launcher.domain.model.grid.Associate
 import com.eblan.launcher.domain.model.grid.GridItem
@@ -61,7 +63,6 @@ import com.eblan.launcher.domain.model.userdata.BackgroundColor
 import com.eblan.launcher.domain.model.userdata.EblanAction
 import com.eblan.launcher.domain.model.userdata.EblanActionType
 import com.eblan.launcher.domain.model.userdata.TextColor
-import com.eblan.launcher.feature.home.component.GridItemLayoutType
 import com.eblan.launcher.feature.home.component.LayoutCoordinatesHolder
 import com.eblan.launcher.feature.home.component.captureGraphicsLayer
 import com.eblan.launcher.feature.home.component.captureLayoutCoordinates
@@ -70,16 +71,15 @@ import com.eblan.launcher.feature.home.component.toImageBitmapOrNull
 import com.eblan.launcher.feature.home.model.Drag
 import com.eblan.launcher.feature.home.model.SharedElementKey
 import com.eblan.launcher.feature.home.util.LocalRecordAppLaunch
-import com.eblan.launcher.feature.home.util.getGridItemBackgroundColor
-import com.eblan.launcher.feature.home.util.getGridItemTextColorFromBackgroundColor
-import com.eblan.launcher.feature.home.util.getHorizontalAlignment
-import com.eblan.launcher.feature.home.util.getHorizontalArrangement
-import com.eblan.launcher.feature.home.util.getIconPath
-import com.eblan.launcher.feature.home.util.getLabel
-import com.eblan.launcher.feature.home.util.getVerticalAlignment
-import com.eblan.launcher.feature.home.util.getVerticalArrangement
 import com.eblan.launcher.platform.launcherapps.AndroidLauncherAppsWrapper
+import com.eblan.launcher.ui.component.GridItemLayoutType
 import com.eblan.launcher.ui.local.LocalLauncherApps
+import com.eblan.launcher.ui.util.getGridItemBackgroundColor
+import com.eblan.launcher.ui.util.getGridItemTextColorFromBackgroundColor
+import com.eblan.launcher.ui.util.getHorizontalAlignment
+import com.eblan.launcher.ui.util.getHorizontalArrangement
+import com.eblan.launcher.ui.util.getVerticalAlignment
+import com.eblan.launcher.ui.util.getVerticalArrangement
 import kotlinx.coroutines.launch
 import kotlin.uuid.Uuid
 

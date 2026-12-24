@@ -68,15 +68,15 @@ import com.eblan.launcher.feature.home.component.toImageBitmapOrNull
 import com.eblan.launcher.feature.home.component.whiteBox
 import com.eblan.launcher.feature.home.model.Drag
 import com.eblan.launcher.feature.home.model.SharedElementKey
-import com.eblan.launcher.feature.home.util.getGridItemTextColor
-import com.eblan.launcher.feature.home.util.getHorizontalAlignment
-import com.eblan.launcher.feature.home.util.getHorizontalArrangement
-import com.eblan.launcher.feature.home.util.getVerticalAlignment
-import com.eblan.launcher.feature.home.util.getVerticalArrangement
 import com.eblan.launcher.feature.home.util.withAppFolderVisuals
 import com.eblan.launcher.ui.local.LocalAppWidgetHost
 import com.eblan.launcher.ui.local.LocalAppWidgetManager
 import com.eblan.launcher.ui.local.LocalWidgetSetup
+import com.eblan.launcher.ui.util.getGridItemTextColor
+import com.eblan.launcher.ui.util.getHorizontalAlignment
+import com.eblan.launcher.ui.util.getHorizontalArrangement
+import com.eblan.launcher.ui.util.getVerticalAlignment
+import com.eblan.launcher.ui.util.getVerticalArrangement
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 

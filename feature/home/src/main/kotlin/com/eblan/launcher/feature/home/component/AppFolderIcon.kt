@@ -30,10 +30,10 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.addLastModifiedToFileCacheKey
 import coil3.size.Size
+import com.eblan.launcher.domain.grid.getGridItemIconPath
 import com.eblan.launcher.domain.model.grid.GridItem
 import com.eblan.launcher.domain.model.grid.GridItemData
 import com.eblan.launcher.feature.home.util.getAppFolderAlpha
-import com.eblan.launcher.feature.home.util.getGridItemIconPath
 
 /** Shows an app folder with the icon of its first item. */
 @Composable

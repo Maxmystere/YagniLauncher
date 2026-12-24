@@ -82,9 +82,9 @@ import com.eblan.launcher.feature.home.screen.application.FolderEblanApplication
 import com.eblan.launcher.feature.home.screen.application.QuiteModeScreen
 import com.eblan.launcher.feature.home.screen.application.TagElevatedFilterChip
 import com.eblan.launcher.feature.home.screen.application.privateSpace
-import com.eblan.launcher.feature.home.util.getApplicationScreenTextColor
 import com.eblan.launcher.ui.local.LocalUserManager
 import com.eblan.launcher.ui.settings.produceIsDefaultLauncherState
+import com.eblan.launcher.ui.util.getApplicationScreenTextColor
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

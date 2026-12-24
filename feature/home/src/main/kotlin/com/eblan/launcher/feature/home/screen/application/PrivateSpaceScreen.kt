@@ -66,20 +66,20 @@ import com.eblan.launcher.domain.model.grid.GridItemSettings
 import com.eblan.launcher.domain.model.userdata.BackgroundColor
 import com.eblan.launcher.domain.model.userdata.TextColor
 import com.eblan.launcher.feature.home.R
-import com.eblan.launcher.feature.home.component.GridItemLayoutType
 import com.eblan.launcher.feature.home.component.LayoutCoordinatesHolder
 import com.eblan.launcher.feature.home.component.captureLayoutCoordinates
 import com.eblan.launcher.feature.home.util.LocalRecordAppLaunch
-import com.eblan.launcher.feature.home.util.getApplicationScreenTextColor
-import com.eblan.launcher.feature.home.util.getGridItemBackgroundColor
-import com.eblan.launcher.feature.home.util.getGridItemTextColorFromBackgroundColor
-import com.eblan.launcher.feature.home.util.getHorizontalAlignment
-import com.eblan.launcher.feature.home.util.getHorizontalArrangement
-import com.eblan.launcher.feature.home.util.getVerticalAlignment
-import com.eblan.launcher.feature.home.util.getVerticalArrangement
+import com.eblan.launcher.ui.component.GridItemLayoutType
 import com.eblan.launcher.ui.local.LocalLauncherApps
 import com.eblan.launcher.ui.local.LocalUserManager
 import com.eblan.launcher.ui.settings.produceIsDefaultLauncherState
+import com.eblan.launcher.ui.util.getApplicationScreenTextColor
+import com.eblan.launcher.ui.util.getGridItemBackgroundColor
+import com.eblan.launcher.ui.util.getGridItemTextColorFromBackgroundColor
+import com.eblan.launcher.ui.util.getHorizontalAlignment
+import com.eblan.launcher.ui.util.getHorizontalArrangement
+import com.eblan.launcher.ui.util.getVerticalAlignment
+import com.eblan.launcher.ui.util.getVerticalArrangement
 import kotlinx.coroutines.launch
 
 @Composable

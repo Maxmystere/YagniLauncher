@@ -15,11 +15,11 @@
  *   limitations under the License.
  *
  */
-package com.eblan.launcher.feature.home.util
+package com.eblan.launcher.ui.util
 
 import com.eblan.launcher.domain.model.userdata.FolderPreviewStyle
 
-internal data class FolderPreviewSlot(
+data class FolderPreviewSlot(
     val x: Float,
     val y: Float,
     val width: Float,
@@ -30,7 +30,7 @@ internal data class FolderPreviewSlot(
     val visibleInClosedPreview: Boolean = true,
 )
 
-internal fun isVisibleInClosedFolderPreview(
+fun isVisibleInClosedFolderPreview(
     folderPreviewStyle: FolderPreviewStyle,
     folderPreviewColumns: Int,
     folderPreviewRows: Int,
@@ -55,7 +55,7 @@ internal fun isVisibleInClosedFolderPreview(
     -> index < folderPreviewItemCount.coerceAtLeast(1)
 }
 
-internal fun calculateFolderPreviewSlot(
+fun calculateFolderPreviewSlot(
     folderPreviewStyle: FolderPreviewStyle,
     folderPreviewColumns: Int,
     folderPreviewRows: Int,
