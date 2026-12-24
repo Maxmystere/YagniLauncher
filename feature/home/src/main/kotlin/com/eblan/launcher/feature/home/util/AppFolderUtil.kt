@@ -20,9 +20,11 @@ package com.eblan.launcher.feature.home.util
 import android.content.Context
 import android.content.Intent.parseUri
 import android.graphics.Rect
+import com.eblan.launcher.domain.model.folder.FolderEntry
 import com.eblan.launcher.domain.model.folder.FolderPopup
 import com.eblan.launcher.domain.model.grid.GridItem
 import com.eblan.launcher.domain.model.grid.GridItemData
+import com.eblan.launcher.feature.home.component.LayoutCoordinatesHolder
 import com.eblan.launcher.platform.launcherapps.AndroidLauncherAppsWrapper
 
 /** Opens the first item of an app folder and returns whether it could be opened. */
@@ -77,6 +79,24 @@ internal fun openAppFolderGridItem(
     }
 
     is GridItemData.Folder, is GridItemData.Widget -> false
+}
+
+/** Creates the entry that opens the folder shown at the position of [coordinatesHolder]. */
+internal fun getOpenFolderEntry(
+    id: String,
+    coordinatesHolder: LayoutCoordinatesHolder,
+): FolderEntry {
+    val intOffset = coordinatesHolder.positionInRootOrZero()
+    val intSize = coordinatesHolder.sizeOrZero()
+
+    return FolderEntry(
+        id = id,
+        x = intOffset.x,
+        y = intOffset.y,
+        width = intSize.width,
+        height = intSize.height,
+        isCloseFolder = false,
+    )
 }
 
 /** Shortcuts that cannot be opened are faded. */

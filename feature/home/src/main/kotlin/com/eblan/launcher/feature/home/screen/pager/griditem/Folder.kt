@@ -86,6 +86,7 @@ import com.eblan.launcher.feature.home.util.getFolderBorderColor
 import com.eblan.launcher.feature.home.util.getGridItemBackgroundColor
 import com.eblan.launcher.feature.home.util.getGridItemIconPath
 import com.eblan.launcher.feature.home.util.getGridItemLabel
+import com.eblan.launcher.feature.home.util.getOpenFolderEntry
 import com.eblan.launcher.feature.home.util.getTextColorFromBackgroundColor
 import com.eblan.launcher.feature.home.util.handleEblanAction
 import com.eblan.launcher.feature.home.util.openAppFolderGridItem
@@ -193,17 +194,10 @@ internal fun InteractiveFolderGridItem(
     )
 
     val openFolder: () -> Unit = {
-        val intOffset = coordinatesHolder.positionInRootOrZero()
-        val intSize = coordinatesHolder.sizeOrZero()
-
         currentOnTapFolderGridItem(
-            FolderEntry(
+            getOpenFolderEntry(
                 id = gridItem.id,
-                x = intOffset.x,
-                y = intOffset.y,
-                width = intSize.width,
-                height = intSize.height,
-                isCloseFolder = false,
+                coordinatesHolder = coordinatesHolder,
             ),
         )
     }
@@ -356,7 +350,7 @@ internal fun InteractiveFolderGridItem(
             swipeUp = gridItem.swipeUp,
             // Actions
             onOpenAppDrawer = onOpenAppDrawer,
-            onSwipeUp = openFolder.takeIf { appFolderGridItem != null },
+            onSwipeUp = openFolder.takeIf { data.isAppFolder },
         )
 
     val sharedElementModifier = Modifier

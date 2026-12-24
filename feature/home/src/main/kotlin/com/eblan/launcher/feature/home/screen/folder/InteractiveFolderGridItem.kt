@@ -89,6 +89,7 @@ import com.eblan.launcher.feature.home.util.getGridItemBackgroundColor
 import com.eblan.launcher.feature.home.util.getGridItemLabel
 import com.eblan.launcher.feature.home.util.getGridItemTextColorFromBackgroundColor
 import com.eblan.launcher.feature.home.util.getHorizontalAlignment
+import com.eblan.launcher.feature.home.util.getOpenFolderEntry
 import com.eblan.launcher.feature.home.util.getTextColorFromBackgroundColor
 import com.eblan.launcher.feature.home.util.getVerticalArrangement
 import com.eblan.launcher.feature.home.util.handleEblanAction
@@ -1075,17 +1076,10 @@ private fun InteractiveNestedFolderGridItem(
     )
 
     val openFolder: () -> Unit = {
-        val intOffset = coordinatesHolder.positionInRootOrZero()
-        val intSize = coordinatesHolder.sizeOrZero()
-
         onUpsertFolderGridItemEntry(
-            FolderEntry(
+            getOpenFolderEntry(
                 id = gridItem.id,
-                x = intOffset.x,
-                y = intOffset.y,
-                width = intSize.width,
-                height = intSize.height,
-                isCloseFolder = false,
+                coordinatesHolder = coordinatesHolder,
             ),
         )
     }
@@ -1189,7 +1183,7 @@ private fun InteractiveNestedFolderGridItem(
                 swipeUp = gridItem.swipeUp,
                 // Actions
                 onOpenAppDrawer = onOpenAppDrawer,
-                onSwipeUp = openFolder.takeIf { nestedAppFolderGridItem != null },
+                onSwipeUp = openFolder.takeIf { data.isAppFolder },
             ),
         horizontalAlignment = horizontalAlignment,
         verticalArrangement = verticalArrangement,
