@@ -1271,17 +1271,19 @@ private fun InteractiveNestedFolderGridItem(
             }
         }
 
-        Text(
-            modifier = Modifier
-                .padding(textPadding)
-                .alpha(textAlpha),
-            text = label,
-            color = textColor,
-            textAlign = TextAlign.Center,
-            maxLines = maxLines,
-            fontSize = gridItemSettings.textSize.sp,
-            overflow = TextOverflow.Ellipsis,
-        )
+        if (label.isNotEmpty()) {
+            Text(
+                modifier = Modifier
+                    .padding(textPadding)
+                    .alpha(textAlpha),
+                text = label,
+                color = textColor,
+                textAlign = TextAlign.Center,
+                maxLines = maxLines,
+                fontSize = gridItemSettings.textSize.sp,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 

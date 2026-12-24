@@ -98,6 +98,7 @@ internal fun FolderGridItem(
     val context = LocalContext.current
 
     val icon = data.icon
+    val label = appFolderGridItem?.let { getGridItemLabel(it.data) } ?: data.label
 
     val itemModifier = modifier
         .fillMaxSize()
@@ -188,15 +189,17 @@ internal fun FolderGridItem(
     }
 
     val labelContent: @Composable () -> Unit = {
-        Text(
-            modifier = commonModifier,
-            text = appFolderGridItem?.let { getGridItemLabel(it.data) } ?: data.label,
-            color = textColor,
-            textAlign = TextAlign.Center,
-            maxLines = maxLines,
-            fontSize = gridItemSettings.textSize.sp,
-            overflow = TextOverflow.Ellipsis,
-        )
+        if (label.isNotEmpty()) {
+            Text(
+                modifier = commonModifier,
+                text = label,
+                color = textColor,
+                textAlign = TextAlign.Center,
+                maxLines = maxLines,
+                fontSize = gridItemSettings.textSize.sp,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 
     GridItemLayoutType(
@@ -211,7 +214,7 @@ internal fun FolderGridItem(
         // Content
         iconContent = iconContent,
         labelContent = labelContent,
-        labelOnlyContent = labelContent,
+        labelOnlyContent = if (label.isNotEmpty()) labelContent else iconContent,
     )
 }
 

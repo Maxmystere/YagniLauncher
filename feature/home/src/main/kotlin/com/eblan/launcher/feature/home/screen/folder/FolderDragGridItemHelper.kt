@@ -56,6 +56,7 @@ internal fun handleDragFolderGridItem(
     folderPopupIntOffset: IntOffset,
     folderCellWidth: Int,
     folderCellHeight: Int,
+    isFolderTitleVisible: Boolean,
     // Callbacks
     onMoveFolderGridItem: (
         columns: Int,
@@ -102,6 +103,8 @@ internal fun handleDragFolderGridItem(
         // Offsets
         folderPopupIntOffset = folderPopupIntOffset,
         dragIntOffset = dragIntOffset,
+        // State
+        isFolderTitleVisible = isFolderTitleVisible,
     )
 
     if (folderGridDragPosition.x in 0 until folderGridDragPosition.width &&

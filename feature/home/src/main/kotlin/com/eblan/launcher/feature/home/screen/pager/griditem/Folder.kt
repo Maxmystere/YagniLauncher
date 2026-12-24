@@ -450,19 +450,21 @@ internal fun InteractiveFolderGridItem(
     }
 
     val labelContent: @Composable () -> Unit = {
-        Text(
-            modifier = Modifier
-                .padding(gridItemSettings.textPadding.dp)
-                .graphicsLayer {
-                    this.alpha = textAlpha
-                },
-            text = label,
-            color = textColor,
-            textAlign = TextAlign.Center,
-            maxLines = maxLines,
-            fontSize = gridItemSettings.textSize.sp,
-            overflow = TextOverflow.Ellipsis,
-        )
+        if (label.isNotEmpty()) {
+            Text(
+                modifier = Modifier
+                    .padding(gridItemSettings.textPadding.dp)
+                    .graphicsLayer {
+                        this.alpha = textAlpha
+                    },
+                text = label,
+                color = textColor,
+                textAlign = TextAlign.Center,
+                maxLines = maxLines,
+                fontSize = gridItemSettings.textSize.sp,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 
     val labelOnlyContent: @Composable () -> Unit = {
@@ -494,7 +496,7 @@ internal fun InteractiveFolderGridItem(
         // Content
         iconContent = iconContent,
         labelContent = labelContent,
-        labelOnlyContent = labelOnlyContent,
+        labelOnlyContent = if (label.isNotEmpty()) labelOnlyContent else iconContent,
     )
 }
 

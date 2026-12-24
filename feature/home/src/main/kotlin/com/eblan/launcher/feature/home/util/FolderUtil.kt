@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.eblan.launcher.domain.grid.getPageIndicatorHeight
+import com.eblan.launcher.domain.model.folder.FolderPopup
 import com.eblan.launcher.domain.model.userdata.PageIndicatorType
 import com.eblan.launcher.feature.home.model.Drag
 import com.eblan.launcher.feature.home.model.FolderGridDragPosition
@@ -95,6 +96,8 @@ internal fun getFolderPopupLayoutInfo(
     folderCellHeight: Int,
     columns: Int,
     rows: Int,
+    // State
+    isFolderTitleVisible: Boolean = true,
 ): FolderPopupLayoutInfo {
     val minCellWidthPx = with(density) { folderCellWidth.dp.roundToPx() }
     val minCellHeightPx = with(density) { folderCellHeight.dp.roundToPx() }
@@ -102,9 +105,10 @@ internal fun getFolderPopupLayoutInfo(
     val availableWidth = (safeDrawingWidth - leftPadding * 2).coerceAtLeast(0)
     val availableHeight = (safeDrawingHeight - topPadding * 2).coerceAtLeast(0)
 
-    val folderTitleHeightPx = with(density) {
-        getPageIndicatorHeight(PageIndicatorType.Dots).dp.roundToPx()
-    }
+    val folderTitleHeightPx = getFolderTitleHeightPx(
+        density = density,
+        isFolderTitleVisible = isFolderTitleVisible,
+    )
 
     val folderGridWidthPx =
         (minCellWidthPx * columns).coerceAtMost(availableWidth)
@@ -236,6 +240,8 @@ internal fun calculateFolderGridDragPosition(
     // Offsets
     folderPopupIntOffset: IntOffset,
     dragIntOffset: IntOffset,
+    // State
+    isFolderTitleVisible: Boolean = true,
 ): FolderGridDragPosition {
     val horizontalPadding = leftPadding + rightPadding
     val verticalPadding = topPadding + bottomPadding
@@ -256,9 +262,10 @@ internal fun calculateFolderGridDragPosition(
     val availableWidth = safeDrawingWidth.coerceAtLeast(0)
     val availableHeight = safeDrawingHeight.coerceAtLeast(0)
 
-    val folderTitleHeightPx = with(density) {
-        getPageIndicatorHeight(PageIndicatorType.Dots).dp.roundToPx()
-    }
+    val folderTitleHeightPx = getFolderTitleHeightPx(
+        density = density,
+        isFolderTitleVisible = isFolderTitleVisible,
+    )
 
     val folderGridWidthPx =
         (minCellWidthPx * columns).coerceAtMost(availableWidth)
@@ -404,4 +411,16 @@ private fun calculateFolderPageDirection(
         isOnRightGrid -> PageDirection.Right
         else -> null
     }
+}
+
+/** The title also holds the page indicator, so only a folder with a single page can do without it. */
+internal fun FolderPopup.isTitleVisible(): Boolean = folderGridItem.label.isNotEmpty() || folderGridItemsByPage.size > 1
+
+private fun getFolderTitleHeightPx(
+    density: Density,
+    isFolderTitleVisible: Boolean,
+): Int = if (isFolderTitleVisible) {
+    with(density) { getPageIndicatorHeight(PageIndicatorType.Dots).dp.roundToPx() }
+} else {
+    0
 }

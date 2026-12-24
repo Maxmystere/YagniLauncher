@@ -76,6 +76,7 @@ import com.eblan.launcher.feature.home.util.getFolderPopupLayoutInfo
 import com.eblan.launcher.feature.home.util.handleAnimateScrollToPage
 import com.eblan.launcher.feature.home.util.handleDropFolderGridItem
 import com.eblan.launcher.feature.home.util.handlePageDirection
+import com.eblan.launcher.feature.home.util.isTitleVisible
 import com.eblan.launcher.feature.home.util.withAppFolderVisuals
 import kotlin.math.roundToInt
 
@@ -182,6 +183,8 @@ internal fun FolderScreen(
         paddingValues.calculateBottomPadding().roundToPx()
     }
 
+    val isFolderTitleVisible = folderPopup.isTitleVisible()
+
     val folderPopupLayoutInfo = getFolderPopupLayoutInfo(
         // Environment
         density = density,
@@ -198,6 +201,8 @@ internal fun FolderScreen(
         folderCellHeight = folderCellHeight,
         columns = folderPopup.columns,
         rows = folderPopup.rows,
+        // State
+        isFolderTitleVisible = isFolderTitleVisible,
     )
 
     val progress = remember { Animatable(0f) }
@@ -310,6 +315,7 @@ internal fun FolderScreen(
             folderPopupIntOffset = folderPopupIntOffset,
             folderCellWidth = folderCellWidth,
             folderCellHeight = folderCellHeight,
+            isFolderTitleVisible = isFolderTitleVisible,
             // Callbacks
             onMoveFolderGridItem = onMoveFolderGridItem,
             onUpsertFolderGridItemEntry = onUpsertFolderGridItemEntry,
@@ -547,21 +553,23 @@ internal fun FolderScreen(
                     )
                 }
 
-                FolderTitle(
-                    // Content
-                    label = folderPopup.folderGridItem.label,
-                    pageCount = folderPopup.folderGridItemsByPage.size,
-                    progress = progress.value,
-                    // State
-                    folderGridHorizontalPagerState = folderGridHorizontalPagerState,
-                    // Appearance
-                    folderBackgroundColor = folderBackgroundColor,
-                    customFolderBackgroundColor = customFolderBackgroundColor,
-                    textColor = gridItemSettings.textColor,
-                    customTextColor = gridItemSettings.customTextColor,
-                    systemTextColor = systemTextColor,
-                    systemCustomTextColor = systemCustomTextColor,
-                )
+                if (isFolderTitleVisible) {
+                    FolderTitle(
+                        // Content
+                        label = folderPopup.folderGridItem.label,
+                        pageCount = folderPopup.folderGridItemsByPage.size,
+                        progress = progress.value,
+                        // State
+                        folderGridHorizontalPagerState = folderGridHorizontalPagerState,
+                        // Appearance
+                        folderBackgroundColor = folderBackgroundColor,
+                        customFolderBackgroundColor = customFolderBackgroundColor,
+                        textColor = gridItemSettings.textColor,
+                        customTextColor = gridItemSettings.customTextColor,
+                        systemTextColor = systemTextColor,
+                        systemCustomTextColor = systemCustomTextColor,
+                    )
+                }
             }
         }
     }
