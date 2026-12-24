@@ -22,26 +22,23 @@ import com.eblan.launcher.domain.common.EblanDispatchers
 import com.eblan.launcher.domain.model.backup.BackupSource
 import com.eblan.launcher.domain.model.backup.ImportBackupResult
 import com.eblan.launcher.domain.model.backup.LauncherData
-import com.eblan.launcher.domain.model.grid.UNBOUND_APP_WIDGET_ID
-import com.eblan.launcher.domain.model.grid.WidgetGridItem
 import com.eblan.launcher.domain.platform.AppWidgetHostWrapper
 import com.eblan.launcher.domain.platform.ContentResolverWrapper
 import com.eblan.launcher.domain.platform.FileManager
 import com.eblan.launcher.domain.platform.IconKeyGenerator
+import com.eblan.launcher.domain.platform.LauncherAppsWrapper
 import com.eblan.launcher.domain.repository.BackupRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.int
-import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 import java.util.zip.ZipException
-import java.util.zip.ZipFile
 import javax.inject.Inject
 import kotlin.uuid.Uuid
 
@@ -51,30 +48,42 @@ class ImportBackupUseCase @Inject constructor(
     private val fileManager: FileManager,
     private val iconKeyGenerator: IconKeyGenerator,
     private val appWidgetHostWrapper: AppWidgetHostWrapper,
+    private val launcherAppsWrapper: LauncherAppsWrapper,
+    private val previousSetupStore: PreviousSetupStore,
     @param:Dispatcher(EblanDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
 ) {
     /**
      * Replaces the current setup with the backup in [backupSource].
      *
-     * The backup is read completely, and the current setup is saved, before anything is changed.
+     * The backup is read completely, and the current setup is saved, before anything is changed. Only one
+     * import runs at a time.
      */
     suspend operator fun invoke(backupSource: BackupSource): ImportBackupResult = withContext(ioDispatcher) {
+        previousSetupStore.mutex.withLock {
+            importBackup(backupSource)
+        }
+    }
+
+    private suspend fun importBackup(backupSource: BackupSource): ImportBackupResult {
         val stagingDirectory = File(
             fileManager.getFilesDirectory(FileManager.BACKUPS_DIR),
             "staging",
         )
 
-        try {
+        return try {
+            // Otherwise, this import would overwrite the setup that an interrupted one saved.
+            previousSetupStore.finishPending()
+
             stagingDirectory.deleteRecursively()
             Files.createDirectories(stagingDirectory.toPath())
 
             val backupArchive = readBackupArchive(
                 backupSource = backupSource,
                 stagingDirectory = stagingDirectory,
-            ) ?: return@withContext ImportBackupResult.InvalidFile
+            ) ?: return ImportBackupResult.InvalidFile
 
             if (getBackupVersion(backupArchive.json) > BACKUP_VERSION) {
-                return@withContext ImportBackupResult.NewerVersion
+                return ImportBackupResult.NewerVersion
             }
 
             val backup = backupJson.decodeFromString(Backup.serializer(), backupArchive.json)
@@ -109,7 +118,7 @@ class ImportBackupUseCase @Inject constructor(
             )
         }
 
-        BackupSource.PreviousSetup -> getPreviousSetupFile(fileManager).inputStream().use { currentInputStream ->
+        BackupSource.PreviousSetup -> previousSetupStore.getFile().inputStream().use { currentInputStream ->
             readBackupArchive(
                 inputStream = currentInputStream,
                 iconsDirectory = stagingDirectory,
@@ -124,14 +133,16 @@ class ImportBackupUseCase @Inject constructor(
         stagingDirectory: File,
     ): ImportBackupResult {
         val currentLauncherData = backupRepository.getLauncherData()
+        val profiles = launcherAppsWrapper.getProfiles(currentLauncherData.eblanApplicationInfos)
 
         val savedSetupFile = saveSetup(
             launcherData = currentLauncherData,
+            profiles = profiles,
             directory = stagingDirectory,
         )
 
         val restoredLauncherData = restoreLauncherData(
-            backup = backup,
+            backup = backup.withSerialNumbersOf(profiles),
             current = currentLauncherData,
             availableContent = backupRepository.getAvailableContent(),
             iconPaths = moveToCustomIcons(stagedIconFiles),
@@ -143,31 +154,28 @@ class ImportBackupUseCase @Inject constructor(
                 )
             },
         )
-        val previousSetupFile = getPreviousSetupFile(fileManager)
-        val undoableAppWidgetIds = readAppWidgetIds(previousSetupFile)
 
+        previousSetupStore.addPending(savedSetupFile)
+
+        // If this fails, the pending setup is dropped the next time the store is used.
         backupRepository.replaceLauncherData(restoredLauncherData.launcherData)
-
-        // Only now, so that a failed import does not lose the setup from before the last one.
-        Files.move(
-            savedSetupFile.toPath(),
-            previousSetupFile.toPath(),
-            StandardCopyOption.REPLACE_EXISTING,
-        )
 
         val restoredAppWidgetIds = restoredLauncherData.launcherData.appWidgetIds()
 
         restoredAppWidgetIds.forEach(appWidgetHostWrapper::markAppWidgetSizeOutdated)
 
-        // Replaced widgets stay alive as long as undoing this import can bring them back.
-        (undoableAppWidgetIds - restoredAppWidgetIds - currentLauncherData.appWidgetIds())
-            .forEach(appWidgetHostWrapper::deleteAppWidgetId)
+        try {
+            previousSetupStore.replaceWithPending(restoredAppWidgetIds)
+        } catch (_: IOException) {
+            // The setup is replaced already. The store tries again the next time it is used.
+        }
 
         return ImportBackupResult.Success(restoredLauncherData.summary)
     }
 
     private fun saveSetup(
         launcherData: LauncherData,
+        profiles: List<ProfileBackup>,
         directory: File,
     ): File {
         val setupFile = File(directory, "setup.zip")
@@ -178,31 +186,13 @@ class ImportBackupUseCase @Inject constructor(
                 backupArchive = createBackupArchive(
                     launcherData = launcherData,
                     createdAt = System.currentTimeMillis(),
+                    profiles = profiles,
                     isPrivate = true,
                 ),
             )
         }
 
         return setupFile
-    }
-
-    /** Reads the app widget ids that are only kept so that [previousSetupFile] can be restored. */
-    private fun readAppWidgetIds(previousSetupFile: File): Set<Int> = try {
-        ZipFile(previousSetupFile).use { currentZipFile ->
-            val json = currentZipFile.getInputStream(currentZipFile.getEntry(BACKUP_ENTRY_NAME))
-                .readBytes()
-                .decodeToString()
-
-            backupJson.decodeFromString(Backup.serializer(), json)
-                .widgetGridItems.orEmpty()
-                .mapNotNullTo(hashSetOf()) { currentJsonObject ->
-                    currentJsonObject[WidgetGridItem::appWidgetId.name]?.jsonPrimitive?.intOrNull
-                }
-        }
-    } catch (_: IOException) {
-        emptySet()
-    } catch (_: IllegalArgumentException) {
-        emptySet()
     }
 
     /** Files that end up unused, such as after a failure, are removed by the cache cleanup. */
@@ -225,6 +215,3 @@ class ImportBackupUseCase @Inject constructor(
         .jsonObject["version"]?.jsonPrimitive?.int
         ?: throw IllegalArgumentException("Missing version")
 }
-
-private fun LauncherData.appWidgetIds(): Set<Int> = gridItems.widgetGridItems
-    .mapTo(hashSetOf(), WidgetGridItem::appWidgetId) - UNBOUND_APP_WIDGET_ID

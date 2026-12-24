@@ -20,88 +20,33 @@ package com.eblan.launcher.feature.settings.backup
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.eblan.launcher.domain.model.backup.BackupSource
-import com.eblan.launcher.domain.model.backup.ImportBackupResult
-import com.eblan.launcher.domain.usecase.backup.ExportBackupUseCase
-import com.eblan.launcher.domain.usecase.backup.HasPreviousSetupUseCase
-import com.eblan.launcher.domain.usecase.backup.ImportBackupUseCase
-import com.eblan.launcher.domain.usecase.launcherapps.SyncDataUseCase
-import com.eblan.launcher.feature.settings.backup.model.BackupOutcome
 import com.eblan.launcher.feature.settings.backup.model.BackupSettingsUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 internal class BackupSettingsViewModel @Inject constructor(
-    private val exportBackupUseCase: ExportBackupUseCase,
-    private val importBackupUseCase: ImportBackupUseCase,
-    private val hasPreviousSetupUseCase: HasPreviousSetupUseCase,
-    private val syncDataUseCase: SyncDataUseCase,
+    private val backupActionRunner: BackupActionRunner,
 ) : ViewModel() {
-    private val _backupSettingsUiState = MutableStateFlow(BackupSettingsUiState())
-
-    val backupSettingsUiState: StateFlow<BackupSettingsUiState> = _backupSettingsUiState.asStateFlow()
+    val backupSettingsUiState: StateFlow<BackupSettingsUiState> = backupActionRunner.backupSettingsUiState
 
     init {
         viewModelScope.launch {
-            val hasPreviousSetup = hasPreviousSetupUseCase()
-
-            _backupSettingsUiState.update { currentUiState ->
-                currentUiState.copy(hasPreviousSetup = hasPreviousSetup)
-            }
+            backupActionRunner.updateHasPreviousSetup()
         }
     }
 
     fun exportBackup(uri: String) {
-        launchAction {
-            BackupOutcome.Exported(isSuccessful = exportBackupUseCase(uri))
-        }
+        backupActionRunner.exportBackup(uri)
     }
 
     fun importBackup(backupSource: BackupSource) {
-        launchAction {
-            // On a new device, the installed applications may not be known yet.
-            syncDataUseCase()
-
-            val importBackupResult = importBackupUseCase(backupSource)
-
-            if (importBackupResult is ImportBackupResult.Success) {
-                // Loads the icons that the restored settings need.
-                syncDataUseCase()
-            }
-
-            BackupOutcome.Imported(importBackupResult)
-        }
+        backupActionRunner.importBackup(backupSource)
     }
 
     fun dismissOutcome() {
-        _backupSettingsUiState.update { currentUiState ->
-            currentUiState.copy(outcome = null)
-        }
-    }
-
-    private fun launchAction(action: suspend () -> BackupOutcome) {
-        if (_backupSettingsUiState.value.isRunning) return
-
-        _backupSettingsUiState.update { currentUiState ->
-            currentUiState.copy(isRunning = true)
-        }
-
-        viewModelScope.launch {
-            val outcome = action()
-            val hasPreviousSetup = hasPreviousSetupUseCase()
-
-            _backupSettingsUiState.update {
-                BackupSettingsUiState(
-                    isRunning = false,
-                    hasPreviousSetup = hasPreviousSetup,
-                    outcome = outcome,
-                )
-            }
-        }
+        backupActionRunner.dismissOutcome()
     }
 }

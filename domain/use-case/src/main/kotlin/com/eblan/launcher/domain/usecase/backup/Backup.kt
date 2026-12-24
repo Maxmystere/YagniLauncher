@@ -18,6 +18,7 @@
 package com.eblan.launcher.domain.usecase.backup
 
 import com.eblan.launcher.domain.model.grid.Associate
+import com.eblan.launcher.domain.model.launcherapps.EblanUserType
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 
@@ -37,6 +38,7 @@ internal const val BACKUP_VERSION = 1
 internal data class Backup(
     val version: Int,
     val createdAt: Long,
+    val profiles: List<ProfileBackup> = emptyList(),
     val settings: JsonObject,
     val applicationInfoGridItems: List<JsonObject> = emptyList(),
     val shortcutInfoGridItems: List<JsonObject> = emptyList(),
@@ -47,6 +49,17 @@ internal data class Backup(
     val applications: List<ApplicationBackup> = emptyList(),
     val applicationFolders: List<ApplicationFolderBackup> = emptyList(),
     val tags: List<TagBackup> = emptyList(),
+)
+
+/**
+ * Describes a serial number that the backup uses, as each device assigns its own.
+ *
+ * @property type The type of the profile, or `null` if this version of the app does not know it.
+ */
+@Serializable
+internal data class ProfileBackup(
+    val serialNumber: Long,
+    val type: EblanUserType? = null,
 )
 
 /** Identifies a widget the user has to add again, as its size is unknown. */

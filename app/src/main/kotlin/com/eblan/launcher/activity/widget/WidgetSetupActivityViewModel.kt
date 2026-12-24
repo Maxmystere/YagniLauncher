@@ -38,6 +38,11 @@ internal class WidgetSetupActivityViewModel @Inject constructor(
             savedStateHandle[APP_WIDGET_ID_KEY] = value
         }
 
+    /** Returns [appWidgetId] and resets it, so that the caller alone decides whether to keep the widget. */
+    fun takeAppWidgetId(): Int = appWidgetId.also {
+        appWidgetId = UNBOUND_APP_WIDGET_ID
+    }
+
     private var askedGridItemIds: ArrayList<String>
         get() = savedStateHandle[ASKED_GRID_ITEM_IDS_KEY] ?: arrayListOf()
         set(value) {
@@ -65,7 +70,7 @@ internal class WidgetSetupActivityViewModel @Inject constructor(
      *
      * @return `false` if the widget was removed or set up in the meantime.
      */
-    suspend fun saveAppWidgetId(): Boolean {
+    suspend fun saveAppWidgetId(appWidgetId: Int): Boolean {
         val gridItemId = askedGridItemIds.lastOrNull()
         val widgetGridItem = widgetGridItemRepository.getWidgetGridItems().find { currentWidgetGridItem ->
             currentWidgetGridItem.id == gridItemId && currentWidgetGridItem.appWidgetId == UNBOUND_APP_WIDGET_ID

@@ -36,7 +36,13 @@ internal fun decodeWidgetGridItems(
     )
 }.filter { currentWidgetGridItem ->
     currentWidgetGridItem.id.isNotEmpty()
-}.distinctBy(WidgetGridItem::id)
+}.distinctBy(WidgetGridItem::id).map { currentWidgetGridItem ->
+    currentWidgetGridItem.copy(
+        columnSpan = currentWidgetGridItem.columnSpan.coerceAtLeast(1),
+        rowSpan = currentWidgetGridItem.rowSpan.coerceAtLeast(1),
+        gridItemSettings = currentWidgetGridItem.gridItemSettings.withinLimits(),
+    )
+}
 
 /** Takes over what the installed version of the widget provides. */
 internal fun WidgetGridItem.withProviderInfo(

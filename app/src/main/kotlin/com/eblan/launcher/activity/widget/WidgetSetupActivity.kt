@@ -34,7 +34,9 @@ import com.eblan.launcher.platform.usermanager.AndroidUserManagerWrapper
 import com.eblan.launcher.platform.widgetmanager.AndroidAppWidgetHostWrapper
 import com.eblan.launcher.platform.widgetmanager.AndroidAppWidgetManagerWrapper
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 /**
@@ -76,6 +78,15 @@ class WidgetSetupActivity : ComponentActivity() {
         if (viewModel.appWidgetId == UNBOUND_APP_WIDGET_ID) {
             setUpNextWidget()
         }
+    }
+
+    override fun onDestroy() {
+        // The user left, such as with the home button, so no result is going to arrive for this widget.
+        if (isFinishing) {
+            deleteAppWidgetId(viewModel.takeAppWidgetId())
+        }
+
+        super.onDestroy()
     }
 
     @Suppress("DEPRECATION")
@@ -159,14 +170,23 @@ class WidgetSetupActivity : ComponentActivity() {
     }
 
     private fun finishWidget(isAccepted: Boolean) {
+        // Taken before saving it, so that onDestroy cannot delete a widget that is about to be used.
+        val appWidgetId = viewModel.takeAppWidgetId()
+
         lifecycleScope.launch {
-            if (!isAccepted || !viewModel.saveAppWidgetId()) {
-                appWidgetHostWrapper.deleteAppWidgetId(viewModel.appWidgetId)
+            withContext(NonCancellable) {
+                if (!isAccepted || !viewModel.saveAppWidgetId(appWidgetId)) {
+                    deleteAppWidgetId(appWidgetId)
+                }
             }
 
-            viewModel.appWidgetId = UNBOUND_APP_WIDGET_ID
-
             setUpNextWidget()
+        }
+    }
+
+    private fun deleteAppWidgetId(appWidgetId: Int) {
+        if (appWidgetId != UNBOUND_APP_WIDGET_ID) {
+            appWidgetHostWrapper.deleteAppWidgetId(appWidgetId)
         }
     }
 

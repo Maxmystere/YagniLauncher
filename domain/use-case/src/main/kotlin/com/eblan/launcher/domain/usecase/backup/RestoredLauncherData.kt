@@ -126,7 +126,12 @@ internal fun restoreLauncherData(
         id = FolderGridItem::id,
         parentId = FolderGridItem::folderId,
     ).map { currentFolderGridItem ->
-        currentFolderGridItem.copy(icon = iconPaths[currentFolderGridItem.icon])
+        currentFolderGridItem.copy(
+            columnSpan = currentFolderGridItem.columnSpan.coerceAtLeast(1),
+            rowSpan = currentFolderGridItem.rowSpan.coerceAtLeast(1),
+            gridItemSettings = currentFolderGridItem.gridItemSettings.withinLimits(),
+            icon = iconPaths[currentFolderGridItem.icon],
+        )
     }
     val folderGridItemIds = folderGridItems.mapTo(hashSetOf<String?>(null)) { currentFolderGridItem ->
         currentFolderGridItem.id
@@ -155,6 +160,9 @@ internal fun restoreLauncherData(
             null
         } else {
             currentApplicationInfoGridItem.copy(
+                columnSpan = currentApplicationInfoGridItem.columnSpan.coerceAtLeast(1),
+                rowSpan = currentApplicationInfoGridItem.rowSpan.coerceAtLeast(1),
+                gridItemSettings = currentApplicationInfoGridItem.gridItemSettings.withinLimits(),
                 icon = eblanApplicationInfo.icon,
                 customIcon = iconPaths[currentApplicationInfoGridItem.customIcon],
             )
@@ -177,6 +185,9 @@ internal fun restoreLauncherData(
 
         if (packageKey in applicationIcons && availableContent.hasShortcut(currentShortcutInfoGridItem)) {
             currentShortcutInfoGridItem.copy(
+                columnSpan = currentShortcutInfoGridItem.columnSpan.coerceAtLeast(1),
+                rowSpan = currentShortcutInfoGridItem.rowSpan.coerceAtLeast(1),
+                gridItemSettings = currentShortcutInfoGridItem.gridItemSettings.withinLimits(),
                 icon = iconPaths[currentShortcutInfoGridItem.icon],
                 eblanApplicationInfoIcon = applicationIcons[packageKey],
                 customIcon = iconPaths[currentShortcutInfoGridItem.customIcon],
@@ -205,6 +216,9 @@ internal fun restoreLauncherData(
 
         if (isAvailable) {
             currentShortcutConfigGridItem.copy(
+                columnSpan = currentShortcutConfigGridItem.columnSpan.coerceAtLeast(1),
+                rowSpan = currentShortcutConfigGridItem.rowSpan.coerceAtLeast(1),
+                gridItemSettings = currentShortcutConfigGridItem.gridItemSettings.withinLimits(),
                 activityIcon = iconPaths[currentShortcutConfigGridItem.activityIcon],
                 applicationIcon = applicationIcons[
                     PackageKey(
@@ -331,10 +345,9 @@ private fun restoreWidgets(
     if (backupWidgetGridItems == null) {
         // The first backups cannot restore widgets, so keep the current ones that still fit.
         val keptWidgetGridItems = currentWidgetGridItems.filter { currentWidgetGridItem ->
-            currentWidgetGridItem.asGridItem().fitsIn(
-                homeSettings = homeSettings,
-                gridItems = gridItems,
-            )
+            val gridItem = currentWidgetGridItem.asGridItem()
+
+            gridItem.isWithinBounds(homeSettings) && !gridItem.overlapsAny(gridItems)
         }
 
         return RestoredWidgets(
@@ -347,7 +360,9 @@ private fun restoreWidgets(
         )
     }
 
-    val occupyingGridItems = gridItems.toMutableList()
+    val occupyingGridItems = gridItems.filter { currentGridItem ->
+        currentGridItem.isWithinBounds(homeSettings)
+    }.toMutableList()
     val restorableWidgetGridItems = mutableListOf<WidgetGridItem>()
     val missingWidgets = mutableListOf<String>()
 
@@ -359,16 +374,16 @@ private fun restoreWidgets(
             currentEblanAppWidgetProviderInfo.componentName == currentWidgetGridItem.componentName &&
                 currentEblanAppWidgetProviderInfo.serialNumber == currentWidgetGridItem.serialNumber
         }
-        val fits = currentWidgetGridItem.asGridItem().fitsIn(
-            homeSettings = homeSettings,
-            gridItems = occupyingGridItems,
-        )
+        val gridItem = currentWidgetGridItem.asGridItem()
+        // Like other items, widgets outside of the grid stay hidden until the grid is large enough again.
+        val isVisible = gridItem.isWithinBounds(homeSettings)
 
-        if (eblanAppWidgetProviderInfo != null && fits) {
-            occupyingGridItems.add(currentWidgetGridItem.asGridItem())
-            restorableWidgetGridItems.add(currentWidgetGridItem.withProviderInfo(eblanAppWidgetProviderInfo))
-        } else {
+        if (eblanAppWidgetProviderInfo == null || (isVisible && gridItem.overlapsAny(occupyingGridItems))) {
             missingWidgets.add(currentWidgetGridItem.displayLabel())
+        } else {
+            if (isVisible) occupyingGridItems.add(gridItem)
+
+            restorableWidgetGridItems.add(currentWidgetGridItem.withProviderInfo(eblanAppWidgetProviderInfo))
         }
     }
 
@@ -393,35 +408,8 @@ private fun restoreUserData(
         base = currentUserData,
         overlay = backup.settings,
     )
-    val homeSettings = userData.homeSettings
-    val pageCount = homeSettings.pageCount.coerceAtLeast(1)
-    val dockPageCount = homeSettings.dockPageCount.coerceAtLeast(1)
-    val appDrawerSettings = userData.appDrawerSettings
-    val folderSettings = userData.folderSettings
 
-    return userData.copy(
-        // The layout is divided by these counts, so a damaged backup must not set them to zero.
-        homeSettings = homeSettings.copy(
-            columns = homeSettings.columns.coerceAtLeast(1),
-            rows = homeSettings.rows.coerceAtLeast(1),
-            pageCount = pageCount,
-            initialPage = homeSettings.initialPage.coerceIn(0, pageCount - 1),
-            dockColumns = homeSettings.dockColumns.coerceAtLeast(1),
-            dockRows = homeSettings.dockRows.coerceAtLeast(1),
-            dockPageCount = dockPageCount,
-            dockInitialPage = homeSettings.dockInitialPage.coerceIn(0, dockPageCount - 1),
-        ),
-        appDrawerSettings = appDrawerSettings.copy(
-            appDrawerColumns = appDrawerSettings.appDrawerColumns.coerceAtLeast(1),
-            horizontalAppDrawerColumns = appDrawerSettings.horizontalAppDrawerColumns.coerceAtLeast(1),
-            horizontalAppDrawerRows = appDrawerSettings.horizontalAppDrawerRows.coerceAtLeast(1),
-        ),
-        folderSettings = folderSettings.copy(
-            maxFolderColumns = folderSettings.maxFolderColumns.coerceAtLeast(1),
-            maxFolderRows = folderSettings.maxFolderRows.coerceAtLeast(1),
-            folderPreviewColumns = folderSettings.folderPreviewColumns.coerceAtLeast(1),
-            folderPreviewRows = folderSettings.folderPreviewRows.coerceAtLeast(1),
-        ),
+    return userData.withinLimits().copy(
         // The restored layout replaces the default one that the first launch would add.
         experimentalSettings = userData.experimentalSettings.copy(firstLaunch = false),
     )
@@ -517,29 +505,24 @@ private fun AvailableContent.hasShortcut(shortcutInfoGridItem: ShortcutInfoGridI
             currentEblanShortcutInfo.shortcutId == shortcutInfoGridItem.shortcutId
     }
 
-private fun GridItem.fitsIn(
-    homeSettings: HomeSettings,
-    gridItems: List<GridItem>,
-): Boolean {
-    val isWithinBounds = when (associate) {
-        Associate.Grid -> page in 0 until homeSettings.pageCount && isGridItemSpanWithinBounds(
-            gridItem = this,
-            columns = homeSettings.columns,
-            rows = homeSettings.rows,
-        )
+private fun GridItem.isWithinBounds(homeSettings: HomeSettings): Boolean = when (associate) {
+    Associate.Grid -> page in 0 until homeSettings.pageCount && isGridItemSpanWithinBounds(
+        gridItem = this,
+        columns = homeSettings.columns,
+        rows = homeSettings.rows,
+    )
 
-        Associate.Dock -> page in 0 until homeSettings.dockPageCount && isGridItemSpanWithinBounds(
-            gridItem = this,
-            columns = homeSettings.dockColumns,
-            rows = homeSettings.dockRows,
-        )
-    }
+    Associate.Dock -> page in 0 until homeSettings.dockPageCount && isGridItemSpanWithinBounds(
+        gridItem = this,
+        columns = homeSettings.dockColumns,
+        rows = homeSettings.dockRows,
+    )
+}
 
-    return isWithinBounds && gridItems.none { currentGridItem ->
-        currentGridItem.associate == associate &&
-            currentGridItem.page == page &&
-            rectanglesOverlap(moving = this, other = currentGridItem)
-    }
+private fun GridItem.overlapsAny(gridItems: List<GridItem>): Boolean = gridItems.any { currentGridItem ->
+    currentGridItem.associate == associate &&
+        currentGridItem.page == page &&
+        rectanglesOverlap(moving = this, other = currentGridItem)
 }
 
 private fun WidgetBackup.isSameAs(widgetGridItem: WidgetGridItem): Boolean = componentName == widgetGridItem.componentName &&

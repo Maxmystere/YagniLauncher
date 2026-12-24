@@ -48,12 +48,14 @@ private class IconEntries {
 /**
  * Icons that belong to an application are left out, as the installed application provides them.
  *
+ * @param profiles The profiles that the serial numbers in [launcherData] belong to.
  * @param isPrivate Whether to include API keys and the ids that widgets have on this device. Must only be
  * `true` for archives that never leave the private app storage.
  */
 internal fun createBackupArchive(
     launcherData: LauncherData,
     createdAt: Long,
+    profiles: List<ProfileBackup>,
     isPrivate: Boolean,
 ): BackupArchive {
     val iconEntries = IconEntries()
@@ -62,6 +64,7 @@ internal fun createBackupArchive(
     val backup = Backup(
         version = BACKUP_VERSION,
         createdAt = createdAt,
+        profiles = profiles,
         settings = backupJson.encodeToJsonObject(
             serializer = UserData.serializer(),
             value = if (isPrivate) {

@@ -19,23 +19,26 @@ package com.eblan.launcher.domain.usecase.backup
 
 import com.eblan.launcher.domain.common.Dispatcher
 import com.eblan.launcher.domain.common.EblanDispatchers
-import com.eblan.launcher.domain.platform.FileManager
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.io.File
+import java.io.IOException
 import javax.inject.Inject
 
 class HasPreviousSetupUseCase @Inject constructor(
-    private val fileManager: FileManager,
+    private val previousSetupStore: PreviousSetupStore,
     @param:Dispatcher(EblanDispatchers.IO) private val ioDispatcher: CoroutineDispatcher,
 ) {
-    /** Returns whether the setup from before the last import can be restored. */
+    /** Returns whether the setup from before the last import can be restored, once no import is running. */
     suspend operator fun invoke(): Boolean = withContext(ioDispatcher) {
-        getPreviousSetupFile(fileManager).isFile
+        previousSetupStore.mutex.withLock {
+            try {
+                previousSetupStore.finishPending()
+            } catch (_: IOException) {
+                // Tried again the next time.
+            }
+
+            previousSetupStore.getFile().isFile
+        }
     }
 }
-
-internal suspend fun getPreviousSetupFile(fileManager: FileManager): File = File(
-    fileManager.getFilesDirectory(FileManager.BACKUPS_DIR),
-    "previous_setup.zip",
-)
