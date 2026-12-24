@@ -20,6 +20,7 @@ package com.eblan.launcher.feature.home.screen.pager
 import android.app.Activity
 import android.content.ContextWrapper
 import android.content.Intent
+import android.content.pm.LauncherApps.PinItemRequest
 import androidx.activity.result.ActivityResult
 import androidx.compose.ui.unit.Density
 import com.eblan.launcher.domain.model.getEblanAction
@@ -54,6 +55,20 @@ class DropGridItemHelperTest {
                 rowSpan = 1,
                 associate = Associate.Dock,
             ),
+        )
+
+        assertEquals(mapOf(APP_WIDGET_ID to (180 to 100)), appWidgetManagerWrapper.appWidgetSizes)
+    }
+
+    @Test
+    fun `tells a widget that another app asked to add its size`() = runTest {
+        dropNewWidget(
+            gridItem = getWidgetGridItem(
+                columnSpan = 2,
+                rowSpan = 1,
+                associate = Associate.Dock,
+            ),
+            gridItemSource = GridItemSource.Pin(getPinItemRequest()),
         )
 
         assertEquals(mapOf(APP_WIDGET_ID to (180 to 100)), appWidgetManagerWrapper.appWidgetSizes)
@@ -115,7 +130,10 @@ class DropGridItemHelperTest {
         )
     }
 
-    private suspend fun dropNewWidget(gridItem: GridItem) {
+    private suspend fun dropNewWidget(
+        gridItem: GridItem,
+        gridItemSource: GridItemSource = GridItemSource.New,
+    ) {
         handleDropGridItem(
             // Context and Environment
             context = ContextWrapper(null),
@@ -136,7 +154,7 @@ class DropGridItemHelperTest {
             pageIndicatorHeightPx = 60,
             // Drag and Drop State
             drag = Drag.End,
-            gridItemSource = GridItemSource.New,
+            gridItemSource = gridItemSource,
             isDragging = true,
             moveGridItemResult = MoveGridItemResult(
                 isSuccess = true,
@@ -197,6 +215,11 @@ class DropGridItemHelperTest {
         swipeUp = getEblanAction(),
         swipeDown = getEblanAction(),
     )
+
+    /** Only Android itself can create a [PinItemRequest], so its constructor is not public. */
+    private fun getPinItemRequest(): PinItemRequest = PinItemRequest::class.java.getDeclaredConstructor()
+        .apply { isAccessible = true }
+        .newInstance()
 
     /** Creates a [T] that fails when it is used. */
     private inline fun <reified T> unused(): T = Proxy.newProxyInstance(

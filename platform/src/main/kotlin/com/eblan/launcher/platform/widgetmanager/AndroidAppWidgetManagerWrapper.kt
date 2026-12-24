@@ -38,7 +38,12 @@ interface AndroidAppWidgetManagerWrapper {
     /** Returns whether the widget does not know its size yet, or was marked to be told again. */
     fun isAppWidgetSizeOutdated(appWidgetId: Int): Boolean
 
-    /** Tells the widget the size in dp that it is shown with. */
+    /**
+     * Tells the widget how much space its content has.
+     *
+     * [width] and [height] are the size in dp that the widget is shown with, including the padding that
+     * Android adds around the content.
+     */
     fun updateAppWidgetSize(
         appWidgetId: Int,
         width: Int,

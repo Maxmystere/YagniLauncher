@@ -33,7 +33,6 @@ import android.widget.Toast
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.IntSize
 import com.eblan.launcher.domain.grid.getGridItemSizeInDp
 import com.eblan.launcher.domain.model.grid.Associate
 import com.eblan.launcher.domain.model.grid.GridItem
@@ -103,11 +102,17 @@ internal suspend fun handleDropGridItem(
         return
     }
 
-    val gridSize = calculateGridSize(
+    val gridDimensions = calculateGridDimensions(
+        // Home Grid
+        columns = columns,
+        rows = rows,
+        // Dock
+        dockColumns = dockColumns,
+        dockRows = dockRows,
+        dockHeightPx = dockHeightPx,
         // Screen Dimensions
         safeDrawingWidth = safeDrawingWidth,
         safeDrawingHeight = safeDrawingHeight,
-        dockHeightPx = dockHeightPx,
         pageIndicatorHeightPx = pageIndicatorHeightPx,
         // Association
         associate = currentMoveGridItemResult.movingGridItem.associate,
@@ -117,11 +122,6 @@ internal suspend fun handleDropGridItem(
 
     val isMoveGridItemResultFailed = drag == Drag.Cancel ||
         !currentMoveGridItemResult.isSuccess
-
-    val (gridColumns, gridRows) = when (currentMoveGridItemResult.movingGridItem.associate) {
-        Associate.Grid -> columns to rows
-        Associate.Dock -> dockColumns to dockRows
-    }
 
     when (currentGridItemSource) {
         is GridItemSource.Existing ->
@@ -167,9 +167,7 @@ internal suspend fun handleDropGridItem(
                 androidLauncherAppsWrapper = androidLauncherAppsWrapper,
                 androidUserManagerWrapper = androidUserManagerWrapper,
                 // Grid Dimensions
-                columns = gridColumns,
-                rows = gridRows,
-                gridSize = gridSize,
+                gridDimensions = gridDimensions,
                 // Drag and Overlay State
                 isDragging = isDragging,
                 isVisibleOverlay = isVisibleOverlay,
@@ -215,9 +213,7 @@ internal suspend fun handleDropGridItem(
                 context = context,
                 density = density,
                 // Grid Dimensions
-                columns = gridColumns,
-                rows = gridRows,
-                gridSize = gridSize,
+                gridDimensions = gridDimensions,
                 // Current State
                 currentGridItemSource = currentGridItemSource,
                 currentMoveGridItemResult = currentMoveGridItemResult,
@@ -267,25 +263,10 @@ internal fun handleAppWidgetLauncherResult(
 
     val data = movingGridItem.data as GridItemData.Widget
 
-    val gridSize = calculateGridSize(
-        // Screen Dimensions
-        safeDrawingWidth = safeDrawingWidth,
-        safeDrawingHeight = safeDrawingHeight,
-        dockHeightPx = dockHeightPx,
-        pageIndicatorHeightPx = pageIndicatorHeightPx,
-        // Association
-        associate = movingGridItem.associate,
-    )
-
     if (result.resultCode == Activity.RESULT_OK) {
         val appWidgetId = result.data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1) ?: -1
 
         val newData = data.copy(appWidgetId = appWidgetId)
-
-        val (gridColumns, gridRows) = when (movingGridItem.associate) {
-            Associate.Grid -> columns to rows
-            Associate.Dock -> dockColumns to dockRows
-        }
 
         updateNewAppWidgetSize(
             // Widget
@@ -293,10 +274,21 @@ internal fun handleAppWidgetLauncherResult(
             appWidgetId = appWidgetId,
             gridItem = movingGridItem,
             // Grid Dimensions
-            columns = gridColumns,
-            rows = gridRows,
-            gridWidth = gridSize.width,
-            gridHeight = gridSize.height,
+            gridDimensions = calculateGridDimensions(
+                // Home Grid
+                columns = columns,
+                rows = rows,
+                // Dock
+                dockColumns = dockColumns,
+                dockRows = dockRows,
+                dockHeightPx = dockHeightPx,
+                // Screen Dimensions
+                safeDrawingWidth = safeDrawingWidth,
+                safeDrawingHeight = safeDrawingHeight,
+                pageIndicatorHeightPx = pageIndicatorHeightPx,
+                // Association
+                associate = movingGridItem.associate,
+            ),
             density = density,
         )
 
@@ -538,11 +530,8 @@ private fun onDragEndWidget(
     data: GridItemData.Widget,
     gridItem: GridItem,
     // Grid Dimensions
-    columns: Int,
+    gridDimensions: GridDimensions,
     density: Density,
-    gridHeight: Int,
-    gridWidth: Int,
-    rows: Int,
     // Widget Callbacks
     onLaunchWidgetIntent: (Intent) -> Unit,
     onUpdateAppWidgetId: (Int) -> Unit,
@@ -570,10 +559,7 @@ private fun onDragEndWidget(
             appWidgetId = appWidgetId,
             gridItem = gridItem,
             // Grid Dimensions
-            columns = columns,
-            rows = rows,
-            gridWidth = gridWidth,
-            gridHeight = gridHeight,
+            gridDimensions = gridDimensions,
             density = density,
         )
 
@@ -599,18 +585,15 @@ private fun updateNewAppWidgetSize(
     appWidgetId: Int,
     gridItem: GridItem,
     // Grid Dimensions
-    columns: Int,
-    rows: Int,
-    gridWidth: Int,
-    gridHeight: Int,
+    gridDimensions: GridDimensions,
     density: Density,
 ) {
     val (width, height) = getGridItemSizeInDp(
         gridItem = gridItem,
-        columns = columns,
-        rows = rows,
-        gridWidth = gridWidth,
-        gridHeight = gridHeight,
+        columns = gridDimensions.columns,
+        rows = gridDimensions.rows,
+        gridWidth = gridDimensions.width,
+        gridHeight = gridDimensions.height,
         density = density.density,
     )
 
@@ -766,23 +749,33 @@ private fun startAppWidgetConfigureActivityForResult(
     }
 }
 
-private fun calculateGridSize(
+private fun calculateGridDimensions(
+    // Home Grid
+    columns: Int,
+    rows: Int,
+    // Dock
+    dockColumns: Int,
+    dockRows: Int,
+    dockHeightPx: Int,
     // Screen Dimensions
     safeDrawingWidth: Int,
     safeDrawingHeight: Int,
-    dockHeightPx: Int,
     pageIndicatorHeightPx: Int,
     // Association
     associate: Associate,
-): IntSize {
-    val gridHeight = when (associate) {
-        Associate.Grid -> safeDrawingHeight - dockHeightPx - pageIndicatorHeightPx
-        Associate.Dock -> dockHeightPx
-    }
-
-    return IntSize(
+): GridDimensions = when (associate) {
+    Associate.Grid -> GridDimensions(
+        columns = columns,
+        rows = rows,
         width = safeDrawingWidth,
-        height = gridHeight,
+        height = safeDrawingHeight - dockHeightPx - pageIndicatorHeightPx,
+    )
+
+    Associate.Dock -> GridDimensions(
+        columns = dockColumns,
+        rows = dockRows,
+        width = safeDrawingWidth,
+        height = dockHeightPx,
     )
 }
 
@@ -888,9 +881,7 @@ private suspend fun handleNewGridItemSource(
     androidLauncherAppsWrapper: AndroidLauncherAppsWrapper,
     androidUserManagerWrapper: AndroidUserManagerWrapper,
     // Grid Dimensions
-    columns: Int,
-    rows: Int,
-    gridSize: IntSize,
+    gridDimensions: GridDimensions,
     // Drag and Overlay State
     isDragging: Boolean,
     isVisibleOverlay: Boolean,
@@ -955,11 +946,8 @@ private suspend fun handleNewGridItemSource(
                     data = data,
                     gridItem = movingGridItem,
                     // Grid Dimensions
-                    columns = columns,
+                    gridDimensions = gridDimensions,
                     density = density,
-                    gridHeight = gridSize.height,
-                    gridWidth = gridSize.width,
-                    rows = rows,
                     // Widget Callbacks
                     onLaunchWidgetIntent = onLaunchWidgetIntent,
                     onUpdateAppWidgetId = onUpdateAppWidgetId,
@@ -1067,9 +1055,7 @@ private fun handlePinGridItemSource(
     context: Context,
     density: Density,
     // Grid Dimensions
-    columns: Int,
-    rows: Int,
-    gridSize: IntSize,
+    gridDimensions: GridDimensions,
     // Current State
     currentGridItemSource: GridItemSource.Pin,
     currentMoveGridItemResult: MoveGridItemResult,
@@ -1145,11 +1131,8 @@ private fun handlePinGridItemSource(
                 data = data,
                 gridItem = movingGridItem,
                 // Grid Dimensions
-                columns = columns,
+                gridDimensions = gridDimensions,
                 density = density,
-                gridHeight = gridSize.height,
-                gridWidth = gridSize.width,
-                rows = rows,
                 // Widget Callbacks
                 onLaunchWidgetIntent = onLaunchWidgetIntent,
                 onUpdateAppWidgetId = onUpdateAppWidgetId,
@@ -1188,3 +1171,11 @@ private fun cancelAndDeleteGridItem(
         ).show()
     }
 }
+
+/** The cells of the home grid or the dock, and its size in pixels. */
+private data class GridDimensions(
+    val columns: Int,
+    val rows: Int,
+    val width: Int,
+    val height: Int,
+)
