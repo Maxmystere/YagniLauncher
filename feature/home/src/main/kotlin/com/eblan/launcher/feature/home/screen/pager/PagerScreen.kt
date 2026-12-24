@@ -602,7 +602,10 @@ internal fun PagerScreen(
     ) {
         if (lockMovement) return@LaunchedEffect
 
-        snapshotFlow { pagerScreenState.dragIntOffset }.collect { currentDragIntOffset ->
+        // Also follows the result, because the finger can have left its cell while the move was applied
+        snapshotFlow {
+            pagerScreenState.dragIntOffset to currentMoveGridItemResult.value
+        }.collect { (currentDragIntOffset, dragMoveGridItemResult) ->
             handleDragGridItem(
                 // Grid Dimensions
                 columns = currentHomeSettings.columns,
@@ -629,12 +632,14 @@ internal fun PagerScreen(
                 // Drag State
                 drag = pagerScreenState.drag,
                 dragIntOffset = currentDragIntOffset,
+                overlayIntOffset = pagerScreenState.overlayIntOffset,
+                overlayIntSize = pagerScreenState.overlayIntSize,
                 isDragging = pagerScreenState.isDragging,
                 isVisibleOverlay = currentIsVisibleOverlay.value,
                 lockMovement = currentLockMovement,
                 // Grid and Scroll State
                 gridItemSource = currentGridItemSource.value,
-                moveGridItemResult = currentMoveGridItemResult.value,
+                moveGridItemResult = dragMoveGridItemResult,
                 isGridScrollInProgress = gridHorizontalPagerState.isScrollInProgress,
                 isDockScrollInProgress = dockGridHorizontalPagerState.isScrollInProgress,
                 // Callbacks

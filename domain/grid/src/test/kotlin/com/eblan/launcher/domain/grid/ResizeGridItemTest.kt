@@ -28,6 +28,19 @@ import org.junit.jupiter.api.Test
 
 class ResizeGridItemTest {
     @Test
+    fun `keeps widget size within its limits`() {
+        assertEquals(300, limitWidgetSize(size = 200, minResizeSize = 300, maxResizeSize = 600))
+        assertEquals(400, limitWidgetSize(size = 400, minResizeSize = 300, maxResizeSize = 600))
+        assertEquals(600, limitWidgetSize(size = 700, minResizeSize = 300, maxResizeSize = 600))
+    }
+
+    @Test
+    fun `does not limit widget size without limits`() {
+        assertEquals(1, limitWidgetSize(size = 1, minResizeSize = 0, maxResizeSize = 0))
+        assertEquals(9_000, limitWidgetSize(size = 9_000, minResizeSize = 0, maxResizeSize = 0))
+    }
+
+    @Test
     fun `converts pixel dimensions to grid spans`() {
         val gridItem = getGridItem(
             startColumn = 1,

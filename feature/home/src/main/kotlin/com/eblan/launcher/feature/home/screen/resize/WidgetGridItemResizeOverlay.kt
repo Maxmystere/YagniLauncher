@@ -38,18 +38,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.eblan.launcher.domain.grid.isGridItemSpanWithinBounds
+import com.eblan.launcher.domain.grid.limitWidgetSize
 import com.eblan.launcher.domain.grid.resizeWidgetGridItemWithPixels
 import com.eblan.launcher.domain.model.grid.GridItem
 import com.eblan.launcher.domain.model.grid.SideAnchor
 import com.eblan.launcher.feature.home.component.dashedResizeOutline
 import com.eblan.launcher.feature.home.component.resizeHandleModifier
 import com.eblan.launcher.feature.home.util.DRAG_HANDLE_SIZE
-import com.eblan.launcher.feature.home.util.updateAppWidgetOptions
-import com.eblan.launcher.platform.widgetmanager.AndroidAppWidgetManagerWrapper
 import com.eblan.launcher.ui.local.LocalAppWidgetManager
 import kotlinx.coroutines.launch
 import kotlin.Int
@@ -161,18 +160,19 @@ internal fun WidgetGridItemResizeOverlay(
         dragHandleSizePx = dragHandleSizePx,
     )
 
+    var widgetSize by remember { mutableStateOf(IntSize(width = width, height = height)) }
+
     LaunchedEffect(
         key1 = currentWidth.value,
         key2 = currentHeight.value,
+        key3 = gridItem,
     ) {
         resizeWidgetGridItem(
-            // Widget Data and Manager
-            appWidgetId = appWidgetId,
+            // Widget Data
             minResizeWidth = minResizeWidth,
             minResizeHeight = minResizeHeight,
             maxResizeWidth = maxResizeWidth,
             maxResizeHeight = maxResizeHeight,
-            appWidgetManager = appWidgetManager,
             // Grid Item and Dimensions
             gridItem = gridItem,
             gridWidth = gridWidth,
@@ -187,18 +187,33 @@ internal fun WidgetGridItemResizeOverlay(
             dragHandle = dragHandle,
             isResizing = isResizing,
             lockMovement = lockMovement,
-            density = density,
             // Callback
             onResizeWidgetGridItem = onResizeWidgetGridItem,
         )
     }
 
-    LaunchedEffect(isResizing) {
+    // The last change can be applied after the finger is lifted, so this also has to follow the size
+    LaunchedEffect(isResizing, x, y, width, height) {
         if (!isResizing) {
             launch { currentX.animateTo(targetValue = x) }
             launch { currentY.animateTo(targetValue = y) }
             launch { currentWidth.animateTo(targetValue = width) }
             launch { currentHeight.animateTo(targetValue = height) }
+
+            val newWidgetSize = IntSize(width = width, height = height)
+
+            // Makes the app of the widget redraw it, which is too slow to do while resizing
+            if (newWidgetSize != widgetSize) {
+                widgetSize = newWidgetSize
+
+                with(density) {
+                    appWidgetManager.updateAppWidgetSize(
+                        appWidgetId = appWidgetId,
+                        width = width.toDp().value.roundToInt(),
+                        height = height.toDp().value.roundToInt(),
+                    )
+                }
+            }
         }
     }
 
@@ -378,13 +393,11 @@ private fun getWidgetBorderY(
 }
 
 private fun resizeWidgetGridItem(
-    // Widget Data and Manager
-    appWidgetId: Int,
+    // Widget Data
     minResizeWidth: Int,
     minResizeHeight: Int,
     maxResizeWidth: Int,
     maxResizeHeight: Int,
-    appWidgetManager: AndroidAppWidgetManagerWrapper,
     // Grid Item and Dimensions
     gridItem: GridItem,
     gridWidth: Int,
@@ -399,32 +412,20 @@ private fun resizeWidgetGridItem(
     dragHandle: Alignment,
     isResizing: Boolean,
     lockMovement: Boolean,
-    density: Density,
     // Callback
     onResizeWidgetGridItem: (GridItem, Int, Int) -> Unit,
 ) {
-    val minResizeWidthPx = with(density) { minResizeWidth.dp.roundToPx() }
-    val minResizeHeightPx = with(density) { minResizeHeight.dp.roundToPx() }
-    val maxResizeWidthPx = with(density) { maxResizeWidth.dp.roundToPx() }
-    val maxResizeHeightPx = with(density) { maxResizeHeight.dp.roundToPx() }
+    val allowedWidth = limitWidgetSize(
+        size = currentWidth,
+        minResizeSize = minResizeWidth,
+        maxResizeSize = maxResizeWidth,
+    )
 
-    val allowedWidth =
-        if (minResizeWidthPx > 0 && currentWidth <= minResizeWidthPx) {
-            minResizeWidthPx
-        } else if (maxResizeWidthPx in 1..<currentWidth) {
-            maxResizeWidthPx
-        } else {
-            currentWidth
-        }
-
-    val allowedHeight =
-        if (minResizeHeightPx > 0 && currentHeight <= minResizeHeightPx) {
-            minResizeHeightPx
-        } else if (maxResizeHeightPx in 1..<currentHeight) {
-            maxResizeHeightPx
-        } else {
-            currentHeight
-        }
+    val allowedHeight = limitWidgetSize(
+        size = currentHeight,
+        minResizeSize = minResizeHeight,
+        maxResizeSize = maxResizeHeight,
+    )
 
     val resizingGridItem = when (dragHandle) {
         Alignment.TopCenter -> {
@@ -488,27 +489,6 @@ private fun resizeWidgetGridItem(
             rows = rows,
         ) && !lockMovement
     ) {
-        updateAppWidgetOptions(
-            // Manager
-            androidAppWidgetManagerWrapper = appWidgetManager,
-            // Widget Data
-            appWidgetId = appWidgetId,
-            minResizeWidth = minResizeWidth,
-            minResizeHeight = minResizeHeight,
-            maxResizeWidth = maxResizeWidth,
-            maxResizeHeight = maxResizeHeight,
-            // Dimensions
-            width = allowedWidth,
-            height = allowedHeight,
-            density = density,
-            columns = columns,
-            rows = rows,
-            gridWidth = gridWidth,
-            gridHeight = gridHeight,
-            startColumn = resizingGridItem.startColumn,
-            startRow = resizingGridItem.startRow,
-        )
-
         onResizeWidgetGridItem(
             resizingGridItem,
             columns,

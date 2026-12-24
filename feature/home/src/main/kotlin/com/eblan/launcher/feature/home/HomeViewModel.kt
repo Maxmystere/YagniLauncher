@@ -57,6 +57,7 @@ import com.eblan.launcher.domain.usecase.folder.GetRecursiveFolderEblanApplicati
 import com.eblan.launcher.domain.usecase.folder.MoveFolderEblanApplicationInfoGridItemUseCase
 import com.eblan.launcher.domain.usecase.folder.MoveFolderGridItemUseCase
 import com.eblan.launcher.domain.usecase.grid.DeleteGridItemUseCase
+import com.eblan.launcher.domain.usecase.grid.GridChangeScheduler
 import com.eblan.launcher.domain.usecase.grid.MoveGridItemUseCase
 import com.eblan.launcher.domain.usecase.grid.ResizeGridItemUseCase
 import com.eblan.launcher.domain.usecase.grid.UpdateGridItemsAfterMoveUseCase
@@ -351,6 +352,8 @@ internal class HomeViewModel @Inject constructor(
     val moveFolderEblanApplicationInfoGridItemResult =
         _moveFolderEblanApplicationInfoGridItemResult.asStateFlow()
 
+    private val gridChangeScheduler = GridChangeScheduler(viewModelScope)
+
     private var moveGridItemJob: Job? = null
     private var syncDataJob: Job? = null
     private var localSearchJob: Job? = null
@@ -368,11 +371,11 @@ internal class HomeViewModel @Inject constructor(
         gridWidth: Int,
         gridHeight: Int,
     ) {
-        moveGridItemJob?.cancel()
-
-        moveGridItemJob = viewModelScope.launch {
-            delay(MOVE_DELAY.milliseconds)
-
+        moveGridItemJob = gridChangeScheduler.schedule(
+            currentJob = moveGridItemJob,
+            targetGridItem = movingGridItem,
+            gridItems = getHomeGridItems(),
+        ) {
             val moveGridItemResult = moveGridItemUseCase(
                 movingGridItem = movingGridItem,
                 x = x,
@@ -390,7 +393,7 @@ internal class HomeViewModel @Inject constructor(
     }
 
     fun cancelPendingMoveGridItem() {
-        moveGridItemJob?.cancel()
+        gridChangeScheduler.cancelPending(moveGridItemJob)
     }
 
     fun resizeGridItem(
@@ -398,17 +401,25 @@ internal class HomeViewModel @Inject constructor(
         columns: Int,
         rows: Int,
     ) {
-        moveGridItemJob?.cancel()
+        if (resizingGridItem == _resizeGridItem.value) {
+            gridChangeScheduler.cancelPending(moveGridItemJob)
 
-        moveGridItemJob = viewModelScope.launch {
-            delay(MOVE_DELAY.milliseconds)
+            return
+        }
+
+        moveGridItemJob = gridChangeScheduler.schedule(
+            currentJob = moveGridItemJob,
+            targetGridItem = resizingGridItem,
+            gridItems = getHomeGridItems(),
+        ) {
+            val resizedGridItem = resizeGridItemUseCase(
+                resizingGridItem = resizingGridItem,
+                columns = columns,
+                rows = rows,
+            )
 
             _resizeGridItem.update {
-                resizeGridItemUseCase(
-                    resizingGridItem = resizingGridItem,
-                    columns = columns,
-                    rows = rows,
-                )
+                resizedGridItem
             }
         }
     }
@@ -1151,6 +1162,8 @@ internal class HomeViewModel @Inject constructor(
             }
         }
     }
+
+    private fun getHomeGridItems(): List<GridItem> = (homeUiState.value as? HomeUiState.Success)?.homeData?.gridItems.orEmpty()
 
     private fun resetGridState() {
         _isVisibleOverlay.update {
