@@ -26,9 +26,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -84,7 +82,6 @@ internal fun InteractiveApplicationInfoGridItem(
     // State
     hasInteraction: Boolean,
     animations: Boolean,
-    hasNotifications: Boolean,
     iconPackFilePath: String?,
     // Appearance
     textColor: Color,
@@ -166,8 +163,7 @@ internal fun InteractiveApplicationInfoGridItem(
                         onDoubleTap = if (gridItem.doubleTap.eblanActionType != EblanActionType.None) {
                             {
                                 handleEblanAction(
-                                    // Context and Action
-                                    context = context,
+                                    // Action
                                     eblanAction = gridItem.doubleTap,
                                     // System Wrappers
                                     launcherApps = androidLauncherAppsWrapper,
@@ -251,18 +247,6 @@ internal fun InteractiveApplicationInfoGridItem(
                     .matchParentSize()
                     .then(sharedElementModifier),
             )
-
-            if (hasNotifications) {
-                Box(
-                    modifier = Modifier
-                        .size(gridItemSettings.iconSize.dp * 0.3f)
-                        .align(Alignment.TopEnd)
-                        .background(
-                            color = MaterialTheme.colorScheme.primary,
-                            shape = CircleShape,
-                        ),
-                )
-            }
         }
     }
 

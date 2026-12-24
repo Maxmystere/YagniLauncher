@@ -18,15 +18,12 @@
 package com.eblan.launcher.feature.home.screen.pager
 
 import android.content.ClipDescription
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.ServiceConnection
 import android.content.pm.ActivityInfo
 import android.content.pm.LauncherApps
 import android.content.pm.ShortcutInfo
 import android.os.Handler
-import android.os.IBinder
 import android.os.Looper
 import android.os.UserHandle
 import androidx.activity.ComponentActivity
@@ -59,11 +56,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -88,7 +83,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
 import com.eblan.launcher.designsystem.icon.EblanLauncherIcons
 import com.eblan.launcher.domain.grid.getDockHeight
 import com.eblan.launcher.domain.grid.getPageIndicatorHeight
@@ -137,7 +131,6 @@ import com.eblan.launcher.feature.home.screen.pager.griditem.InteractiveGridItem
 import com.eblan.launcher.feature.home.util.calculatePage
 import com.eblan.launcher.feature.home.util.getBackgroundColor
 import com.eblan.launcher.feature.home.util.getGridItemTextColor
-import com.eblan.launcher.platform.service.EblanNotificationListenerService
 import com.eblan.launcher.platform.usermanager.AndroidUserManagerWrapper
 import com.eblan.launcher.ui.local.LocalAppWidgetHost
 import com.eblan.launcher.ui.local.LocalAppWidgetManager
@@ -145,7 +138,6 @@ import com.eblan.launcher.ui.local.LocalImageSerializer
 import com.eblan.launcher.ui.local.LocalLauncherApps
 import com.eblan.launcher.ui.local.LocalPinItemRequest
 import com.eblan.launcher.ui.local.LocalUserManager
-import com.eblan.launcher.ui.settings.produceIsNotificationAccessGrantedState
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
@@ -540,10 +532,6 @@ internal fun PagerScreen(
             pagerScreenState.showWidgetScreen ||
             pagerScreenState.showShortcutConfigScreen ||
             pagerScreenState.eblanApplicationInfoGroup != null
-
-    val statusBarNotifications by produceStatusBarNotificationsState()
-
-    val isNotificationAccessGranted by produceIsNotificationAccessGrantedState()
 
     val isDragOnDock by remember(dockHeightPx, topPadding, safeDrawingHeight, pagerScreenState) {
         derivedStateOf {
@@ -993,7 +981,6 @@ internal fun PagerScreen(
                         folderPopups = folderPopups,
                         folderGridItemEntries = folderGridItemEntries,
                         iconPackFilePaths = iconPackFilePaths,
-                        statusBarNotifications = statusBarNotifications,
                         moveGridItemResult = moveGridItemResult,
                         // Layout and Dimensions
                         paddingValues = paddingValues,
@@ -1008,7 +995,6 @@ internal fun PagerScreen(
                         isResizing = isResizing,
                         isVisibleOverlay = isVisibleOverlay,
                         isVisibleFolderGridItems = isVisibleFolderGridItems,
-                        isNotificationAccessGranted = isNotificationAccessGranted,
                         hasShortcutHostPermission = hasShortcutHostPermission,
                         lockMovement = lockMovement,
                         pagerScreenState = pagerScreenState,
@@ -1128,7 +1114,6 @@ internal fun PagerScreen(
                             folderPopups = folderPopups,
                             folderGridItemEntries = folderGridItemEntries,
                             iconPackFilePaths = iconPackFilePaths,
-                            statusBarNotifications = statusBarNotifications,
                             moveGridItemResult = moveGridItemResult,
                             // Layout and Dimensions
                             paddingValues = paddingValues,
@@ -1143,7 +1128,6 @@ internal fun PagerScreen(
                             isResizing = isResizing,
                             isVisibleOverlay = isVisibleOverlay,
                             isVisibleFolderGridItems = isVisibleFolderGridItems,
-                            isNotificationAccessGranted = isNotificationAccessGranted,
                             hasShortcutHostPermission = hasShortcutHostPermission,
                             lockMovement = lockMovement,
                             pagerScreenState = pagerScreenState,
@@ -1180,7 +1164,6 @@ internal fun PagerScreen(
             animations = animations,
             textColor = textColor,
             hasShortcutHostPermission = hasShortcutHostPermission,
-            isNotificationAccessGranted = isNotificationAccessGranted,
             // Data
             folderGridItemEntries = folderGridItemEntries,
             folderEblanApplicationInfoEntries = folderEblanApplicationInfoEntries,
@@ -1194,7 +1177,6 @@ internal fun PagerScreen(
             universalSearchResultFlow = universalSearchResultFlow,
             searchZeroStateFlow = searchZeroStateFlow,
             getEblanApplicationInfosByTagFlow = getEblanApplicationInfosByTagFlow,
-            statusBarNotifications = statusBarNotifications,
             // State
             pagerScreenState = pagerScreenState,
             moveGridItemResult = moveGridItemResult,
@@ -1311,7 +1293,6 @@ private fun SharedTransitionScope.GridHorizontalPagerPage(
     folderPopups: Map<String, FolderPopup>,
     folderGridItemEntries: List<FolderEntry>,
     iconPackFilePaths: Map<String, String?>,
-    statusBarNotifications: Map<String, Int>,
     moveGridItemResult: MoveGridItemResult?,
     // Layout and Dimensions
     paddingValues: PaddingValues,
@@ -1326,7 +1307,6 @@ private fun SharedTransitionScope.GridHorizontalPagerPage(
     isResizing: Boolean,
     isVisibleOverlay: Boolean,
     isVisibleFolderGridItems: Boolean,
-    isNotificationAccessGranted: Boolean,
     hasShortcutHostPermission: Boolean,
     lockMovement: Boolean,
     pagerScreenState: PagerScreenState,
@@ -1379,8 +1359,6 @@ private fun SharedTransitionScope.GridHorizontalPagerPage(
                 gridItem = currentGridItem,
                 gridItemSettings = gridItemSettings,
                 sharedElementParent = sharedElementParent,
-                isNotificationAccessGranted = isNotificationAccessGranted,
-                statusBarNotifications = statusBarNotifications,
                 moveGridItemResult = moveGridItemResult,
                 folderPopups = folderPopups,
                 // Layout and Dimensions
@@ -1598,51 +1576,6 @@ private fun GridPagerIndicator(
                 contentDescription = null,
                 colorFilter = ColorFilter.tint(color = color),
             )
-        }
-    }
-}
-
-@Composable
-private fun produceStatusBarNotificationsState(): State<Map<String, Int>> {
-    val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
-
-    return produceState(
-        initialValue = emptyMap(),
-        key1 = context,
-        key2 = lifecycleOwner,
-    ) {
-        val serviceConnection = object : ServiceConnection {
-            override fun onServiceConnected(
-                name: ComponentName,
-                service: IBinder,
-            ) {
-                val listener =
-                    (service as EblanNotificationListenerService.LocalBinder).getService()
-
-                launch {
-                    lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                        listener.statusBarNotifications.collect { currentStatusBarNotifications ->
-                            value = currentStatusBarNotifications
-                        }
-                    }
-                }
-            }
-
-            override fun onServiceDisconnected(name: ComponentName) = Unit
-        }
-
-        context.bindService(
-            Intent(
-                context,
-                EblanNotificationListenerService::class.java,
-            ),
-            serviceConnection,
-            Context.BIND_AUTO_CREATE,
-        )
-
-        awaitDispose {
-            context.unbindService(serviceConnection)
         }
     }
 }

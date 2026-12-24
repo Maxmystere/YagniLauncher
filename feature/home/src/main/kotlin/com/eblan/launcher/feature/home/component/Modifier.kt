@@ -56,7 +56,6 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -87,7 +86,6 @@ internal fun Modifier.swipeGestures(
     // Actions
     onOpenAppDrawer: () -> Unit,
 ): Modifier {
-    val context = LocalContext.current
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val launcherApps = LocalLauncherApps.current
@@ -134,8 +132,7 @@ internal fun Modifier.swipeGestures(
                         when {
                             lastSwipeY <= -maxSwipeY -> {
                                 handleEblanAction(
-                                    // Context and Action
-                                    context = context,
+                                    // Action
                                     eblanAction = swipeUp,
                                     // System Wrappers
                                     launcherApps = launcherApps,
@@ -148,8 +145,7 @@ internal fun Modifier.swipeGestures(
 
                             lastSwipeY >= maxSwipeY -> {
                                 handleEblanAction(
-                                    // Context and Action
-                                    context = context,
+                                    // Action
                                     eblanAction = swipeDown,
                                     // System Wrappers
                                     launcherApps = launcherApps,

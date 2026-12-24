@@ -38,7 +38,6 @@ import com.eblan.launcher.domain.model.grid.VerticalArrangement
 import com.eblan.launcher.domain.model.userdata.EblanAction
 import com.eblan.launcher.domain.model.userdata.EblanActionType
 import com.eblan.launcher.platform.launcherapps.AndroidLauncherAppsWrapper
-import com.eblan.launcher.platform.model.GlobalAction
 import com.eblan.launcher.platform.statusbarmanager.AndroidStatusBarManagerWrapper
 import com.eblan.launcher.platform.usermanager.AndroidUserManagerWrapper
 import com.eblan.launcher.platform.widgetmanager.AndroidAppWidgetManagerWrapper
@@ -51,8 +50,7 @@ internal val LocalRecordAppLaunch = staticCompositionLocalOf<(serialNumber: Long
 }
 
 internal fun handleEblanAction(
-    // Context and Action
-    context: Context,
+    // Action
     eblanAction: EblanAction,
     // System Wrappers
     launcherApps: AndroidLauncherAppsWrapper,
@@ -72,42 +70,6 @@ internal fun handleEblanAction(
                 eblanAction.serialNumber,
                 eblanAction.componentName,
             )
-        }
-
-        EblanActionType.OpenNotificationPanel -> {
-            val intent = Intent(GlobalAction.NAME).setPackage(context.packageName).putExtra(
-                GlobalAction.GLOBAL_ACTION_TYPE,
-                GlobalAction.Notifications.name,
-            )
-
-            context.sendBroadcast(intent)
-        }
-
-        EblanActionType.LockScreen -> {
-            val intent = Intent(GlobalAction.NAME).setPackage(context.packageName).putExtra(
-                GlobalAction.GLOBAL_ACTION_TYPE,
-                GlobalAction.LockScreen.name,
-            )
-
-            context.sendBroadcast(intent)
-        }
-
-        EblanActionType.OpenQuickSettings -> {
-            val intent = Intent(GlobalAction.NAME).setPackage(context.packageName).putExtra(
-                GlobalAction.GLOBAL_ACTION_TYPE,
-                GlobalAction.QuickSettings.name,
-            )
-
-            context.sendBroadcast(intent)
-        }
-
-        EblanActionType.OpenRecents -> {
-            val intent = Intent(GlobalAction.NAME).setPackage(context.packageName).putExtra(
-                GlobalAction.GLOBAL_ACTION_TYPE,
-                GlobalAction.Recents.name,
-            )
-
-            context.sendBroadcast(intent)
         }
 
         EblanActionType.OpenAppDrawer -> onOpenAppDrawer()

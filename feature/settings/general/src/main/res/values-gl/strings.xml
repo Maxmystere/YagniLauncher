@@ -48,8 +48,6 @@
     <string name="language">Idioma</string>
     <string name="system_default">Predeterminado do sistema</string>
     <string name="language_name">Galego</string>
-    <string name="notification_dots">Puntos de notificación</string>
-    <string name="show_notification_dots">Mostrar puntos de notificación</string>
     <string name="apply_icons_from_supported_icon_packs">Aplicar iconas dos paquetes de iconas compatibles</string>
     <string name="tint_icons_using_the_selected_color_source">Tintar as iconas coa orixe da cor seleccionada</string>
     <string name="icon_tint">Tinte da icona</string>

@@ -17,10 +17,8 @@
  */
 package com.eblan.launcher.feature.settings.general
 
-import android.content.Intent
 import android.content.res.Configuration
 import android.os.Build
-import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -59,10 +57,8 @@ import com.eblan.launcher.domain.model.userdata.Theme
 import com.eblan.launcher.feature.settings.general.model.GeneralSettingsUiState
 import com.eblan.launcher.ui.dialog.ColorPickerDialog
 import com.eblan.launcher.ui.local.LocalLocaleWrapper
-import com.eblan.launcher.ui.settings.SettingsColumnItem
 import com.eblan.launcher.ui.settings.SettingsDropdownItem
 import com.eblan.launcher.ui.settings.SettingsSwitchItem
-import com.eblan.launcher.ui.settings.produceIsNotificationAccessGrantedState
 import java.util.Locale
 import com.eblan.launcher.common.R as commonR
 
@@ -129,14 +125,11 @@ private fun Success(
     modifier: Modifier = Modifier,
     onUpdateGeneralSettings: (GeneralSettings) -> Unit,
 ) {
-    val context = LocalContext.current
     val localeWrapper = LocalLocaleWrapper.current
     val supportedLanguageTags by produceSupportedLanguageTagsState()
     val applicationLanguageTags = remember(supportedLanguageTags) {
         listOf("") + supportedLanguageTags
     }
-
-    val isNotificationAccessGranted by produceIsNotificationAccessGrantedState()
 
     var showCustomSeedColorPickerDialog by remember { mutableStateOf(false) }
     val applicationLanguageTag = localeWrapper.getApplicationLanguageTag()
@@ -200,7 +193,7 @@ private fun Success(
             label = { currentColorSource ->
                 currentColorSource.getTitle()
             },
-            shape = if (generalSettings.colorSource != ColorSource.Custom && isNotificationAccessGranted) {
+            shape = if (generalSettings.colorSource != ColorSource.Custom) {
                 EblanShapes.last
             } else {
                 EblanShapes.middle
@@ -257,11 +250,7 @@ private fun Success(
                 title = stringResource(R.string.amoled_black),
                 subtitle = stringResource(R.string.use_pure_black_surfaces_in_dark_mode),
                 checked = generalSettings.colorSchemeSettings.amoledBlack,
-                shape = if (isNotificationAccessGranted) {
-                    EblanShapes.last
-                } else {
-                    EblanShapes.middle
-                },
+                shape = EblanShapes.last,
                 onClick = {
                     onUpdateGeneralSettings(
                         generalSettings.copy(
@@ -278,20 +267,6 @@ private fun Success(
                                 amoledBlack = currentAmoledBlack,
                             ),
                         ),
-                    )
-                },
-            )
-        }
-
-        if (!isNotificationAccessGranted) {
-            SettingsColumnItem(
-                title = stringResource(R.string.notification_dots),
-                subtitle = stringResource(R.string.show_notification_dots),
-                shape = EblanShapes.last,
-                onClick = {
-                    context.startActivity(
-                        Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                     )
                 },
             )

@@ -18,7 +18,6 @@
 package com.eblan.launcher.ui.local
 
 import androidx.compose.runtime.staticCompositionLocalOf
-import com.eblan.launcher.platform.accessibilitymanager.AndroidAccessibilityManagerWrapper
 import com.eblan.launcher.platform.colorscheme.MaterialColorSchemeResolver
 import com.eblan.launcher.platform.iconpackmanager.AndroidIconPackManager
 import com.eblan.launcher.platform.imageserializer.AndroidImageSerializer
@@ -27,7 +26,6 @@ import com.eblan.launcher.platform.launcherapps.PinItemRequestWrapper
 import com.eblan.launcher.platform.locale.LocaleWrapper
 import com.eblan.launcher.platform.packagemanager.AndroidPackageManagerWrapper
 import com.eblan.launcher.platform.rolemanager.AndroidRoleManagerWrapper
-import com.eblan.launcher.platform.settings.AndroidSettingsWrapper
 import com.eblan.launcher.platform.statusbarmanager.AndroidStatusBarManagerWrapper
 import com.eblan.launcher.platform.usermanager.AndroidUserManagerWrapper
 import com.eblan.launcher.platform.wallpapermanager.AndroidWallpaperManagerWrapper
@@ -74,16 +72,8 @@ val LocalUserManager = staticCompositionLocalOf<AndroidUserManagerWrapper> {
     error("No UserManagerWrapper provided")
 }
 
-val LocalSettings = staticCompositionLocalOf<AndroidSettingsWrapper> {
-    error("No AndroidSettingsWrapper provided")
-}
-
 val LocalIconPackManager = staticCompositionLocalOf<AndroidIconPackManager> {
     error("No AndroidIconPackManager provided")
-}
-
-val LocalAccessibilityManager = staticCompositionLocalOf<AndroidAccessibilityManagerWrapper> {
-    error("No AndroidAccessibilityManagerWrapper provided")
 }
 
 val LocalStatusBarManager = staticCompositionLocalOf<AndroidStatusBarManagerWrapper> {

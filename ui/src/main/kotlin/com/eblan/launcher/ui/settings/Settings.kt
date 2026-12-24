@@ -71,10 +71,8 @@ import com.eblan.launcher.designsystem.theme.EblanSpacing
 import com.eblan.launcher.domain.model.userdata.BackgroundColor
 import com.eblan.launcher.platform.model.PackageManagerIconPack
 import com.eblan.launcher.ui.R
-import com.eblan.launcher.ui.local.LocalAccessibilityManager
 import com.eblan.launcher.ui.local.LocalPackageManager
 import com.eblan.launcher.ui.local.LocalRoleManager
-import com.eblan.launcher.ui.local.LocalSettings
 import com.eblan.launcher.common.R as commonR
 
 @Composable
@@ -431,40 +429,6 @@ fun produceIsDefaultLauncherState(): State<Boolean> {
     ) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             value = androidRoleManagerWrapper.isHomeRoleHeld()
-        }
-    }
-}
-
-@Composable
-fun produceIsNotificationAccessGrantedState(): State<Boolean> {
-    val settingsWrapper = LocalSettings.current
-
-    val lifecycleOwner = LocalLifecycleOwner.current
-
-    return produceState(
-        initialValue = false,
-        key1 = lifecycleOwner,
-        key2 = settingsWrapper,
-    ) {
-        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            value = settingsWrapper.isNotificationAccessGranted()
-        }
-    }
-}
-
-@Composable
-fun produceIsAccessibilityServiceEnabledState(): State<Boolean> {
-    val accessibilityManager = LocalAccessibilityManager.current
-
-    val lifecycleOwner = LocalLifecycleOwner.current
-
-    return produceState(
-        initialValue = false,
-        key1 = lifecycleOwner,
-        key2 = accessibilityManager,
-    ) {
-        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            value = accessibilityManager.isAccessibilityServiceEnabled()
         }
     }
 }

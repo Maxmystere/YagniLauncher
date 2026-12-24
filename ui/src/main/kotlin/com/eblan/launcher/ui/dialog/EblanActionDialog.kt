@@ -17,20 +17,15 @@
  */
 package com.eblan.launcher.ui.dialog
 
-import android.content.Intent
-import android.provider.Settings
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -39,21 +34,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.eblan.launcher.designsystem.component.EblanDialog
 import com.eblan.launcher.designsystem.component.EblanRadioButton
-import com.eblan.launcher.designsystem.icon.EblanLauncherIcons
-import com.eblan.launcher.designsystem.theme.EblanSpacing
 import com.eblan.launcher.domain.model.application.EblanApplicationInfo
 import com.eblan.launcher.domain.model.userdata.EblanAction
 import com.eblan.launcher.domain.model.userdata.EblanActionType
-import com.eblan.launcher.ui.R
 import com.eblan.launcher.ui.settings.getEblanActionTypeSubtitle
-import com.eblan.launcher.ui.settings.produceIsAccessibilityServiceEnabledState
 import com.eblan.launcher.common.R as commonR
 
 @Composable
@@ -74,8 +64,6 @@ internal fun EblanActionDialog(
 
     var showSelectApplicationDialog by remember { mutableStateOf(false) }
 
-    val isAccessibilityServiceEnabled by produceIsAccessibilityServiceEnabledState()
-
     EblanDialog(
         modifier = modifier,
         onDismissRequest = onDismissRequest,
@@ -85,8 +73,6 @@ internal fun EblanActionDialog(
             style = MaterialTheme.typography.titleLarge,
         )
 
-        AccessibilityServiceCard()
-
         Column(
             modifier = Modifier
                 .verticalScroll(rememberScrollState())
@@ -95,15 +81,6 @@ internal fun EblanActionDialog(
         ) {
             EblanActionType.entries.forEach { eblanActionType ->
                 EblanRadioButton(
-                    enabled = when (eblanActionType) {
-                        EblanActionType.OpenNotificationPanel,
-                        EblanActionType.LockScreen,
-                        EblanActionType.OpenQuickSettings,
-                        EblanActionType.OpenRecents,
-                        -> isAccessibilityServiceEnabled
-
-                        else -> true
-                    },
                     selected = selectedEblanAction.eblanActionType == eblanActionType,
                     text = eblanActionType.getEblanActionTypeSubtitle(
                         context = context,
@@ -165,32 +142,6 @@ internal fun EblanActionDialog(
 
                 showSelectApplicationDialog = false
             },
-        )
-    }
-}
-
-@Composable
-private fun AccessibilityServiceCard(modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable {
-                val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
-                context.startActivity(intent)
-            }
-            .padding(EblanSpacing.large),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(imageVector = EblanLauncherIcons.Info, contentDescription = null)
-
-        Spacer(modifier = Modifier.width(EblanSpacing.small))
-
-        Text(
-            modifier = Modifier,
-            text = stringResource(R.string.enable_the_accessibility_service_permission_to_use_additional_actions),
-            style = MaterialTheme.typography.bodySmall,
         )
     }
 }

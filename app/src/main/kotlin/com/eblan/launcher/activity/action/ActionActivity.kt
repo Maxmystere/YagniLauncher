@@ -51,10 +51,8 @@ import com.eblan.launcher.domain.model.userdata.EblanAction
 import com.eblan.launcher.domain.model.userdata.GeneralSettings
 import com.eblan.launcher.domain.model.userdata.Theme
 import com.eblan.launcher.feature.action.ActionScreen
-import com.eblan.launcher.platform.accessibilitymanager.AndroidAccessibilityManagerWrapper
 import com.eblan.launcher.platform.colorscheme.MaterialColorSchemeResolver
 import com.eblan.launcher.platform.wallpapermanager.AndroidWallpaperManagerWrapper
-import com.eblan.launcher.ui.local.LocalAccessibilityManager
 import com.eblan.launcher.ui.local.LocalMaterialColorSchemeResolver
 import com.eblan.launcher.ui.local.LocalWallpaperManager
 import com.eblan.launcher.ui.settings.getEblanActionTypeSubtitle
@@ -77,9 +75,6 @@ class ActionActivity : ComponentActivity() {
     lateinit var defaultDispatcher: CoroutineDispatcher
 
     @Inject
-    lateinit var androidAccessibilityManagerWrapper: AndroidAccessibilityManagerWrapper
-
-    @Inject
     lateinit var materialColorSchemeResolver: MaterialColorSchemeResolver
 
     @Inject
@@ -90,7 +85,6 @@ class ActionActivity : ComponentActivity() {
 
         setContent {
             CompositionLocalProvider(
-                LocalAccessibilityManager provides androidAccessibilityManagerWrapper,
                 LocalMaterialColorSchemeResolver provides materialColorSchemeResolver,
                 LocalWallpaperManager provides androidWallpaperManagerWrapper,
             ) {
