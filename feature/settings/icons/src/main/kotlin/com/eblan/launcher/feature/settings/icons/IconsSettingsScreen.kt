@@ -82,8 +82,10 @@ import com.eblan.launcher.domain.model.aiicons.AiIcons
 import com.eblan.launcher.domain.model.aiicons.AiIconsScope
 import com.eblan.launcher.domain.model.iconpackinfo.EblanIconPackInfo
 import com.eblan.launcher.domain.model.organizer.AiConnectionTestResult
+import com.eblan.launcher.domain.model.preview.PreviewItem
 import com.eblan.launcher.domain.model.userdata.AiIconsSettings
 import com.eblan.launcher.domain.model.userdata.AiImageApiFormat
+import com.eblan.launcher.domain.model.userdata.GeneralSettings
 import com.eblan.launcher.domain.model.userdata.IconShape
 import com.eblan.launcher.domain.model.userdata.IconSource
 import com.eblan.launcher.domain.model.userdata.IconsSettings
@@ -95,6 +97,7 @@ import com.eblan.launcher.feature.settings.icons.model.IconsSettingsUiState
 import com.eblan.launcher.feature.settings.icons.util.isValidHeaderValue
 import com.eblan.launcher.feature.settings.icons.util.isValidHttpUrl
 import com.eblan.launcher.feature.settings.icons.util.isValidPathSegment
+import com.eblan.launcher.ui.preview.SettingsPreviewGroup
 import com.eblan.launcher.ui.settings.SettingsColumnItem
 import com.eblan.launcher.ui.settings.SettingsDropdownItem
 import com.eblan.launcher.ui.settings.SettingsItemCard
@@ -109,12 +112,14 @@ internal fun IconsSettingsRoute(
     onNavigateUp: () -> Unit,
 ) {
     val iconsSettingsUiState by viewModel.iconsSettingsUiState.collectAsStateWithLifecycle()
+    val previewItems by viewModel.previewItems.collectAsStateWithLifecycle()
     val iconPackCacheProgress by viewModel.iconPackCacheProgress.collectAsStateWithLifecycle()
     val aiConnectionTestState by viewModel.aiConnectionTestState.collectAsStateWithLifecycle()
     val aiIconsGenerationUiState by viewModel.aiIconsGenerationUiState.collectAsStateWithLifecycle()
 
     IconsSettingsScreen(
         iconsSettingsUiState = iconsSettingsUiState,
+        previewItems = previewItems,
         iconPackCacheProgress = iconPackCacheProgress,
         aiConnectionTestState = aiConnectionTestState,
         aiIconsGenerationUiState = aiIconsGenerationUiState,
@@ -143,6 +148,7 @@ internal fun IconsSettingsRoute(
 @Composable
 internal fun IconsSettingsScreen(
     iconsSettingsUiState: IconsSettingsUiState,
+    previewItems: List<PreviewItem>,
     iconPackCacheProgress: IconPackCacheProgress,
     aiConnectionTestState: AiConnectionTestState,
     aiIconsGenerationUiState: AiIconsGenerationUiState,
@@ -191,6 +197,8 @@ internal fun IconsSettingsScreen(
             if (iconsSettingsUiState is IconsSettingsUiState.Success) {
                 Success(
                     iconsSettings = iconsSettingsUiState.iconsSettings,
+                    generalSettings = iconsSettingsUiState.generalSettings,
+                    previewItems = previewItems,
                     eblanIconPackInfos = iconsSettingsUiState.eblanIconPackInfos,
                     aiIconsList = iconsSettingsUiState.aiIconsList,
                     iconPackCacheProgress = iconPackCacheProgress,
@@ -222,6 +230,8 @@ internal fun IconsSettingsScreen(
 @Composable
 private fun Success(
     iconsSettings: IconsSettings,
+    generalSettings: GeneralSettings,
+    previewItems: List<PreviewItem>,
     eblanIconPackInfos: List<EblanIconPackInfo>,
     aiIconsList: List<AiIcons>,
     iconPackCacheProgress: IconPackCacheProgress,
@@ -288,95 +298,113 @@ private fun Success(
         stringResource(R.string.api_key_configured)
     }
 
+    val scrollState = rememberScrollState()
+
     Column(
         modifier = modifier
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(
+                state = scrollState,
+                overscrollEffect = null,
+            )
             .fillMaxSize()
             .padding(EblanSpacing.large),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        SettingsDropdownItem(
-            title = stringResource(R.string.icon_source),
-            options = IconSource.entries,
-            selected = iconsSettings.iconSource,
-            label = { currentIconSource ->
-                currentIconSource.getTitle()
+        SettingsPreviewGroup(
+            scrollState = scrollState,
+            preview = {
+                IconsPreview(
+                    previewItems = previewItems,
+                    iconsSettings = iconsSettings,
+                    generalSettings = generalSettings,
+                )
             },
-            shape = EblanShapes.first,
-            onSelectedChange = { currentIconSource ->
-                onUpdateIconsSettings(iconsSettings.copy(iconSource = currentIconSource))
-            },
-        )
-
-        if (iconsSettings.iconSource == IconSource.IconPack) {
-            SettingsColumnItem(
-                title = stringResource(R.string.import_icon_pack),
-                subtitle = stringResource(R.string.apply_icons_from_supported_icon_packs),
-                shape = EblanShapes.middle,
-                onClick = {
-                    showImportIconPackDialog = true
+        ) {
+            SettingsDropdownItem(
+                title = stringResource(R.string.icon_source),
+                options = IconSource.entries,
+                selected = iconsSettings.iconSource,
+                label = { currentIconSource ->
+                    currentIconSource.getTitle()
+                },
+                shape = EblanShapes.first,
+                onSelectedChange = { currentIconSource ->
+                    onUpdateIconsSettings(iconsSettings.copy(iconSource = currentIconSource))
                 },
             )
 
-            SettingsColumnItem(
-                title = stringResource(R.string.select_icon_pack),
-                subtitle = selectedIconPackSubtitle,
-                shape = EblanShapes.middle,
-                onClick = {
-                    showSelectIconPackDialog = true
-                },
-            )
+            if (iconsSettings.iconSource == IconSource.IconPack) {
+                SettingsColumnItem(
+                    title = stringResource(R.string.import_icon_pack),
+                    subtitle = stringResource(R.string.apply_icons_from_supported_icon_packs),
+                    shape = EblanShapes.middle,
+                    onClick = {
+                        showImportIconPackDialog = true
+                    },
+                )
+
+                SettingsColumnItem(
+                    title = stringResource(R.string.select_icon_pack),
+                    subtitle = selectedIconPackSubtitle,
+                    shape = EblanShapes.middle,
+                    onClick = {
+                        showSelectIconPackDialog = true
+                    },
+                )
+            }
+
+            if (iconsSettings.iconSource != IconSource.AiIcons) {
+                SettingsSwitchItem(
+                    title = stringResource(R.string.icon_tint),
+                    subtitle = stringResource(R.string.tint_icons_using_the_selected_color_source),
+                    checked = iconsSettings.iconTint,
+                    shape = EblanShapes.middle,
+                    onClick = {
+                        onUpdateIconsSettings(iconsSettings.copy(iconTint = !iconsSettings.iconTint))
+                    },
+                    onCheckedChange = { currentIconTint ->
+                        onUpdateIconsSettings(iconsSettings.copy(iconTint = currentIconTint))
+                    },
+                )
+
+                SettingsDropdownItem(
+                    title = stringResource(R.string.icon_shape),
+                    options = IconShape.entries,
+                    selected = iconsSettings.iconShape,
+                    label = { currentIconShape ->
+                        currentIconShape.getTitle()
+                    },
+                    shape = EblanShapes.last,
+                    onSelectedChange = { currentIconShape ->
+                        onUpdateIconsSettings(iconsSettings.copy(iconShape = currentIconShape))
+                    },
+                )
+            } else {
+                SettingsColumnItem(
+                    title = stringResource(R.string.generate_ai_icons),
+                    subtitle = stringResource(R.string.generate_ai_icons_subtitle),
+                    shape = EblanShapes.middle,
+                    onClick = {
+                        showGenerateAiIconsDialog = true
+                    },
+                )
+
+                SettingsColumnItem(
+                    title = stringResource(R.string.select_ai_icons),
+                    subtitle = selectedAiIconsSubtitle,
+                    shape = EblanShapes.last,
+                    onClick = {
+                        showSelectAiIconsDialog = true
+                    },
+                )
+            }
         }
 
-        if (iconsSettings.iconSource != IconSource.AiIcons) {
-            SettingsSwitchItem(
-                title = stringResource(R.string.icon_tint),
-                subtitle = stringResource(R.string.tint_icons_using_the_selected_color_source),
-                checked = iconsSettings.iconTint,
-                shape = EblanShapes.middle,
-                onClick = {
-                    onUpdateIconsSettings(iconsSettings.copy(iconTint = !iconsSettings.iconTint))
-                },
-                onCheckedChange = { currentIconTint ->
-                    onUpdateIconsSettings(iconsSettings.copy(iconTint = currentIconTint))
-                },
-            )
-
-            SettingsDropdownItem(
-                title = stringResource(R.string.icon_shape),
-                options = IconShape.entries,
-                selected = iconsSettings.iconShape,
-                label = { currentIconShape ->
-                    currentIconShape.getTitle()
-                },
-                shape = EblanShapes.last,
-                onSelectedChange = { currentIconShape ->
-                    onUpdateIconsSettings(iconsSettings.copy(iconShape = currentIconShape))
-                },
-            )
-        } else {
-            SettingsColumnItem(
-                title = stringResource(R.string.generate_ai_icons),
-                subtitle = stringResource(R.string.generate_ai_icons_subtitle),
-                shape = EblanShapes.middle,
-                onClick = {
-                    showGenerateAiIconsDialog = true
-                },
-            )
-
-            SettingsColumnItem(
-                title = stringResource(R.string.select_ai_icons),
-                subtitle = selectedAiIconsSubtitle,
-                shape = EblanShapes.middle,
-                onClick = {
-                    showSelectAiIconsDialog = true
-                },
-            )
-
+        if (iconsSettings.iconSource == IconSource.AiIcons) {
             SettingsColumnItem(
                 title = stringResource(R.string.base_url),
                 subtitle = baseUrlSubtitle,
-                shape = EblanShapes.middle,
+                shape = EblanShapes.first,
                 onClick = { showBaseUrlDialog = true },
             )
 

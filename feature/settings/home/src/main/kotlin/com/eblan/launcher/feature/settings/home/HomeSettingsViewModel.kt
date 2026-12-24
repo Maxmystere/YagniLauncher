@@ -21,6 +21,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.eblan.launcher.domain.model.userdata.HomeSettings
 import com.eblan.launcher.domain.repository.UserDataRepository
+import com.eblan.launcher.domain.usecase.preview.GetPreviewItemsUseCase
 import com.eblan.launcher.feature.settings.home.model.HomeSettingsUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -30,13 +31,25 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-internal class HomeSettingsViewModel @Inject constructor(private val userDataRepository: UserDataRepository) : ViewModel() {
+internal class HomeSettingsViewModel @Inject constructor(
+    private val userDataRepository: UserDataRepository,
+    getPreviewItemsUseCase: GetPreviewItemsUseCase,
+) : ViewModel() {
     val homeSettingsUiState = userDataRepository.userDataFlow.map { userData ->
-        HomeSettingsUiState.Success(userData.homeSettings)
+        HomeSettingsUiState.Success(
+            homeSettings = userData.homeSettings,
+            theme = userData.generalSettings.theme,
+        )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = HomeSettingsUiState.Loading,
+    )
+
+    val previewItems = getPreviewItemsUseCase().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = emptyList(),
     )
 
     fun updateHomeSettings(homeSettings: HomeSettings) {

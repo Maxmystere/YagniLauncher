@@ -17,10 +17,15 @@
  */
 package com.eblan.launcher.feature.settings.folder.model
 
+import com.eblan.launcher.domain.model.grid.GridItemSettings
 import com.eblan.launcher.domain.model.userdata.FolderSettings
 
 internal sealed interface FolderSettingsUiState {
     data object Loading : FolderSettingsUiState
 
-    data class Success(val folderSettings: FolderSettings) : FolderSettingsUiState
+    /** @property gridItemSettings The settings that folders are shown with on the home screen. */
+    data class Success(
+        val folderSettings: FolderSettings,
+        val gridItemSettings: GridItemSettings,
+    ) : FolderSettingsUiState
 }

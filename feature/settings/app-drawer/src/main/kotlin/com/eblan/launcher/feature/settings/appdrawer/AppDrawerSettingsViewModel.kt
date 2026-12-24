@@ -29,6 +29,7 @@ import com.eblan.launcher.domain.repository.FolderEblanApplicationInfoRepository
 import com.eblan.launcher.domain.repository.UserDataRepository
 import com.eblan.launcher.domain.usecase.application.GetEblanApplicationTagsUseCase
 import com.eblan.launcher.domain.usecase.folder.GetTopLevelFolderEblanApplicationInfosUseCase
+import com.eblan.launcher.domain.usecase.preview.GetPreviewItemsUseCase
 import com.eblan.launcher.feature.settings.appdrawer.model.AppDrawerSettingsUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -45,6 +46,7 @@ internal class AppDrawerSettingsViewModel @Inject constructor(
     private val eblanApplicationInfoTagRepository: EblanApplicationInfoTagRepository,
     private val folderEblanApplicationInfoRepository: FolderEblanApplicationInfoRepository,
     getTopLevelFolderEblanApplicationInfosUseCase: GetTopLevelFolderEblanApplicationInfosUseCase,
+    getPreviewItemsUseCase: GetPreviewItemsUseCase,
 ) : ViewModel() {
     val appDrawerSettingsUiState = combine(
         userDataRepository.userDataFlow,
@@ -52,6 +54,8 @@ internal class AppDrawerSettingsViewModel @Inject constructor(
     ) { userData, eblanApplicationInfos ->
         AppDrawerSettingsUiState.Success(
             appDrawerSettings = userData.appDrawerSettings,
+            homeSettings = userData.homeSettings,
+            theme = userData.generalSettings.theme,
             eblanApplicationInfos = eblanApplicationInfos.filter { eblanApplicationInfo ->
                 eblanApplicationInfo.isHidden
             },
@@ -69,6 +73,12 @@ internal class AppDrawerSettingsViewModel @Inject constructor(
     )
 
     val folderEblanApplicationInfos = getTopLevelFolderEblanApplicationInfosUseCase().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = emptyList(),
+    )
+
+    val previewItems = getPreviewItemsUseCase().stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = emptyList(),

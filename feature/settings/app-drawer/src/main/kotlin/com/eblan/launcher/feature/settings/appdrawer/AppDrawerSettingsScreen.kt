@@ -20,6 +20,7 @@ package com.eblan.launcher.feature.settings.appdrawer
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -62,16 +63,20 @@ import com.eblan.launcher.designsystem.theme.EblanSpacing
 import com.eblan.launcher.domain.model.application.EblanApplicationInfo
 import com.eblan.launcher.domain.model.application.EblanApplicationInfoTag
 import com.eblan.launcher.domain.model.folder.FolderEblanApplicationInfo
+import com.eblan.launcher.domain.model.preview.PreviewItem
 import com.eblan.launcher.domain.model.userdata.AppDrawerSettings
 import com.eblan.launcher.domain.model.userdata.AppDrawerSortBy
 import com.eblan.launcher.domain.model.userdata.AppDrawerSortOrder
 import com.eblan.launcher.domain.model.userdata.AppDrawerType
 import com.eblan.launcher.domain.model.userdata.BackgroundColor
+import com.eblan.launcher.domain.model.userdata.HomeSettings
+import com.eblan.launcher.domain.model.userdata.Theme
 import com.eblan.launcher.feature.settings.appdrawer.model.AppDrawerSettingsUiState
 import com.eblan.launcher.ui.dialog.ColorPickerDialog
 import com.eblan.launcher.ui.lazylist.DraggableColumnItem
 import com.eblan.launcher.ui.lazylist.dragColumnContainer
 import com.eblan.launcher.ui.lazylist.rememberLazyColumnDragDropState
+import com.eblan.launcher.ui.preview.SettingsPreviewGroup
 import com.eblan.launcher.ui.settings.GridItemSettings
 import com.eblan.launcher.ui.settings.LabeledSlider
 import com.eblan.launcher.ui.settings.SettingsColumnItem
@@ -90,12 +95,14 @@ internal fun AppDrawerSettingsRoute(
     val appDrawerSettingsUiState by viewModel.appDrawerSettingsUiState.collectAsStateWithLifecycle()
     val eblanApplicationInfoTags by viewModel.eblanApplicationInfoTags.collectAsStateWithLifecycle()
     val folderEblanApplicationInfos by viewModel.folderEblanApplicationInfos.collectAsStateWithLifecycle()
+    val previewItems by viewModel.previewItems.collectAsStateWithLifecycle()
 
     AppDrawerSettingsScreen(
         // State
         appDrawerSettingsUiState = appDrawerSettingsUiState,
         eblanApplicationInfoTags = eblanApplicationInfoTags,
         folderEblanApplicationInfos = folderEblanApplicationInfos,
+        previewItems = previewItems,
         modifier = modifier,
         // Actions
         onNavigateUp = onNavigateUp,
@@ -113,6 +120,7 @@ internal fun AppDrawerSettingsScreen(
     appDrawerSettingsUiState: AppDrawerSettingsUiState,
     eblanApplicationInfoTags: List<EblanApplicationInfoTag>,
     folderEblanApplicationInfos: List<FolderEblanApplicationInfo>,
+    previewItems: List<PreviewItem>,
     modifier: Modifier = Modifier,
     // Actions
     onNavigateUp: () -> Unit,
@@ -151,6 +159,9 @@ internal fun AppDrawerSettingsScreen(
                     folderEblanApplicationInfos = folderEblanApplicationInfos,
                     eblanApplicationInfoTags = eblanApplicationInfoTags,
                     appDrawerSettings = appDrawerSettingsUiState.appDrawerSettings,
+                    homeSettings = appDrawerSettingsUiState.homeSettings,
+                    theme = appDrawerSettingsUiState.theme,
+                    previewItems = previewItems,
                     // Callbacks
                     onUpdateAppDrawerSettings = onUpdateAppDrawerSettings,
                     onUpdateEblanApplicationInfo = onUpdateEblanApplicationInfo,
@@ -169,6 +180,9 @@ private fun Success(
     folderEblanApplicationInfos: List<FolderEblanApplicationInfo>,
     eblanApplicationInfoTags: List<EblanApplicationInfoTag>,
     appDrawerSettings: AppDrawerSettings,
+    homeSettings: HomeSettings,
+    theme: Theme,
+    previewItems: List<PreviewItem>,
     // Modifiers
     modifier: Modifier = Modifier,
     // Callbacks
@@ -184,9 +198,23 @@ private fun Success(
     var showManageTagsDialog by remember { mutableStateOf(false) }
     var showManageFoldersDialog by remember { mutableStateOf(false) }
 
+    val scrollState = rememberScrollState()
+
+    val appDrawerPreview: @Composable BoxScope.() -> Unit = {
+        AppDrawerPreview(
+            previewItems = previewItems,
+            appDrawerSettings = appDrawerSettings,
+            homeSettings = homeSettings,
+            theme = theme,
+        )
+    }
+
     Column(
         modifier = modifier
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(
+                state = scrollState,
+                overscrollEffect = null,
+            )
             .fillMaxSize()
             .padding(EblanSpacing.large),
         verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -302,7 +330,7 @@ private fun Success(
             // State
             checked = appDrawerSettings.folderFirst,
             // Appearance
-            shape = EblanShapes.middle,
+            shape = EblanShapes.last,
             // Callbacks
             onClick = {
                 onUpdateAppDrawerSettings(
@@ -320,34 +348,39 @@ private fun Success(
             },
         )
 
-        SettingsDropdownItem(
-            // Content
-            title = stringResource(commonR.string.background_color),
-            options = BackgroundColor.entries,
-            selected = appDrawerSettings.backgroundColor,
-            label = { currentBackgroundColor ->
-                currentBackgroundColor.getTitle()
-            },
-            // Layout
-            shape = EblanShapes.middle,
-            // Actions
-            onSelectedChange = { currentBackgroundColor ->
-                if (currentBackgroundColor == BackgroundColor.Custom) {
-                    showBackgroundColorPickerDialog = true
-                } else {
-                    onUpdateAppDrawerSettings(
-                        appDrawerSettings.copy(backgroundColor = currentBackgroundColor),
-                    )
-                }
-            },
-        )
+        SettingsPreviewGroup(
+            scrollState = scrollState,
+            preview = appDrawerPreview,
+        ) {
+            SettingsDropdownItem(
+                // Content
+                title = stringResource(commonR.string.background_color),
+                options = BackgroundColor.entries,
+                selected = appDrawerSettings.backgroundColor,
+                label = { currentBackgroundColor ->
+                    currentBackgroundColor.getTitle()
+                },
+                // Layout
+                shape = EblanShapes.single,
+                // Actions
+                onSelectedChange = { currentBackgroundColor ->
+                    if (currentBackgroundColor == BackgroundColor.Custom) {
+                        showBackgroundColorPickerDialog = true
+                    } else {
+                        onUpdateAppDrawerSettings(
+                            appDrawerSettings.copy(backgroundColor = currentBackgroundColor),
+                        )
+                    }
+                },
+            )
+        }
 
         SettingsColumnItem(
             // Content
             title = stringResource(R.string.hidden_applications),
             subtitle = stringResource(R.string.hide_selected_apps_from_the_app_drawer),
             // Layout
-            shape = EblanShapes.middle,
+            shape = EblanShapes.first,
             // Actions
             onClick = {
                 showHiddenEblanApplicationInfosDialog = true
@@ -410,20 +443,25 @@ private fun Success(
             )
         }
 
-        GridItemSettings(
-            // Grid item
-            gridItemSettings = appDrawerSettings.gridItemSettings,
-            // Content
-            title = stringResource(uiR.string.grid_item),
-            // Actions
-            onUpdateGridItemSettings = { currentGridItemSettings ->
-                onUpdateAppDrawerSettings(
-                    appDrawerSettings.copy(
-                        gridItemSettings = currentGridItemSettings,
-                    ),
-                )
-            },
-        )
+        SettingsPreviewGroup(
+            scrollState = scrollState,
+            preview = appDrawerPreview,
+        ) {
+            GridItemSettings(
+                // Grid item
+                gridItemSettings = appDrawerSettings.gridItemSettings,
+                // Content
+                title = stringResource(uiR.string.grid_item),
+                // Actions
+                onUpdateGridItemSettings = { currentGridItemSettings ->
+                    onUpdateAppDrawerSettings(
+                        appDrawerSettings.copy(
+                            gridItemSettings = currentGridItemSettings,
+                        ),
+                    )
+                },
+            )
+        }
     }
 
     if (showVerticalGridDialog) {

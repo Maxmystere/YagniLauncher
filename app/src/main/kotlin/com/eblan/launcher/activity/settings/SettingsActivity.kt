@@ -43,10 +43,14 @@ import com.eblan.launcher.domain.model.userdata.GeneralSettings
 import com.eblan.launcher.domain.model.userdata.Theme
 import com.eblan.launcher.navigation.SettingsNavHost
 import com.eblan.launcher.platform.colorscheme.MaterialColorSchemeResolver
+import com.eblan.launcher.platform.iconpackmanager.AndroidIconPackManager
+import com.eblan.launcher.platform.imageserializer.AndroidImageSerializer
 import com.eblan.launcher.platform.locale.LocaleWrapper
 import com.eblan.launcher.platform.packagemanager.AndroidPackageManagerWrapper
 import com.eblan.launcher.platform.rolemanager.AndroidRoleManagerWrapper
 import com.eblan.launcher.platform.wallpapermanager.AndroidWallpaperManagerWrapper
+import com.eblan.launcher.ui.local.LocalIconPackManager
+import com.eblan.launcher.ui.local.LocalImageSerializer
 import com.eblan.launcher.ui.local.LocalLocaleWrapper
 import com.eblan.launcher.ui.local.LocalMaterialColorSchemeResolver
 import com.eblan.launcher.ui.local.LocalPackageManager
@@ -78,6 +82,12 @@ class SettingsActivity : AppCompatActivity() {
     @Inject
     lateinit var androidWallpaperManagerWrapper: AndroidWallpaperManagerWrapper
 
+    @Inject
+    lateinit var imageSerializer: AndroidImageSerializer
+
+    @Inject
+    lateinit var androidIconPackManager: AndroidIconPackManager
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -91,6 +101,8 @@ class SettingsActivity : AppCompatActivity() {
                 LocalLocaleWrapper provides localeWrapper,
                 LocalMaterialColorSchemeResolver provides materialColorSchemeResolver,
                 LocalWallpaperManager provides androidWallpaperManagerWrapper,
+                LocalImageSerializer provides imageSerializer,
+                LocalIconPackManager provides androidIconPackManager,
             ) {
                 val generalSettings: GeneralSettings? by viewModel.generalSettingsFlow.collectAsStateWithLifecycle(
                     initialValue = null,

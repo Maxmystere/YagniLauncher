@@ -18,6 +18,7 @@
 package com.eblan.launcher.domain.usecase.util
 
 import com.eblan.launcher.domain.model.aiicons.ActiveIconSource
+import com.eblan.launcher.domain.model.iconpackinfo.IconPackComponent
 import com.eblan.launcher.domain.model.userdata.GeneralSettings
 import com.eblan.launcher.domain.model.userdata.IconsSettings
 import com.eblan.launcher.domain.platform.FileManager
@@ -26,6 +27,16 @@ import com.eblan.launcher.domain.platform.IconPackManager
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import java.io.File
+
+/** Maps each application that the icon pack supports to the name of its first drawable. */
+fun List<IconPackComponent>.getDrawableNameByComponentName(): Map<String, String> = buildMap {
+    this@getDrawableNameByComponentName.forEach { currentIconPackComponent ->
+        val normalizedComponentName = currentIconPackComponent.componentName
+            .removePrefix("ComponentInfo{")
+            .removeSuffix("}")
+        putIfAbsent(normalizedComponentName, currentIconPackComponent.drawableName)
+    }
+}
 
 /** Caches icon-pack drawables for each component name when the pack defines a matching entry. */
 internal suspend fun cacheIconPackFilesForComponents(
@@ -45,14 +56,8 @@ internal suspend fun cacheIconPackFilesForComponents(
         iconPackPackageName,
     ).apply { if (!exists()) mkdirs() }
 
-    val drawableNameByComponentName = buildMap {
-        iconPackManager.getIconPackComponents(iconPackPackageName).forEach { currentIconPackComponent ->
-            val normalizedComponentName = currentIconPackComponent.componentName
-                .removePrefix("ComponentInfo{")
-                .removeSuffix("}")
-            putIfAbsent(normalizedComponentName, currentIconPackComponent.drawableName)
-        }
-    }
+    val drawableNameByComponentName = iconPackManager.getIconPackComponents(iconPackPackageName)
+        .getDrawableNameByComponentName()
 
     val total = componentNames.size
 

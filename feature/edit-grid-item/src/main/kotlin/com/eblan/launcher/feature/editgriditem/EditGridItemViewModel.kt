@@ -31,6 +31,7 @@ import com.eblan.launcher.domain.usecase.folder.AddApplicationInfosToFolderGridI
 import com.eblan.launcher.domain.usecase.grid.DeleteGridItemCustomIconUseCase
 import com.eblan.launcher.domain.usecase.grid.GetGridItemByIdUseCase
 import com.eblan.launcher.domain.usecase.grid.UpdateGridItemCustomIconUseCase
+import com.eblan.launcher.domain.usecase.preview.GetGridItemPreviewUseCase
 import com.eblan.launcher.feature.editgriditem.model.EditGridItemUiState
 import com.eblan.launcher.feature.editgriditem.navigation.EditGridItemRouteData
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -52,6 +53,7 @@ internal class EditGridItemViewModel @Inject constructor(
     private val deleteGridItemCustomIconUseCase: DeleteGridItemCustomIconUseCase,
     private val getGridItemByIdUseCase: GetGridItemByIdUseCase,
     private val addApplicationInfosToFolderGridItemUseCase: AddApplicationInfosToFolderGridItemUseCase,
+    getGridItemPreviewUseCase: GetGridItemPreviewUseCase,
 ) : ViewModel() {
     private val editGridItemRouteData = savedStateHandle.toRoute<EditGridItemRouteData>()
 
@@ -65,6 +67,8 @@ internal class EditGridItemViewModel @Inject constructor(
             gridItem = gridItem,
             generalSettings = userData.generalSettings,
             iconsSettings = userData.iconsSettings,
+            homeSettings = userData.homeSettings,
+            folderSettings = userData.folderSettings,
         )
     }.onStart {
         getGridItem()
@@ -78,6 +82,12 @@ internal class EditGridItemViewModel @Inject constructor(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = emptyList(),
+    )
+
+    val gridItemPreview = getGridItemPreviewUseCase(editGridItemRouteData.id).stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = null,
     )
 
     fun updateGridItem(gridItem: GridItem) {

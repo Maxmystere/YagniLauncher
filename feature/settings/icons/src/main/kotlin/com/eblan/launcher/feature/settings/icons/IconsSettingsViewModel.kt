@@ -38,6 +38,7 @@ import com.eblan.launcher.domain.usecase.aiicons.GenerateAiIconsUseCase
 import com.eblan.launcher.domain.usecase.aiicons.TestAiIconsConnectionUseCase
 import com.eblan.launcher.domain.usecase.iconpack.DeleteIconPackUseCase
 import com.eblan.launcher.domain.usecase.iconpack.UpdateIconPacksUseCase
+import com.eblan.launcher.domain.usecase.preview.GetPreviewItemsUseCase
 import com.eblan.launcher.feature.settings.icons.model.AiConnectionTestState
 import com.eblan.launcher.feature.settings.icons.model.AiIconsGenerationUiState
 import com.eblan.launcher.feature.settings.icons.model.AiIconsPreviewItem
@@ -70,6 +71,7 @@ internal class IconsSettingsViewModel @Inject constructor(
     private val discardAiIconsPreviewUseCase: DiscardAiIconsPreviewUseCase,
     private val deleteAiIconsUseCase: DeleteAiIconsUseCase,
     private val testAiIconsConnectionUseCase: TestAiIconsConnectionUseCase,
+    getPreviewItemsUseCase: GetPreviewItemsUseCase,
 ) : ViewModel() {
     val iconsSettingsUiState = combine(
         userDataRepository.userDataFlow,
@@ -78,6 +80,7 @@ internal class IconsSettingsViewModel @Inject constructor(
     ) { currentUserData, currentEblanIconPackInfos, currentAiIconsList ->
         IconsSettingsUiState.Success(
             iconsSettings = currentUserData.iconsSettings,
+            generalSettings = currentUserData.generalSettings,
             eblanIconPackInfos = currentEblanIconPackInfos,
             aiIconsList = currentAiIconsList,
         )
@@ -85,6 +88,12 @@ internal class IconsSettingsViewModel @Inject constructor(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = IconsSettingsUiState.Loading,
+    )
+
+    val previewItems = getPreviewItemsUseCase().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = emptyList(),
     )
 
     private val _iconPackCacheProgress = MutableStateFlow(IconPackCacheProgress())

@@ -18,7 +18,9 @@
 package com.eblan.launcher.feature.editgriditem.model
 
 import com.eblan.launcher.domain.model.grid.GridItem
+import com.eblan.launcher.domain.model.userdata.FolderSettings
 import com.eblan.launcher.domain.model.userdata.GeneralSettings
+import com.eblan.launcher.domain.model.userdata.HomeSettings
 import com.eblan.launcher.domain.model.userdata.IconsSettings
 
 internal sealed interface EditGridItemUiState {
@@ -28,5 +30,7 @@ internal sealed interface EditGridItemUiState {
         val gridItem: GridItem?,
         val generalSettings: GeneralSettings,
         val iconsSettings: IconsSettings,
+        val homeSettings: HomeSettings,
+        val folderSettings: FolderSettings,
     ) : EditGridItemUiState
 }

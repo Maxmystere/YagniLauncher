@@ -21,6 +21,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.eblan.launcher.domain.model.userdata.FolderSettings
 import com.eblan.launcher.domain.repository.UserDataRepository
+import com.eblan.launcher.domain.usecase.preview.GetPreviewItemsUseCase
 import com.eblan.launcher.feature.settings.folder.model.FolderSettingsUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -30,13 +31,25 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-internal class FolderSettingsViewModel @Inject constructor(private val userDataRepository: UserDataRepository) : ViewModel() {
+internal class FolderSettingsViewModel @Inject constructor(
+    private val userDataRepository: UserDataRepository,
+    getPreviewItemsUseCase: GetPreviewItemsUseCase,
+) : ViewModel() {
     val folderSettingsUiState = userDataRepository.userDataFlow.map { userData ->
-        FolderSettingsUiState.Success(userData.folderSettings)
+        FolderSettingsUiState.Success(
+            folderSettings = userData.folderSettings,
+            gridItemSettings = userData.homeSettings.gridItemSettings,
+        )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = FolderSettingsUiState.Loading,
+    )
+
+    val previewItems = getPreviewItemsUseCase().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = emptyList(),
     )
 
     fun updateFolderSettings(folderSettings: FolderSettings) {
