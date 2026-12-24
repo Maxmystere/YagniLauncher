@@ -489,8 +489,7 @@ private fun InteractiveApplicationInfoGridItem(
                             onDoubleTap = if (gridItem.doubleTap.eblanActionType != EblanActionType.None) {
                                 {
                                     handleEblanAction(
-                                        // Context and Action
-                                        context = context,
+                                        // Action
                                         eblanAction = gridItem.doubleTap,
                                         // System Wrappers
                                         launcherApps = launcherApps,
@@ -708,8 +707,7 @@ private fun InteractiveShortcutInfoGridItem(
                             onDoubleTap = if (gridItem.doubleTap.eblanActionType != EblanActionType.None) {
                                 {
                                     handleEblanAction(
-                                        // Context and Action
-                                        context = context,
+                                        // Action
                                         eblanAction = gridItem.doubleTap,
                                         // System Wrappers
                                         launcherApps = launcherApps,
@@ -923,8 +921,7 @@ private fun InteractiveShortcutConfigGridItem(
                             onDoubleTap = if (gridItem.doubleTap.eblanActionType != EblanActionType.None) {
                                 {
                                     handleEblanAction(
-                                        // Context and Action
-                                        context = context,
+                                        // Action
                                         eblanAction = gridItem.doubleTap,
                                         // System Wrappers
                                         launcherApps = launcherApps,
@@ -1114,8 +1111,7 @@ private fun InteractiveNestedFolderGridItem(
                             onDoubleTap = if (gridItem.doubleTap.eblanActionType != EblanActionType.None) {
                                 {
                                     handleEblanAction(
-                                        // Context and Action
-                                        context = context,
+                                        // Action
                                         eblanAction = gridItem.doubleTap,
                                         // System Wrappers
                                         launcherApps = launcherApps,

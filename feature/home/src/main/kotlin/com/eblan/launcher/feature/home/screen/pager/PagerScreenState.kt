@@ -444,8 +444,7 @@ internal class PagerScreenState(
 
     fun handleDoubleTap() {
         handleEblanAction(
-            // Context and Action
-            context = context,
+            // Action
             eblanAction = gestureSettings.doubleTap,
             // System Wrappers
             launcherApps = androidLauncherAppsWrapper,
@@ -634,8 +633,7 @@ internal class PagerScreenState(
 
         if (delta < -swipeThreshold) {
             handleEblanAction(
-                // Context and Action
-                context = context,
+                // Action
                 eblanAction = gestureSettings.swipeUp,
                 // System Wrappers
                 launcherApps = androidLauncherAppsWrapper,
@@ -648,8 +646,7 @@ internal class PagerScreenState(
 
         if (delta > swipeThreshold) {
             handleEblanAction(
-                // Context and Action
-                context = context,
+                // Action
                 eblanAction = gestureSettings.swipeDown,
                 // System Wrappers
                 launcherApps = androidLauncherAppsWrapper,
@@ -1024,8 +1021,7 @@ internal class PagerScreenState(
         } ?: return
 
         handleEblanAction(
-            // Context and Action
-            context = context,
+            // Action
             eblanAction = eblanAction,
             // System Wrappers
             launcherApps = androidLauncherAppsWrapper,

@@ -36,10 +36,6 @@ data class EblanAction(
 enum class EblanActionType {
     None,
     OpenAppDrawer,
-    OpenNotificationPanel,
     OpenApp,
-    LockScreen,
-    OpenQuickSettings,
-    OpenRecents,
     OpenNotificationPanelByReflection,
 }

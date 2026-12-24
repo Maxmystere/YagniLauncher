@@ -16,17 +16,13 @@
   ~
   -->
 <resources>
-    <string name="lock_screen">شاشة القفل</string>
     <string name="open_app_drawer">فتح درج التطبيقات</string>
-    <string name="open_notification_panel">فتح لوحة التنبيهات</string>
     <string name="limit_app_names_to_one_line">عرض اسماء التطبيقات في سطر واحد كحد أقصى</string>
-    <string name="open_quick_settings">فتح الإعدادت السريعة</string>
     <string name="text_size_is_not_valid">حجم الخط غير صالح</string>
     <string name="top_icon_bottom_label">الأيقونة في الاعلى و الاسم في الاسفل</string>
     <string name="icon_size_is_not_valid">حجم الأيقونة غير صالح</string>
     <string name="single_line_label">سطر اسم واحد كحد أقصى</string>
     <string name="start_label_end_icon">البدء بالأسم و الانتهاء بالأيقونة</string>
-    <string name="open_recents">فتح التطبيقات المستخدمة مؤخرا</string>
     <string name="open">فتح %1$s</string>
     <string name="app">التطبيق</string>
     <string name="icon_only">الايقونات فقط</string>
@@ -43,7 +39,6 @@
     <string name="icon_padding">اطار الايقونه</string>
     <string name="add_folder">إضافة ملف</string>
     <string name="top">الاعلى</string>
-    <string name="enable_the_accessibility_service_permission_to_use_additional_actions">فعّل إذن خدمة تسهيلات الاستخدام لاستخدام إجراءات إضافية</string>
     <string name="corner_radius">استدارة الزوايا</string>
     <string name="corner_radius_is_not_valid">استدارة الزوايا غير صالحة</string>
     <string name="icon_size">حجم الايقونة</string>

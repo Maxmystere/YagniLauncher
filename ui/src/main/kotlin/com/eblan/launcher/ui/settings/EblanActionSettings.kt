@@ -183,13 +183,5 @@ fun EblanActionType.getEblanActionTypeSubtitle(
 
     EblanActionType.OpenAppDrawer -> context.getString(R.string.open_app_drawer)
 
-    EblanActionType.OpenNotificationPanel -> context.getString(R.string.open_notification_panel)
-
-    EblanActionType.LockScreen -> context.getString(R.string.lock_screen)
-
-    EblanActionType.OpenQuickSettings -> context.getString(R.string.open_quick_settings)
-
-    EblanActionType.OpenRecents -> context.getString(R.string.open_recents)
-
     EblanActionType.OpenNotificationPanelByReflection -> context.getString(R.string.open_notification_panel_by_reflection)
 }

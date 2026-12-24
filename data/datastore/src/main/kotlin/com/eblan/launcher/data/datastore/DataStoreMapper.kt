@@ -559,22 +559,14 @@ private fun ScreenOrientationProto.toScreenOrientation(): ScreenOrientation = wh
 private fun EblanActionType.toEblanActionTypeProto(): EblanActionTypeProto = when (this) {
     EblanActionType.None -> EblanActionTypeProto.None
     EblanActionType.OpenAppDrawer -> EblanActionTypeProto.OpenAppDrawer
-    EblanActionType.OpenNotificationPanel -> EblanActionTypeProto.OpenNotificationPanel
     EblanActionType.OpenApp -> EblanActionTypeProto.OpenApp
-    EblanActionType.LockScreen -> EblanActionTypeProto.LockScreen
-    EblanActionType.OpenQuickSettings -> EblanActionTypeProto.OpenQuickSettings
-    EblanActionType.OpenRecents -> EblanActionTypeProto.OpenRecents
     EblanActionType.OpenNotificationPanelByReflection -> EblanActionTypeProto.OpenNotificationPanelByReflection
 }
 
 private fun EblanActionTypeProto.toEblanActionType(): EblanActionType = when (this) {
     EblanActionTypeProto.None, EblanActionTypeProto.UNRECOGNIZED -> EblanActionType.None
     EblanActionTypeProto.OpenAppDrawer -> EblanActionType.OpenAppDrawer
-    EblanActionTypeProto.OpenNotificationPanel -> EblanActionType.OpenNotificationPanel
     EblanActionTypeProto.OpenApp -> EblanActionType.OpenApp
-    EblanActionTypeProto.LockScreen -> EblanActionType.LockScreen
-    EblanActionTypeProto.OpenQuickSettings -> EblanActionType.OpenQuickSettings
-    EblanActionTypeProto.OpenRecents -> EblanActionType.OpenRecents
     EblanActionTypeProto.OpenNotificationPanelByReflection -> EblanActionType.OpenNotificationPanelByReflection
 }
 

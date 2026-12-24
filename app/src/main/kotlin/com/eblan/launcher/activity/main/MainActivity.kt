@@ -36,7 +36,6 @@ import androidx.navigation.compose.rememberNavController
 import com.eblan.launcher.activity.settings.SettingsActivity
 import com.eblan.launcher.domain.model.userdata.Theme
 import com.eblan.launcher.navigation.MainNavHost
-import com.eblan.launcher.platform.accessibilitymanager.AndroidAccessibilityManagerWrapper
 import com.eblan.launcher.platform.colorscheme.MaterialColorSchemeResolver
 import com.eblan.launcher.platform.iconpackmanager.AndroidIconPackManager
 import com.eblan.launcher.platform.imageserializer.AndroidImageSerializer
@@ -50,7 +49,6 @@ import com.eblan.launcher.platform.usermanager.AndroidUserManagerWrapper
 import com.eblan.launcher.platform.wallpapermanager.AndroidWallpaperManagerWrapper
 import com.eblan.launcher.platform.widgetmanager.AndroidAppWidgetHostWrapper
 import com.eblan.launcher.platform.widgetmanager.AndroidAppWidgetManagerWrapper
-import com.eblan.launcher.ui.local.LocalAccessibilityManager
 import com.eblan.launcher.ui.local.LocalAppWidgetHost
 import com.eblan.launcher.ui.local.LocalAppWidgetManager
 import com.eblan.launcher.ui.local.LocalIconPackManager
@@ -109,9 +107,6 @@ class MainActivity : AppCompatActivity() {
     lateinit var androidIconPackManager: AndroidIconPackManager
 
     @Inject
-    lateinit var androidAccessibilityManagerWrapper: AndroidAccessibilityManagerWrapper
-
-    @Inject
     lateinit var androidStatusBarManagerWrapper: AndroidStatusBarManagerWrapper
 
     private val viewModel: MainActivityViewModel by viewModels()
@@ -135,7 +130,6 @@ class MainActivity : AppCompatActivity() {
                 LocalUserManager provides androidUserManagerWrapper,
                 LocalSettings provides androidSettingsWrapper,
                 LocalIconPackManager provides androidIconPackManager,
-                LocalAccessibilityManager provides androidAccessibilityManagerWrapper,
                 LocalStatusBarManager provides androidStatusBarManagerWrapper,
             ) {
                 val generalSettings by viewModel.generalSettingsFlow.collectAsStateWithLifecycle(

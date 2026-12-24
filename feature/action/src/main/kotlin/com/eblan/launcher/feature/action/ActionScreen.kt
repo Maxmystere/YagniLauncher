@@ -205,9 +205,5 @@ private fun EblanActionType.getResId() = when (this) {
     EblanActionType.None -> R.drawable.adb_24px
     EblanActionType.OpenApp -> R.drawable.adb_24px
     EblanActionType.OpenAppDrawer -> R.drawable.outline_apps_24
-    EblanActionType.OpenNotificationPanel -> R.drawable.notification_settings_24px
-    EblanActionType.LockScreen -> R.drawable.lock_24px
-    EblanActionType.OpenQuickSettings -> R.drawable.settings_24px
-    EblanActionType.OpenRecents -> R.drawable.preview_24px
     EblanActionType.OpenNotificationPanelByReflection -> R.drawable.notification_settings_24px
 }

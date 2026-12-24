@@ -16,7 +16,5 @@
   ~
   -->
 <resources>
-    <string name="accessibility_service_label">Yagni Launcher</string>
-    <string name="accessibility_service_description">Akcje gestów Yagni Launcher</string>
     <string name="notification_listener_service">Usługa nasłuchiwania powiadomień Yagni</string>
 </resources>

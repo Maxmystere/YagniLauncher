@@ -19,11 +19,6 @@
     <string name="open">Otwórz %1$s</string>
     <string name="app">Aplikacja</string>
     <string name="open_app_drawer">Otwórz szufladę aplikacji</string>
-    <string name="open_notification_panel">Otwórz panel powiadomień</string>
-    <string name="lock_screen">Zablokuj ekran</string>
-    <string name="open_quick_settings">Otwórz szybkie ustawienia</string>
-    <string name="open_recents">Otwórz ostatnie aplikacje</string>
-    <string name="enable_the_accessibility_service_permission_to_use_additional_actions">Włącz uprawnienia usługi ułatwień dostępu, aby korzystać z dodatkowych akcji</string>
     <string name="corner_radius">Promień zaokrąglenia rogów</string>
     <string name="corner_radius_is_not_valid">Nieprawidłowy promień zaokrąglenia rogów</string>
     <string name="icon_size">Rozmiar ikon</string>

@@ -10,12 +10,12 @@ message EblanActionProto {
 }
 
 enum EblanActionTypeProto {
+  // Actions removed together with the accessibility service.
+  reserved 2, 4, 5, 6;
+  reserved "OpenNotificationPanel", "LockScreen", "OpenQuickSettings", "OpenRecents";
+
   None = 0;
   OpenAppDrawer = 1;
-  OpenNotificationPanel = 2;
   OpenApp = 3;
-  LockScreen = 4;
-  OpenQuickSettings = 5;
-  OpenRecents = 6;
   OpenNotificationPanelByReflection = 7;
 }

@@ -16,7 +16,5 @@
   ~
   -->
 <resources>
-    <string name="accessibility_service_label">مشغل Yagni</string>
-    <string name="accessibility_service_description">إيماءات مشغل Yagni</string>
     <string name="notification_listener_service">خدمة الاستماع إلى الإشعارات في Yagni</string>
 </resources>

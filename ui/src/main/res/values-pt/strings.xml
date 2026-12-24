@@ -19,11 +19,6 @@
     <string name="open">Abrir %1$s</string>
     <string name="app">Aplicativo</string>
     <string name="open_app_drawer">Abrir gaveta de aplicativos</string>
-    <string name="open_notification_panel">Abrir painel de notificações</string>
-    <string name="lock_screen">Bloquear tela</string>
-    <string name="open_quick_settings">Abrir configurações rápidas</string>
-    <string name="open_recents">Abrir recentes</string>
-    <string name="enable_the_accessibility_service_permission_to_use_additional_actions">Ative a permissão do serviço de acessibilidade para usar ações adicionais</string>
     <string name="corner_radius">Raio dos cantos</string>
     <string name="corner_radius_is_not_valid">O raio dos cantos não é válido</string>
     <string name="icon_size">Tamanho do ícone</string>

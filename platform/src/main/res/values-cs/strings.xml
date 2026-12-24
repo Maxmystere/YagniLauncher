@@ -16,7 +16,5 @@
   ~
   -->
 <resources>
-    <string name="accessibility_service_label">Yagni spouštěč</string>
-    <string name="accessibility_service_description">Akce gest pro Yagni spouštěč</string>
     <string name="notification_listener_service">Služba naslouchání oznámením Yagni</string>
 </resources>

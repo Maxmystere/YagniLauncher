@@ -158,8 +158,7 @@ internal fun InteractiveShortcutConfigGridItem(
                         onDoubleTap = if (gridItem.doubleTap.eblanActionType != EblanActionType.None) {
                             {
                                 handleEblanAction(
-                                    // Context and Action
-                                    context = context,
+                                    // Action
                                     eblanAction = gridItem.doubleTap,
                                     // System Wrappers
                                     launcherApps = launcherApps,
