@@ -15,6 +15,8 @@
  *   limitations under the License.
  *
  */
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.com.eblan.launcher.application)
     alias(libs.plugins.com.eblan.launcher.hilt)
@@ -22,15 +24,35 @@ plugins {
     alias(libs.plugins.androidx.baselineprofile)
 }
 
+// The release key stays outside the project. Release builds are left unsigned without it.
+val releaseKeyDirectory = File(System.getProperty("user.home"), "yagni-release")
+
+val releaseKeyProperties = providers.fileContents(
+    layout.projectDirectory.file(File(releaseKeyDirectory, "signing.properties").path),
+).asText.orNull?.let { currentText ->
+    Properties().apply { load(currentText.reader()) }
+}
+
 android {
     namespace = "com.eblan.launcher"
 
     defaultConfig {
-        applicationId = "com.eblan.launcher"
+        applicationId = "io.github.maxmystere.yagni"
         versionCode = 122
         versionName = "1.2.2-alpha"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        if (releaseKeyProperties != null) {
+            create("release") {
+                storeFile = File(releaseKeyDirectory, releaseKeyProperties.getProperty("storeFile"))
+                storePassword = releaseKeyProperties.getProperty("storePassword")
+                keyAlias = releaseKeyProperties.getProperty("keyAlias")
+                keyPassword = releaseKeyProperties.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
@@ -41,6 +63,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            signingConfig = signingConfigs.findByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",

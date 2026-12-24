@@ -64,7 +64,7 @@ androidComponents {
         val artifactsLoader = v.artifacts.getBuiltArtifactsLoader()
         v.instrumentationRunnerArguments.put(
             "targetAppId",
-            v.testedApks.map { artifactsLoader.load(it)?.applicationId ?: "com.eblan.launcher" },
+            v.testedApks.map { artifactsLoader.load(it)?.applicationId ?: "io.github.maxmystere.yagni" },
         )
     }
 }
