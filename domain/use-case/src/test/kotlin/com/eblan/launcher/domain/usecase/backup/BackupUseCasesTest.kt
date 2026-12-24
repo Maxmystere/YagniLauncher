@@ -38,11 +38,14 @@ import com.eblan.launcher.domain.platform.AppWidgetHostWrapper
 import com.eblan.launcher.domain.platform.ContentResolverWrapper
 import com.eblan.launcher.domain.platform.FileManager
 import com.eblan.launcher.domain.platform.IconKeyGenerator
+import com.eblan.launcher.domain.platform.ShortcutIntentWrapper
 import com.eblan.launcher.domain.repository.BackupRepository
+import com.eblan.launcher.domain.usecase.util.LauncherDataLock
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -72,6 +75,8 @@ class BackupUseCasesTest {
 
     /** The app widget ids that work on the device. */
     private val boundAppWidgetIds = (1..10).toMutableSet()
+
+    private val launcherDataLock = LauncherDataLock()
 
     private val outdatedAppWidgetIds = mutableSetOf<Int>()
 
@@ -443,6 +448,91 @@ class BackupUseCasesTest {
     }
 
     @Test
+    fun `corrects grid sizes that would freeze the home screen`() = runTest {
+        export(customizedLauncherData(File(tempDir, "icons")))
+        val json = readBackupJson().replace(
+            Regex("\"([a-zA-Z]*([cC]olumns|[rR]ows|[pP]ageCount))\":[0-9]+"),
+            "\"$1\":100000",
+        )
+        writeZip(mapOf("backup.json" to json))
+        val backupRepository = FakeBackupRepository(freshLauncherData(CAMERA))
+
+        importSuccessfully(backupRepository)
+
+        val userData = backupRepository.launcherData.userData
+        assertEquals(
+            listOf(12, 12, 12, 4, 100, 100),
+            with(userData.homeSettings) { listOf(columns, rows, dockColumns, dockRows, pageCount, dockPageCount) },
+        )
+        assertEquals(
+            listOf(12, 12, 12),
+            with(userData.appDrawerSettings) {
+                listOf(appDrawerColumns, horizontalAppDrawerColumns, horizontalAppDrawerRows)
+            },
+        )
+        assertEquals(
+            listOf(10, 10, 5, 5),
+            with(userData.folderSettings) {
+                listOf(maxFolderColumns, maxFolderRows, folderPreviewColumns, folderPreviewRows)
+            },
+        )
+    }
+
+    @Test
+    fun `a backup file cannot bring a direct call but undo keeps the ones of the user`() = runTest {
+        val launcherData = customizedLauncherData(File(tempDir, "icons")).let { currentLauncherData ->
+            currentLauncherData.copy(
+                gridItems = currentLauncherData.gridItems.copy(
+                    shortcutConfigGridItems = listOf(
+                        shortcutConfigGridItem("call").copy(shortcutIntentUri = "tel:1#Intent;action=CALL;end"),
+                    ),
+                ),
+            )
+        }
+        export(launcherData)
+        val backupRepository = FakeBackupRepository(launcherData)
+
+        importSuccessfully(backupRepository)
+        assertEquals(listOf("tel:1#Intent;action=DIAL;end"), backupRepository.shortcutIntentUris())
+
+        importSuccessfully(backupRepository, BackupSource.PreviousSetup)
+        assertEquals(listOf("tel:1#Intent;action=CALL;end"), backupRepository.shortcutIntentUris())
+    }
+
+    @Test
+    fun `restores a file that can no longer be read once the applications are synced`() = runTest {
+        export(customizedLauncherData(File(tempDir, "icons")))
+        val backupRepository = FakeBackupRepository(freshLauncherData())
+
+        val importBackupResult = importBackupUseCase(backupRepository)(document) {
+            backupFile.delete()
+            // The sync waits for the lock, so the import must not hold it yet.
+            launcherDataLock.mutex.withLock {
+                backupRepository.launcherData = freshLauncherData(CAMERA, MAPS, MAIL)
+            }
+        }
+
+        assertEquals(emptySummary.copy(widgetsToSetUp = listOf("Clock")), (importBackupResult as ImportBackupResult.Success).summary)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `waits for a running sync before restoring`() = runTest {
+        export(freshLauncherData(CAMERA))
+        val current = customizedLauncherData(File(tempDir, "icons"))
+        val backupRepository = FakeBackupRepository(current)
+        launcherDataLock.mutex.lock()
+
+        val importBackupResult = async { importBackupUseCase(backupRepository)(document) }
+        runCurrent()
+        assertEquals(current, backupRepository.launcherData)
+
+        launcherDataLock.mutex.unlock()
+        assertTrue(importBackupResult.await() is ImportBackupResult.Success)
+        assertFalse(current == backupRepository.launcherData)
+    }
+
+    @Test
     fun `uses default icons when the icon pack is not installed`() = runTest {
         val exported = freshLauncherData()
         export(
@@ -752,6 +842,10 @@ class BackupUseCasesTest {
         appWidgetHostWrapper = appWidgetHostWrapper,
         launcherAppsWrapper = FakeLauncherAppsWrapper(userTypes),
         previousSetupStore = previousSetupStore(backupRepository),
+        shortcutIntentWrapper = object : ShortcutIntentWrapper {
+            override fun withoutDirectCall(shortcutIntentUri: String): String = shortcutIntentUri.replace("CALL", "DIAL")
+        },
+        launcherDataLock = launcherDataLock,
         ioDispatcher = Dispatchers.Unconfined,
     )
 
@@ -822,6 +916,9 @@ class BackupUseCasesTest {
         shortcutConfigGridItems.forEach { put(it.id, Triple(it.columnSpan, it.rowSpan, it.gridItemSettings)) }
         folderGridItems.forEach { put(it.id, Triple(it.columnSpan, it.rowSpan, it.gridItemSettings)) }
     }
+
+    private fun FakeBackupRepository.shortcutIntentUris(): List<String?> = launcherData.gridItems
+        .shortcutConfigGridItems.map { currentShortcutConfigGridItem -> currentShortcutConfigGridItem.shortcutIntentUri }
 
     private fun FakeBackupRepository.widgets(): List<Pair<String, Int>> = launcherData.gridItems.widgetGridItems
         .map { currentWidgetGridItem ->

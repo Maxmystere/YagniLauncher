@@ -67,6 +67,7 @@ private data class PackageKey(
  * Items whose application, shortcut, or widget is not on this device are left out.
  *
  * @param isWidgetBound Whether the app widget id of a widget still works on this device.
+ * @param withSafeIntent Removes what the intent of a shortcut in [backup] must not do.
  * @param restoreApiKeys Whether to use the API keys of [backup] instead of the current ones.
  * @param iconPaths The path of each restored icon by archive entry name.
  */
@@ -76,6 +77,7 @@ internal fun restoreLauncherData(
     availableContent: AvailableContent,
     iconPaths: Map<String, String>,
     restoreApiKeys: Boolean,
+    withSafeIntent: (shortcutIntentUri: String) -> String,
     isWidgetBound: (WidgetGridItem) -> Boolean,
 ): RestoredLauncherData {
     val installedApplications = current.eblanApplicationInfos.associateBy { currentEblanApplicationInfo ->
@@ -227,6 +229,7 @@ internal fun restoreLauncherData(
                     ),
                 ],
                 shortcutIntentIcon = iconPaths[currentShortcutConfigGridItem.shortcutIntentIcon],
+                shortcutIntentUri = currentShortcutConfigGridItem.shortcutIntentUri?.let(withSafeIntent),
                 customIcon = iconPaths[currentShortcutConfigGridItem.customIcon],
             )
         } else {

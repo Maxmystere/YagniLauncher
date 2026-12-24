@@ -719,13 +719,16 @@ internal fun PagerScreen(
                 gridHorizontalPagerState.isScrollInProgress || dockGridHorizontalPagerState.isScrollInProgress
             }.first { isScrollInProgress -> !isScrollInProgress }
 
-            moveDraggedGridItem(
-                drag = Drag.Dragging,
-                dragIntOffset = pagerScreenState.dragIntOffset,
-                moveGridItemResult = dropMoveGridItemResult,
-            )
+            // A move to a cell that the finger left already can still be running and end after the first try
+            repeat(2) {
+                moveDraggedGridItem(
+                    drag = Drag.Dragging,
+                    dragIntOffset = pagerScreenState.dragIntOffset,
+                    moveGridItemResult = dropMoveGridItemResult,
+                )
 
-            dropMoveGridItemResult = onFinishMoveGridItem()
+                dropMoveGridItemResult = onFinishMoveGridItem()
+            }
         }
 
         handleDropGridItem(

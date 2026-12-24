@@ -16,5 +16,5 @@
   ~
   -->
 <paths>
-    <files-path name="crash" path="." />
+    <files-path name="crash" path="crash/" />
 </paths>

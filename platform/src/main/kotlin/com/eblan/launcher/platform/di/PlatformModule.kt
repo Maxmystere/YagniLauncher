@@ -30,6 +30,7 @@ import com.eblan.launcher.domain.platform.ImageSerializer
 import com.eblan.launcher.domain.platform.JaroWinklerSimilarityWrapper
 import com.eblan.launcher.domain.platform.LauncherAppsWrapper
 import com.eblan.launcher.domain.platform.PackageManagerWrapper
+import com.eblan.launcher.domain.platform.ShortcutIntentWrapper
 import com.eblan.launcher.platform.androidsettings.DefaultAndroidSettingsSearchWrapper
 import com.eblan.launcher.platform.colorscheme.DefaultMaterialColorSchemeResolver
 import com.eblan.launcher.platform.colorscheme.MaterialColorSchemeResolver
@@ -53,6 +54,7 @@ import com.eblan.launcher.platform.packagemanager.AndroidPackageManagerWrapper
 import com.eblan.launcher.platform.packagemanager.DefaultPackageManagerWrapper
 import com.eblan.launcher.platform.rolemanager.AndroidRoleManagerWrapper
 import com.eblan.launcher.platform.rolemanager.DefaultRoleManagerWrapper
+import com.eblan.launcher.platform.shortcutintent.DefaultShortcutIntentWrapper
 import com.eblan.launcher.platform.statusbarmanager.AndroidStatusBarManagerWrapper
 import com.eblan.launcher.platform.statusbarmanager.DefaultStatusBarManagerWrapper
 import com.eblan.launcher.platform.usermanager.AndroidUserManagerWrapper
@@ -135,6 +137,10 @@ internal interface PlatformModule {
     @Binds
     @Singleton
     fun roleManagerWrapper(impl: DefaultRoleManagerWrapper): AndroidRoleManagerWrapper
+
+    @Binds
+    @Singleton
+    fun shortcutIntentWrapper(impl: DefaultShortcutIntentWrapper): ShortcutIntentWrapper
 
     @Binds
     @Singleton

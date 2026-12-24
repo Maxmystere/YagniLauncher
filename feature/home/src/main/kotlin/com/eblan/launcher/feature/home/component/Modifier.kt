@@ -28,7 +28,10 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitVerticalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.verticalDrag
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.PagerState
@@ -52,7 +55,9 @@ import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layout
@@ -99,26 +104,26 @@ internal fun Modifier.swipeGestures(
     val currentOnRecordAppLaunch by rememberUpdatedState(onRecordAppLaunch)
     val currentOnSwipeUp by rememberUpdatedState(onSwipeUp)
 
-    return if ((
-            onSwipeUp != null ||
-                swipeUp.eblanActionType != EblanActionType.None ||
-                swipeDown.eblanActionType != EblanActionType.None
-            ) && enabled
-    ) {
+    val canSwipeUp = onSwipeUp != null || swipeUp.eblanActionType != EblanActionType.None
+    val canSwipeDown = swipeDown.eblanActionType != EblanActionType.None
+
+    return if ((canSwipeUp || canSwipeDown) && enabled) {
         val swipeY = remember { Animatable(0f) }
 
         val maxSwipeY = with(density) {
             40.dp.roundToPx()
         }
 
-        pointerInput(Unit) {
-            detectVerticalDragGestures(
+        pointerInput(swipeUp, swipeDown, canSwipeUp) {
+            detectSwipeGestures(
+                canSwipeUp = canSwipeUp,
+                canSwipeDown = canSwipeDown,
                 onDragStart = {
                     scope.launch {
                         swipeY.snapTo(0f)
                     }
                 },
-                onVerticalDrag = { _, dragAmount ->
+                onVerticalDrag = { dragAmount ->
                     scope.launch {
                         swipeY.snapTo(swipeY.value + dragAmount)
                     }
@@ -185,6 +190,45 @@ internal fun Modifier.swipeGestures(
         }
     } else {
         this
+    }
+}
+
+/** Leaves swipes in a direction without an action to the home screen behind the item. */
+private suspend fun PointerInputScope.detectSwipeGestures(
+    // State
+    canSwipeUp: Boolean,
+    canSwipeDown: Boolean,
+    // Callbacks
+    onDragStart: () -> Unit,
+    onVerticalDrag: (dragAmount: Float) -> Unit,
+    onDragCancel: () -> Unit,
+    onDragEnd: () -> Unit,
+) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false)
+
+        var overSlop = 0f
+
+        val drag = awaitVerticalTouchSlopOrCancellation(down.id) { change, currentOverSlop ->
+            val hasAction = if (currentOverSlop < 0f) canSwipeUp else canSwipeDown
+
+            if (hasAction) {
+                change.consume()
+
+                overSlop = currentOverSlop
+            }
+        } ?: return@awaitEachGesture
+
+        onDragStart()
+        onVerticalDrag(overSlop)
+
+        val isFinished = verticalDrag(drag.id) { change ->
+            onVerticalDrag(change.positionChange().y)
+
+            change.consume()
+        }
+
+        if (isFinished) onDragEnd() else onDragCancel()
     }
 }
 

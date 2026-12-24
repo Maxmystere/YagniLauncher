@@ -38,5 +38,6 @@
     <string name="no_app_found">No app found to perform this action</string>
     <string name="wallpaper">Wallpaper</string>
     <string name="search_widgets">Search Widgets</string>
+    <string name="this_shortcut_can_t_be_opened">This shortcut can\'t be opened</string>
     <string name="tap_to_set_up">Tap to set up</string>
 </resources>

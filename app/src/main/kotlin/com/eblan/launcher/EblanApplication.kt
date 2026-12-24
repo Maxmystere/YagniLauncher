@@ -61,6 +61,7 @@ class EblanApplication :
                 appendLine(Log.getStackTraceString(throwable))
             }
 
+            lastCrashReportFile.parentFile?.mkdirs()
             lastCrashReportFile.writeText(crashInfo)
         } catch (e: Exception) {
             e.printStackTrace()
