@@ -17,6 +17,9 @@
  */
 package com.eblan.launcher.domain.model.userdata
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class FolderSettings(
     val folderCellWidth: Int,
     val folderCellHeight: Int,

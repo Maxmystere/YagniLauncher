@@ -21,7 +21,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class EblanAction(
-    val eblanActionType: EblanActionType,
+    val eblanActionType: EblanActionType = EblanActionType.None,
     val serialNumber: Long,
     val componentName: String,
 ) {

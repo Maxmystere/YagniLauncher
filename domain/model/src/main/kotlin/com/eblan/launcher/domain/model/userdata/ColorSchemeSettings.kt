@@ -17,6 +17,9 @@
  */
 package com.eblan.launcher.domain.model.userdata
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class ColorSchemeSettings(
     val paletteStyle: ColorSchemePaletteStyle = ColorSchemePaletteStyle.TonalSpot,
     val contrastPreset: ColorSchemeContrastPreset = ColorSchemeContrastPreset.Standard,

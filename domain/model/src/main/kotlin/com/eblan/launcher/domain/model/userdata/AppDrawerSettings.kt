@@ -18,7 +18,9 @@
 package com.eblan.launcher.domain.model.userdata
 
 import com.eblan.launcher.domain.model.grid.GridItemSettings
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class AppDrawerSettings(
     val appDrawerColumns: Int,
     val appDrawerRowsHeight: Int,

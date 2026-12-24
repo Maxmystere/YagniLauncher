@@ -36,5 +36,6 @@
     <string name="corner_radius_background_color_and_more">Corner radius, background color</string>
     <string name="apps_shortcuts_and_more">Apps, shortcuts, and more</string>
     <string name="ai_organizer_subtitle">Organize app drawer with AI</string>
+    <string name="backup_and_restore_subtitle">Export or import your setup</string>
     <string name="icons_subtitle">Icon packs, shape, tint, and AI icons</string>
 </resources>

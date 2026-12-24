@@ -18,7 +18,9 @@
 package com.eblan.launcher.domain.model.userdata
 
 import com.eblan.launcher.domain.model.aiicons.ActiveIconSource
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class IconsSettings(
     val iconSource: IconSource = IconSource.Default,
     val iconPackPackageName: String = "",

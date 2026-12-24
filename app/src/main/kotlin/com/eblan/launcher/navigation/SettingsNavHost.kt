@@ -27,6 +27,8 @@ import com.eblan.launcher.feature.settings.aiorganizer.navigation.aiOrganizerSet
 import com.eblan.launcher.feature.settings.aiorganizer.navigation.navigateToAiOrganizerSettings
 import com.eblan.launcher.feature.settings.appdrawer.navigation.appDrawerSettingsScreen
 import com.eblan.launcher.feature.settings.appdrawer.navigation.navigateToAppDrawerSettings
+import com.eblan.launcher.feature.settings.backup.navigation.backupSettingsScreen
+import com.eblan.launcher.feature.settings.backup.navigation.navigateToBackupSettings
 import com.eblan.launcher.feature.settings.experimental.navigation.experimentalSettingsScreen
 import com.eblan.launcher.feature.settings.experimental.navigation.navigateToExperimentalSettings
 import com.eblan.launcher.feature.settings.folder.navigation.folderSettingsScreen
@@ -80,6 +82,7 @@ internal fun SettingsNavHost(
         settingsScreen(
             onAiOrganizer = navController::navigateToAiOrganizerSettings,
             onAppDrawer = navController::navigateToAppDrawerSettings,
+            onBackup = navController::navigateToBackupSettings,
             onExperimental = navController::navigateToExperimentalSettings,
             onFinish = onFinish,
             onGeneral = navController::navigateToGeneralSettings,
@@ -105,6 +108,8 @@ internal fun SettingsNavHost(
         gesturesSettingsScreen(navController::navigateUp)
 
         generalSettingsScreen(navController::navigateUp)
+
+        backupSettingsScreen(navController::navigateUp)
 
         experimentalSettingsScreen(navController::navigateUp)
     }

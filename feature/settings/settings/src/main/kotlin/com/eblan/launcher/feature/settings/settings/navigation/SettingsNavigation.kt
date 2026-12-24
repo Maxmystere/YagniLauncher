@@ -24,6 +24,7 @@ import com.eblan.launcher.feature.settings.settings.SettingsRoute
 fun NavGraphBuilder.settingsScreen(
     onAiOrganizer: () -> Unit,
     onAppDrawer: () -> Unit,
+    onBackup: () -> Unit,
     onExperimental: () -> Unit,
     onFinish: () -> Unit,
     onGeneral: () -> Unit,
@@ -38,6 +39,7 @@ fun NavGraphBuilder.settingsScreen(
             // Navigation Actions
             onAiOrganizer = onAiOrganizer,
             onAppDrawer = onAppDrawer,
+            onBackup = onBackup,
             onExperimental = onExperimental,
             onFinish = onFinish,
             onGeneral = onGeneral,
