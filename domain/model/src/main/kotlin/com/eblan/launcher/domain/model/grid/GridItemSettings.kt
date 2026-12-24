@@ -19,7 +19,9 @@ package com.eblan.launcher.domain.model.grid
 
 import com.eblan.launcher.domain.model.userdata.BackgroundColor
 import com.eblan.launcher.domain.model.userdata.TextColor
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class GridItemSettings(
     val iconSize: Int,
     val textColor: TextColor,

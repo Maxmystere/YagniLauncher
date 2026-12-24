@@ -17,6 +17,9 @@
  */
 package com.eblan.launcher.domain.model.userdata
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class AiOrganizerSettings(
     val baseUrl: String = "",
     val model: String = "",

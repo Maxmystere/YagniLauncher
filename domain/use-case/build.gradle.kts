@@ -18,6 +18,7 @@
 
 plugins {
     alias(libs.plugins.com.eblan.launcher.jvmLibrary)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 dependencies {
@@ -30,6 +31,7 @@ dependencies {
 
     // Libraries
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.serialization.json)
 
     // Tests
     testImplementation(testFixtures(projects.domain.model))

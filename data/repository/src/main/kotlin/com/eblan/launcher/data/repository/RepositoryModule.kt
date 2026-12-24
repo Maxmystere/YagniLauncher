@@ -20,6 +20,7 @@ package com.eblan.launcher.data.repository
 import com.eblan.launcher.data.repository.impl.DefaultAiIconsRepository
 import com.eblan.launcher.data.repository.impl.DefaultAiOrganizerRepository
 import com.eblan.launcher.data.repository.impl.DefaultApplicationInfoGridItemRepository
+import com.eblan.launcher.data.repository.impl.DefaultBackupRepository
 import com.eblan.launcher.data.repository.impl.DefaultEblanAppWidgetProviderInfoRepository
 import com.eblan.launcher.data.repository.impl.DefaultEblanApplicationInfoRepository
 import com.eblan.launcher.data.repository.impl.DefaultEblanApplicationInfoTagCrossRefRepository
@@ -42,6 +43,7 @@ import com.eblan.launcher.data.repository.impl.DefaultWidgetGridItemRepository
 import com.eblan.launcher.domain.repository.AiIconsRepository
 import com.eblan.launcher.domain.repository.AiOrganizerRepository
 import com.eblan.launcher.domain.repository.ApplicationInfoGridItemRepository
+import com.eblan.launcher.domain.repository.BackupRepository
 import com.eblan.launcher.domain.repository.EblanAppWidgetProviderInfoRepository
 import com.eblan.launcher.domain.repository.EblanApplicationInfoRepository
 import com.eblan.launcher.domain.repository.EblanApplicationInfoTagCrossRefRepository
@@ -159,4 +161,8 @@ internal interface RepositoryModule {
     @Binds
     @Singleton
     fun aiIconsRepository(impl: DefaultAiIconsRepository): AiIconsRepository
+
+    @Binds
+    @Singleton
+    fun backupRepository(impl: DefaultBackupRepository): BackupRepository
 }

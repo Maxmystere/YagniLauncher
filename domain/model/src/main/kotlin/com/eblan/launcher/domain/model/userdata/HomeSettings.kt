@@ -18,7 +18,9 @@
 package com.eblan.launcher.domain.model.userdata
 
 import com.eblan.launcher.domain.model.grid.GridItemSettings
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class HomeSettings(
     val columns: Int,
     val rows: Int,

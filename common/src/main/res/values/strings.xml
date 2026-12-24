@@ -53,4 +53,5 @@
     <string name="search">Search</string>
     <string name="ai_organizer">AI Organizer</string>
     <string name="icons">Icons</string>
+    <string name="backup_and_restore">Backup &amp; restore</string>
 </resources>

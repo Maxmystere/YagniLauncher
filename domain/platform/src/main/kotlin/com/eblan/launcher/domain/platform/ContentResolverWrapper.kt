@@ -17,6 +17,21 @@
  */
 package com.eblan.launcher.domain.platform
 
+import java.io.InputStream
+import java.io.OutputStream
+
 interface ContentResolverWrapper {
     suspend fun openInputStream(uri: String): ByteArray?
+
+    /** Streams the content of [uri] to [block], or returns `null` if its provider is not available. */
+    suspend fun <T> readFrom(
+        uri: String,
+        block: (InputStream) -> T,
+    ): T?
+
+    /** Replaces the content of [uri] with what [block] writes, or returns `null` if its provider is not available. */
+    suspend fun <T> writeTo(
+        uri: String,
+        block: (OutputStream) -> T,
+    ): T?
 }

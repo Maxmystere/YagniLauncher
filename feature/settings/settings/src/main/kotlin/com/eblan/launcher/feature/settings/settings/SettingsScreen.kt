@@ -71,6 +71,7 @@ internal fun SettingsRoute(
     // Navigation Actions
     onAiOrganizer: () -> Unit,
     onAppDrawer: () -> Unit,
+    onBackup: () -> Unit,
     onExperimental: () -> Unit,
     onFinish: () -> Unit,
     onGeneral: () -> Unit,
@@ -86,6 +87,7 @@ internal fun SettingsRoute(
         // Navigation Actions
         onAiOrganizer = onAiOrganizer,
         onAppDrawer = onAppDrawer,
+        onBackup = onBackup,
         onExperimental = onExperimental,
         onFinish = onFinish,
         onGeneral = onGeneral,
@@ -105,6 +107,7 @@ internal fun SettingsScreen(
     // Navigation Actions
     onAiOrganizer: () -> Unit,
     onAppDrawer: () -> Unit,
+    onBackup: () -> Unit,
     onExperimental: () -> Unit,
     onFinish: () -> Unit,
     onGeneral: () -> Unit,
@@ -278,6 +281,17 @@ internal fun SettingsScreen(
                     shape = EblanShapes.middle,
                     // Action
                     onClick = onGestures,
+                )
+
+                SettingsRowItem(
+                    // Content
+                    title = stringResource(commonR.string.backup_and_restore),
+                    subtitle = stringResource(R.string.backup_and_restore_subtitle),
+                    imageVector = EblanLauncherIcons.History,
+                    // Appearance
+                    shape = EblanShapes.middle,
+                    // Action
+                    onClick = onBackup,
                 )
 
                 SettingsRowItem(

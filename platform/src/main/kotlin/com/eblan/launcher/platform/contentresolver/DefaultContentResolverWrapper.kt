@@ -25,6 +25,9 @@ import com.eblan.launcher.domain.platform.ContentResolverWrapper
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
+import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import javax.inject.Inject
 
 internal class DefaultContentResolverWrapper @Inject constructor(
@@ -36,6 +39,29 @@ internal class DefaultContentResolverWrapper @Inject constructor(
     override suspend fun openInputStream(uri: String): ByteArray? = withContext(ioDispatcher) {
         contentResolver.openInputStream(uri.toUri())?.use { currentInputStream ->
             currentInputStream.readBytes()
+        }
+    }
+
+    override suspend fun <T> readFrom(
+        uri: String,
+        block: (InputStream) -> T,
+    ): T? = withContext(ioDispatcher) {
+        try {
+            contentResolver.openInputStream(uri.toUri())?.use(block)
+        } catch (securityException: SecurityException) {
+            throw IOException(securityException)
+        }
+    }
+
+    override suspend fun <T> writeTo(
+        uri: String,
+        block: (OutputStream) -> T,
+    ): T? = withContext(ioDispatcher) {
+        try {
+            // Truncate, so that overwriting a longer file leaves nothing of it behind.
+            contentResolver.openOutputStream(uri.toUri(), "wt")?.use(block)
+        } catch (securityException: SecurityException) {
+            throw IOException(securityException)
         }
     }
 }

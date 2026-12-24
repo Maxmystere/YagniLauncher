@@ -48,6 +48,22 @@ class UserDataStore @Inject constructor(private val dataStore: DataStore<UserDat
         )
     }
 
+    suspend fun replaceUserData(userData: UserData) {
+        dataStore.updateData { currentUserDataProto ->
+            currentUserDataProto.copy {
+                homeSettingsProto = userData.homeSettings.toHomeSettingsProto()
+                appDrawerSettingsProto = userData.appDrawerSettings.toAppDrawerSettingsProto()
+                gestureSettingsProto = userData.gestureSettings.toGestureSettingsProto()
+                generalSettingsProto = userData.generalSettings.toGeneralSettingsProto()
+                experimentalSettingsProto = userData.experimentalSettings.toExperimentalSettingsProto()
+                folderSettingsProto = userData.folderSettings.toFolderSettingsProto()
+                searchSettingsProto = userData.searchSettings.toSearchSettingsProto()
+                aiOrganizerSettingsProto = userData.aiOrganizerSettings.toAiOrganizerSettingsProto()
+                iconsSettingsProto = userData.iconsSettings.toIconsSettingsProto()
+            }
+        }
+    }
+
     suspend fun updateGeneralSettings(generalSettings: GeneralSettings) {
         dataStore.updateData { currentUserDataProto ->
             currentUserDataProto.copy {

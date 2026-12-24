@@ -17,6 +17,9 @@
  */
 package com.eblan.launcher.domain.model.folder
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class FolderEblanApplicationInfo(
     val id: String,
     val icon: String?,

@@ -18,7 +18,9 @@
 package com.eblan.launcher.domain.model.grid
 
 import com.eblan.launcher.domain.model.userdata.EblanAction
+import kotlinx.serialization.Serializable
 
+@Serializable
 data class ShortcutInfoGridItem(
     val id: String,
     val page: Int,
