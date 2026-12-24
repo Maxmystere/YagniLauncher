@@ -52,17 +52,21 @@ internal fun rememberStartShortcutIntent(): (shortcutIntentUri: String) -> Unit 
     var callIntentUri by rememberSaveable { mutableStateOf<String?>(null) }
 
     val callPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(),
-    ) { isGranted ->
-        callIntentUri?.let { currentCallIntentUri ->
+        contract = ActivityResultContracts.RequestMultiplePermissions(),
+    ) { permissions ->
+        // There is no answer when the user leaves without choosing, or when a second tap asks again.
+        val isGranted = permissions[Manifest.permission.CALL_PHONE]
+        val currentCallIntentUri = callIntentUri
+
+        if (isGranted != null && currentCallIntentUri != null) {
             val callIntent = parseUri(currentCallIntentUri, 0)
 
             context.startActivity(
                 if (isGranted) callIntent else Intent(Intent.ACTION_DIAL, callIntent.data),
             )
-        }
 
-        callIntentUri = null
+            callIntentUri = null
+        }
     }
 
     return remember(key1 = context, key2 = callPermissionLauncher) {
@@ -72,7 +76,7 @@ internal fun rememberStartShortcutIntent(): (shortcutIntentUri: String) -> Unit 
             if (intent.action == Intent.ACTION_CALL && !hasCallPhonePermission(context = context)) {
                 callIntentUri = shortcutIntentUri
 
-                callPermissionLauncher.launch(Manifest.permission.CALL_PHONE)
+                callPermissionLauncher.launch(arrayOf(Manifest.permission.CALL_PHONE))
             } else {
                 context.startActivity(intent)
             }
