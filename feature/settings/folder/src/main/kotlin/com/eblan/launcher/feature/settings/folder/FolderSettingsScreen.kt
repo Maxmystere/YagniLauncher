@@ -49,11 +49,14 @@ import com.eblan.launcher.designsystem.component.EblanDialog
 import com.eblan.launcher.designsystem.icon.EblanLauncherIcons
 import com.eblan.launcher.designsystem.theme.EblanShapes
 import com.eblan.launcher.designsystem.theme.EblanSpacing
+import com.eblan.launcher.domain.model.grid.GridItemSettings
+import com.eblan.launcher.domain.model.preview.PreviewItem
 import com.eblan.launcher.domain.model.userdata.BackgroundColor
 import com.eblan.launcher.domain.model.userdata.FolderPreviewStyle
 import com.eblan.launcher.domain.model.userdata.FolderSettings
 import com.eblan.launcher.feature.settings.folder.model.FolderSettingsUiState
 import com.eblan.launcher.ui.dialog.ColorPickerDialog
+import com.eblan.launcher.ui.preview.SettingsPreviewGroup
 import com.eblan.launcher.ui.settings.LabeledSlider
 import com.eblan.launcher.ui.settings.SettingsColumnItem
 import com.eblan.launcher.ui.settings.SettingsDropdownItem
@@ -68,10 +71,12 @@ internal fun FolderSettingsRoute(
     onNavigateUp: () -> Unit,
 ) {
     val folderSettingsUiState by viewModel.folderSettingsUiState.collectAsStateWithLifecycle()
+    val previewItems by viewModel.previewItems.collectAsStateWithLifecycle()
 
     FolderSettingsScreen(
         modifier = modifier,
         folderSettingsUiState = folderSettingsUiState,
+        previewItems = previewItems,
         onNavigateUp = onNavigateUp,
         onUpdateFolderSettings = viewModel::updateFolderSettings,
     )
@@ -82,6 +87,7 @@ internal fun FolderSettingsRoute(
 internal fun FolderSettingsScreen(
     modifier: Modifier = Modifier,
     folderSettingsUiState: FolderSettingsUiState,
+    previewItems: List<PreviewItem>,
     onNavigateUp: () -> Unit,
     onUpdateFolderSettings: (FolderSettings) -> Unit,
 ) {
@@ -111,6 +117,8 @@ internal fun FolderSettingsScreen(
             if (folderSettingsUiState is FolderSettingsUiState.Success) {
                 Success(
                     folderSettings = folderSettingsUiState.folderSettings,
+                    gridItemSettings = folderSettingsUiState.gridItemSettings,
+                    previewItems = previewItems,
                     onUpdateFolderSettings = onUpdateFolderSettings,
                 )
             }
@@ -122,6 +130,8 @@ internal fun FolderSettingsScreen(
 private fun Success(
     modifier: Modifier = Modifier,
     folderSettings: FolderSettings,
+    gridItemSettings: GridItemSettings,
+    previewItems: List<PreviewItem>,
     onUpdateFolderSettings: (FolderSettings) -> Unit,
 ) {
     var showFolderCellDimensionDialog by remember { mutableStateOf(false) }
@@ -134,9 +144,14 @@ private fun Success(
 
     var showFolderBorderColorDialog by remember { mutableStateOf(false) }
 
+    val scrollState = rememberScrollState()
+
     Column(
         modifier = modifier
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(
+                state = scrollState,
+                overscrollEffect = null,
+            )
             .fillMaxSize()
             .padding(EblanSpacing.large),
         verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -158,150 +173,161 @@ private fun Success(
             title = stringResource(R.string.folder_max_grid),
             subtitle = "${folderSettings.maxFolderColumns}x${folderSettings.maxFolderRows}",
             // Layout
-            shape = EblanShapes.middle,
+            shape = EblanShapes.last,
             // Actions
             onClick = {
                 showFolderMaxGridDialog = true
             },
         )
 
-        SettingsDropdownItem(
-            // Content
-            title = stringResource(R.string.folder_preview_style),
-            options = FolderPreviewStyle.entries,
-            selected = folderSettings.folderPreviewStyle,
-            label = { currentFolderPreviewStyle ->
-                currentFolderPreviewStyle.getTitle()
-            },
-            // Layout
-            shape = EblanShapes.middle,
-            // Actions
-            onSelectedChange = { currentFolderPreviewStyle ->
-                onUpdateFolderSettings(
-                    folderSettings.copy(folderPreviewStyle = currentFolderPreviewStyle),
+        SettingsPreviewGroup(
+            scrollState = scrollState,
+            preview = {
+                FolderSettingsPreview(
+                    previewItems = previewItems,
+                    folderSettings = folderSettings,
+                    gridItemSettings = gridItemSettings,
                 )
             },
-        )
+        ) {
+            SettingsDropdownItem(
+                // Content
+                title = stringResource(R.string.folder_preview_style),
+                options = FolderPreviewStyle.entries,
+                selected = folderSettings.folderPreviewStyle,
+                label = { currentFolderPreviewStyle ->
+                    currentFolderPreviewStyle.getTitle()
+                },
+                // Layout
+                shape = EblanShapes.first,
+                // Actions
+                onSelectedChange = { currentFolderPreviewStyle ->
+                    onUpdateFolderSettings(
+                        folderSettings.copy(folderPreviewStyle = currentFolderPreviewStyle),
+                    )
+                },
+            )
 
-        when (folderSettings.folderPreviewStyle) {
-            FolderPreviewStyle.Grid -> {
-                SettingsColumnItem(
-                    // Content
-                    title = stringResource(R.string.folder_preview_grid),
-                    subtitle = "${folderSettings.folderPreviewColumns}x${folderSettings.folderPreviewRows}",
-                    // Layout
-                    shape = EblanShapes.middle,
-                    // Actions
-                    onClick = {
-                        showFolderPreviewGridDialog = true
-                    },
-                )
+            when (folderSettings.folderPreviewStyle) {
+                FolderPreviewStyle.Grid -> {
+                    SettingsColumnItem(
+                        // Content
+                        title = stringResource(R.string.folder_preview_grid),
+                        subtitle = "${folderSettings.folderPreviewColumns}x${folderSettings.folderPreviewRows}",
+                        // Layout
+                        shape = EblanShapes.middle,
+                        // Actions
+                        onClick = {
+                            showFolderPreviewGridDialog = true
+                        },
+                    )
+                }
+
+                FolderPreviewStyle.Stack,
+                FolderPreviewStyle.Fan,
+                -> {
+                    SettingsSliderItem(
+                        // Content
+                        title = stringResource(R.string.folder_preview_item_count),
+                        value = folderSettings.folderPreviewItemCount,
+                        valueRange = 2..6,
+                        // Layout
+                        shape = EblanShapes.middle,
+                        // Actions
+                        onValueChange = { currentFolderPreviewItemCount ->
+                            onUpdateFolderSettings(
+                                folderSettings.copy(
+                                    folderPreviewItemCount = currentFolderPreviewItemCount,
+                                ),
+                            )
+                        },
+                    )
+                }
+
+                FolderPreviewStyle.FullGrid,
+                FolderPreviewStyle.SingleIcon,
+                -> Unit
             }
 
-            FolderPreviewStyle.Stack,
-            FolderPreviewStyle.Fan,
-            -> {
+            SettingsSliderItem(
+                // Content
+                title = stringResource(R.string.folder_corner_radius),
+                value = folderSettings.folderCornerRadius,
+                valueRange = 0..50,
+                // Layout
+                shape = EblanShapes.middle,
+                // Actions
+                onValueChange = { currentFolderCornerRadius ->
+                    onUpdateFolderSettings(
+                        folderSettings.copy(folderCornerRadius = currentFolderCornerRadius),
+                    )
+                },
+            )
+
+            SettingsDropdownItem(
+                // Content
+                title = stringResource(R.string.folder_background_color),
+                options = BackgroundColor.entries,
+                selected = folderSettings.folderBackgroundColor,
+                label = { currentFolderBackgroundColor ->
+                    currentFolderBackgroundColor.getTitle()
+                },
+                // Layout
+                shape = EblanShapes.middle,
+                // Actions
+                onSelectedChange = { currentFolderBackgroundColor ->
+                    if (currentFolderBackgroundColor == BackgroundColor.Custom) {
+                        showFolderBackgroundColorPickerDialog = true
+                    } else {
+                        onUpdateFolderSettings(
+                            folderSettings.copy(folderBackgroundColor = currentFolderBackgroundColor),
+                        )
+                    }
+                },
+            )
+
+            SettingsDropdownItem(
+                // Content
+                title = stringResource(R.string.folder_border_color),
+                options = BackgroundColor.entries,
+                selected = folderSettings.folderBorderColor,
+                label = { currentFolderBorderColor ->
+                    currentFolderBorderColor.getTitle()
+                },
+                // Layout
+                shape = if (folderSettings.folderBorderColor == BackgroundColor.System) {
+                    EblanShapes.last
+                } else {
+                    EblanShapes.middle
+                },
+                // Actions
+                onSelectedChange = { currentFolderBorderColor ->
+                    if (currentFolderBorderColor == BackgroundColor.Custom) {
+                        showFolderBorderColorDialog = true
+                    } else {
+                        onUpdateFolderSettings(
+                            folderSettings.copy(folderBorderColor = currentFolderBorderColor),
+                        )
+                    }
+                },
+            )
+
+            if (folderSettings.folderBorderColor == BackgroundColor.Custom) {
                 SettingsSliderItem(
                     // Content
-                    title = stringResource(R.string.folder_preview_item_count),
-                    value = folderSettings.folderPreviewItemCount,
-                    valueRange = 2..6,
+                    title = stringResource(R.string.folder_border_width),
+                    value = folderSettings.borderWidth,
+                    valueRange = 0..16,
                     // Layout
-                    shape = EblanShapes.middle,
+                    shape = EblanShapes.last,
                     // Actions
-                    onValueChange = { currentFolderPreviewItemCount ->
+                    onValueChange = { currentBorderWidth ->
                         onUpdateFolderSettings(
-                            folderSettings.copy(
-                                folderPreviewItemCount = currentFolderPreviewItemCount,
-                            ),
+                            folderSettings.copy(borderWidth = currentBorderWidth),
                         )
                     },
                 )
             }
-
-            FolderPreviewStyle.FullGrid,
-            FolderPreviewStyle.SingleIcon,
-            -> Unit
-        }
-
-        SettingsSliderItem(
-            // Content
-            title = stringResource(R.string.folder_corner_radius),
-            value = folderSettings.folderCornerRadius,
-            valueRange = 0..50,
-            // Layout
-            shape = EblanShapes.middle,
-            // Actions
-            onValueChange = { currentFolderCornerRadius ->
-                onUpdateFolderSettings(
-                    folderSettings.copy(folderCornerRadius = currentFolderCornerRadius),
-                )
-            },
-        )
-
-        SettingsDropdownItem(
-            // Content
-            title = stringResource(R.string.folder_background_color),
-            options = BackgroundColor.entries,
-            selected = folderSettings.folderBackgroundColor,
-            label = { currentFolderBackgroundColor ->
-                currentFolderBackgroundColor.getTitle()
-            },
-            // Layout
-            shape = EblanShapes.middle,
-            // Actions
-            onSelectedChange = { currentFolderBackgroundColor ->
-                if (currentFolderBackgroundColor == BackgroundColor.Custom) {
-                    showFolderBackgroundColorPickerDialog = true
-                } else {
-                    onUpdateFolderSettings(
-                        folderSettings.copy(folderBackgroundColor = currentFolderBackgroundColor),
-                    )
-                }
-            },
-        )
-
-        SettingsDropdownItem(
-            // Content
-            title = stringResource(R.string.folder_border_color),
-            options = BackgroundColor.entries,
-            selected = folderSettings.folderBorderColor,
-            label = { currentFolderBorderColor ->
-                currentFolderBorderColor.getTitle()
-            },
-            // Layout
-            shape = if (folderSettings.folderBorderColor == BackgroundColor.System) {
-                EblanShapes.last
-            } else {
-                EblanShapes.middle
-            },
-            // Actions
-            onSelectedChange = { currentFolderBorderColor ->
-                if (currentFolderBorderColor == BackgroundColor.Custom) {
-                    showFolderBorderColorDialog = true
-                } else {
-                    onUpdateFolderSettings(
-                        folderSettings.copy(folderBorderColor = currentFolderBorderColor),
-                    )
-                }
-            },
-        )
-
-        if (folderSettings.folderBorderColor == BackgroundColor.Custom) {
-            SettingsSliderItem(
-                // Content
-                title = stringResource(R.string.folder_border_width),
-                value = folderSettings.borderWidth,
-                valueRange = 0..16,
-                // Layout
-                shape = EblanShapes.last,
-                // Actions
-                onValueChange = { currentBorderWidth ->
-                    onUpdateFolderSettings(
-                        folderSettings.copy(borderWidth = currentBorderWidth),
-                    )
-                },
-            )
         }
     }
 

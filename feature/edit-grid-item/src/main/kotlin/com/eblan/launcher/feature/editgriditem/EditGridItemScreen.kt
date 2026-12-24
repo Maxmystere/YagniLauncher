@@ -54,14 +54,18 @@ import com.eblan.launcher.domain.model.application.EblanApplicationInfo
 import com.eblan.launcher.domain.model.grid.Associate
 import com.eblan.launcher.domain.model.grid.GridItem
 import com.eblan.launcher.domain.model.grid.GridItemData
+import com.eblan.launcher.domain.model.preview.GridItemPreview
 import com.eblan.launcher.domain.model.userdata.ColorSchemeSettings
 import com.eblan.launcher.domain.model.userdata.ColorSource
+import com.eblan.launcher.domain.model.userdata.FolderSettings
+import com.eblan.launcher.domain.model.userdata.HomeSettings
 import com.eblan.launcher.domain.model.userdata.IconShape
 import com.eblan.launcher.domain.model.userdata.Theme
 import com.eblan.launcher.feature.editgriditem.model.EditGridItemUiState
 import com.eblan.launcher.ui.dialog.EditCustomLabelDialog
 import com.eblan.launcher.ui.dialog.IconPackInfoFilesDialog
 import com.eblan.launcher.ui.dialog.SelectApplicationsDialog
+import com.eblan.launcher.ui.preview.SettingsPreviewGroup
 import com.eblan.launcher.ui.settings.CustomIcon
 import com.eblan.launcher.ui.settings.EblanActionSettings
 import com.eblan.launcher.ui.settings.GridItemSettings
@@ -78,11 +82,13 @@ internal fun EditGridItemRoute(
 ) {
     val editUiState by viewModel.editGridItemUiState.collectAsStateWithLifecycle()
     val eblanApplicationInfos by viewModel.eblanApplicationInfos.collectAsStateWithLifecycle()
+    val gridItemPreview by viewModel.gridItemPreview.collectAsStateWithLifecycle()
 
     EditGridItemScreen(
         // State and Data
         editGridItemUiState = editUiState,
         eblanApplicationInfos = eblanApplicationInfos,
+        gridItemPreview = gridItemPreview,
         modifier = modifier,
         // Actions
         onNavigateUp = onNavigateUp,
@@ -100,6 +106,7 @@ internal fun EditGridItemScreen(
     // State and Data
     editGridItemUiState: EditGridItemUiState,
     eblanApplicationInfos: List<EblanApplicationInfo>,
+    gridItemPreview: GridItemPreview?,
     modifier: Modifier = Modifier,
     // Actions
     onNavigateUp: () -> Unit,
@@ -155,6 +162,9 @@ internal fun EditGridItemScreen(
                     // Data
                     eblanApplicationInfos = eblanApplicationInfos,
                     gridItem = editGridItemUiState.gridItem,
+                    gridItemPreview = gridItemPreview,
+                    homeSettings = editGridItemUiState.homeSettings,
+                    folderSettings = editGridItemUiState.folderSettings,
                     iconTint = editGridItemUiState.iconsSettings.iconTint,
                     colorSource = editGridItemUiState.generalSettings.colorSource,
                     customSeedColor = editGridItemUiState.generalSettings.customSeedColor,
@@ -178,6 +188,9 @@ private fun Success(
     // Data
     eblanApplicationInfos: List<EblanApplicationInfo>,
     gridItem: GridItem,
+    gridItemPreview: GridItemPreview?,
+    homeSettings: HomeSettings,
+    folderSettings: FolderSettings,
     iconTint: Boolean,
     colorSource: ColorSource,
     customSeedColor: Int,
@@ -204,106 +217,124 @@ private fun Success(
         eblanApplicationInfos: List<EblanApplicationInfo>,
     ) -> Unit,
 ) {
+    val scrollState = rememberScrollState()
+
     Column(
         modifier = modifier
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(
+                state = scrollState,
+                overscrollEffect = null,
+            )
             .fillMaxSize()
             .padding(EblanSpacing.large),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        when (val data = gridItem.data) {
-            is GridItemData.ApplicationInfo -> {
-                EditApplicationInfo(
-                    // Item Data
+        SettingsPreviewGroup(
+            scrollState = scrollState,
+            preview = {
+                EditGridItemPreview(
                     gridItem = gridItem,
-                    data = data,
-                    iconTint = iconTint,
-                    colorSource = colorSource,
-                    customSeedColor = customSeedColor,
-                    iconShape = iconShape,
+                    gridItemPreview = gridItemPreview,
+                    homeSettings = homeSettings,
+                    folderSettings = folderSettings,
                     theme = theme,
-                    colorSchemeSettings = colorSchemeSettings,
-                    // Callbacks
-                    onUpdateGridItem = onUpdateGridItem,
-                    onResetGridItemCustomIcon = onResetGridItemCustomIcon,
-                    onUpdateGridItemCustomIcon = onUpdateGridItemCustomIcon,
-                    onUpdateGridItemCustomIconByteArray = onUpdateGridItemCustomIconByteArray,
                 )
+            },
+        ) {
+            when (val data = gridItem.data) {
+                is GridItemData.ApplicationInfo -> {
+                    EditApplicationInfo(
+                        // Item Data
+                        gridItem = gridItem,
+                        data = data,
+                        iconTint = iconTint,
+                        colorSource = colorSource,
+                        customSeedColor = customSeedColor,
+                        iconShape = iconShape,
+                        theme = theme,
+                        colorSchemeSettings = colorSchemeSettings,
+                        // Callbacks
+                        onUpdateGridItem = onUpdateGridItem,
+                        onResetGridItemCustomIcon = onResetGridItemCustomIcon,
+                        onUpdateGridItemCustomIcon = onUpdateGridItemCustomIcon,
+                        onUpdateGridItemCustomIconByteArray = onUpdateGridItemCustomIconByteArray,
+                    )
+                }
+
+                is GridItemData.Folder -> {
+                    EditFolder(
+                        // Grid Item
+                        gridItem = gridItem,
+                        data = data,
+                        eblanApplicationInfos = eblanApplicationInfos,
+                        iconTint = iconTint,
+                        colorSource = colorSource,
+                        customSeedColor = customSeedColor,
+                        iconShape = iconShape,
+                        theme = theme,
+                        colorSchemeSettings = colorSchemeSettings,
+                        // Actions
+                        onUpdateGridItem = onUpdateGridItem,
+                        onResetGridItemCustomIcon = onResetGridItemCustomIcon,
+                        onUpdateGridItemCustomIcon = onUpdateGridItemCustomIcon,
+                        onUpdateGridItemCustomIconByteArray = onUpdateGridItemCustomIconByteArray,
+                        onAddApplicationInfosToFolder = onAddApplicationInfosToFolder,
+                    )
+                }
+
+                is GridItemData.ShortcutInfo -> {
+                    EditShortcutInfo(
+                        // Shortcut Data
+                        gridItem = gridItem,
+                        data = data,
+                        iconTint = iconTint,
+                        colorSource = colorSource,
+                        customSeedColor = customSeedColor,
+                        iconShape = iconShape,
+                        theme = theme,
+                        colorSchemeSettings = colorSchemeSettings,
+                        // Actions
+                        onUpdateGridItem = onUpdateGridItem,
+                        onResetGridItemCustomIcon = onResetGridItemCustomIcon,
+                        onUpdateGridItemCustomIcon = onUpdateGridItemCustomIcon,
+                        onUpdateGridItemCustomIconByteArray = onUpdateGridItemCustomIconByteArray,
+                    )
+                }
+
+                is GridItemData.ShortcutConfig -> {
+                    EditShortcutConfig(
+                        // Grid Item
+                        gridItem = gridItem,
+                        data = data,
+                        iconTint = iconTint,
+                        colorSource = colorSource,
+                        customSeedColor = customSeedColor,
+                        iconShape = iconShape,
+                        theme = theme,
+                        colorSchemeSettings = colorSchemeSettings,
+                        // Actions
+                        onUpdateGridItem = onUpdateGridItem,
+                        onResetGridItemCustomIcon = onResetGridItemCustomIcon,
+                        onUpdateGridItemCustomIcon = onUpdateGridItemCustomIcon,
+                        onUpdateGridItemCustomIconByteArray = onUpdateGridItemCustomIconByteArray,
+                    )
+                }
+
+                else -> Unit
             }
 
-            is GridItemData.Folder -> {
-                EditFolder(
-                    // Grid Item
-                    gridItem = gridItem,
-                    data = data,
-                    eblanApplicationInfos = eblanApplicationInfos,
-                    iconTint = iconTint,
-                    colorSource = colorSource,
-                    customSeedColor = customSeedColor,
-                    iconShape = iconShape,
-                    theme = theme,
-                    colorSchemeSettings = colorSchemeSettings,
+            VerticalSlideReveal(visible = gridItem.override) {
+                GridItemSettings(
+                    // Grid item
+                    gridItemSettings = gridItem.gridItemSettings,
+                    // Content
+                    title = stringResource(com.eblan.launcher.ui.R.string.grid_item),
                     // Actions
-                    onUpdateGridItem = onUpdateGridItem,
-                    onResetGridItemCustomIcon = onResetGridItemCustomIcon,
-                    onUpdateGridItemCustomIcon = onUpdateGridItemCustomIcon,
-                    onUpdateGridItemCustomIconByteArray = onUpdateGridItemCustomIconByteArray,
-                    onAddApplicationInfosToFolder = onAddApplicationInfosToFolder,
+                    onUpdateGridItemSettings = { currentGridItemSettings ->
+                        onUpdateGridItem(gridItem.copy(gridItemSettings = currentGridItemSettings))
+                    },
                 )
             }
-
-            is GridItemData.ShortcutInfo -> {
-                EditShortcutInfo(
-                    // Shortcut Data
-                    gridItem = gridItem,
-                    data = data,
-                    iconTint = iconTint,
-                    colorSource = colorSource,
-                    customSeedColor = customSeedColor,
-                    iconShape = iconShape,
-                    theme = theme,
-                    colorSchemeSettings = colorSchemeSettings,
-                    // Actions
-                    onUpdateGridItem = onUpdateGridItem,
-                    onResetGridItemCustomIcon = onResetGridItemCustomIcon,
-                    onUpdateGridItemCustomIcon = onUpdateGridItemCustomIcon,
-                    onUpdateGridItemCustomIconByteArray = onUpdateGridItemCustomIconByteArray,
-                )
-            }
-
-            is GridItemData.ShortcutConfig -> {
-                EditShortcutConfig(
-                    // Grid Item
-                    gridItem = gridItem,
-                    data = data,
-                    iconTint = iconTint,
-                    colorSource = colorSource,
-                    customSeedColor = customSeedColor,
-                    iconShape = iconShape,
-                    theme = theme,
-                    colorSchemeSettings = colorSchemeSettings,
-                    // Actions
-                    onUpdateGridItem = onUpdateGridItem,
-                    onResetGridItemCustomIcon = onResetGridItemCustomIcon,
-                    onUpdateGridItemCustomIcon = onUpdateGridItemCustomIcon,
-                    onUpdateGridItemCustomIconByteArray = onUpdateGridItemCustomIconByteArray,
-                )
-            }
-
-            else -> Unit
-        }
-
-        VerticalSlideReveal(visible = gridItem.override) {
-            GridItemSettings(
-                // Grid item
-                gridItemSettings = gridItem.gridItemSettings,
-                // Content
-                title = stringResource(com.eblan.launcher.ui.R.string.grid_item),
-                // Actions
-                onUpdateGridItemSettings = { currentGridItemSettings ->
-                    onUpdateGridItem(gridItem.copy(gridItemSettings = currentGridItemSettings))
-                },
-            )
         }
 
         SettingsCategoryText(text = stringResource(R.string.grid_item_actions))

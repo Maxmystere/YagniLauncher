@@ -71,8 +71,8 @@ import com.eblan.launcher.feature.home.screen.application.PrivateSpaceEblanAppli
 import com.eblan.launcher.feature.home.screen.application.PrivateSpaceStickyHeader
 import com.eblan.launcher.feature.home.screen.application.QuiteModeScreen
 import com.eblan.launcher.feature.home.screen.application.TagElevatedFilterChip
-import com.eblan.launcher.feature.home.util.getApplicationScreenTextColor
 import com.eblan.launcher.ui.local.LocalUserManager
+import com.eblan.launcher.ui.util.getApplicationScreenTextColor
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

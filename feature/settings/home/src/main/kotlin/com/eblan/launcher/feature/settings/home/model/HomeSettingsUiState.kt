@@ -18,9 +18,13 @@
 package com.eblan.launcher.feature.settings.home.model
 
 import com.eblan.launcher.domain.model.userdata.HomeSettings
+import com.eblan.launcher.domain.model.userdata.Theme
 
 internal sealed interface HomeSettingsUiState {
     data object Loading : HomeSettingsUiState
 
-    data class Success(val homeSettings: HomeSettings) : HomeSettingsUiState
+    data class Success(
+        val homeSettings: HomeSettings,
+        val theme: Theme,
+    ) : HomeSettingsUiState
 }

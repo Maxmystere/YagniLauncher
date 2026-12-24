@@ -19,6 +19,7 @@ package com.eblan.launcher.feature.settings.icons.model
 
 import com.eblan.launcher.domain.model.aiicons.AiIcons
 import com.eblan.launcher.domain.model.iconpackinfo.EblanIconPackInfo
+import com.eblan.launcher.domain.model.userdata.GeneralSettings
 import com.eblan.launcher.domain.model.userdata.IconsSettings
 
 internal sealed interface IconsSettingsUiState {
@@ -26,6 +27,7 @@ internal sealed interface IconsSettingsUiState {
 
     data class Success(
         val iconsSettings: IconsSettings,
+        val generalSettings: GeneralSettings,
         val eblanIconPackInfos: List<EblanIconPackInfo>,
         val aiIconsList: List<AiIcons>,
     ) : IconsSettingsUiState

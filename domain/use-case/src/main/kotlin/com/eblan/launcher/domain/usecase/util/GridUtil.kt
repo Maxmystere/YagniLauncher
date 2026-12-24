@@ -17,6 +17,7 @@
  */
 package com.eblan.launcher.domain.usecase.util
 
+import com.eblan.launcher.domain.grid.getGridDimension
 import com.eblan.launcher.domain.model.folder.FolderPopup
 import com.eblan.launcher.domain.model.grid.ApplicationInfoGridItem
 import com.eblan.launcher.domain.model.grid.FolderGridItem
@@ -35,9 +36,6 @@ import com.eblan.launcher.domain.platform.AppWidgetHostWrapper
 import com.eblan.launcher.domain.platform.LauncherAppsWrapper
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlin.math.ceil
-import kotlin.math.min
-import kotlin.math.sqrt
 
 internal const val PERSONAL_USER_SERIAL_NUMBER = 0L
 
@@ -206,24 +204,6 @@ internal fun GridItems.toGridItems(): List<GridItem> = buildList {
 
 /** Returns whether this item is not contained in another folder. */
 internal fun GridItem.isTopLevel(): Boolean = data.folderIdOrNull() == null
-
-/**
- * Chooses a compact grid dimension that can contain [count] items without exceeding either limit.
- *
- * @return The selected column count followed by the row count, or `0 to 0` for an empty grid.
- */
-internal fun getGridDimension(
-    count: Int,
-    maxFolderColumns: Int,
-    maxFolderRows: Int,
-): Pair<Int, Int> {
-    if (count <= 0) return 0 to 0
-
-    val columns = min(maxFolderColumns, ceil(sqrt(count.toDouble())).toInt())
-    val rows = min(maxFolderRows, ceil(count / columns.toDouble()).toInt())
-
-    return columns to rows
-}
 
 /** Splits items into sequential pages with at most [columns] times [rows] items per page. */
 internal suspend fun <T> List<T>.getGridItemsByPage(

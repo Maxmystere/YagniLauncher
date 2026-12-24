@@ -15,11 +15,12 @@
  *   limitations under the License.
  *
  */
-package com.eblan.launcher.feature.home.util
+package com.eblan.launcher.domain.grid
 
 import com.eblan.launcher.domain.model.grid.GridItemData
 
-internal fun getGridItemIconPath(
+/** Returns the path of the icon that a grid item shows, or `null` when it has none. */
+fun getGridItemIconPath(
     data: GridItemData,
     iconPackFilePath: String? = null,
 ): String? = when (data) {
@@ -43,7 +44,8 @@ internal fun getGridItemIconPath(
     is GridItemData.Widget -> data.icon
 }
 
-internal fun getGridItemLabel(data: GridItemData): String? = when (data) {
+/** Returns the label that a grid item shows, or `null` when it has none. */
+fun getGridItemLabel(data: GridItemData): String? = when (data) {
     is GridItemData.ApplicationInfo -> getLabel(
         customLabel = data.customLabel,
         label = data.label,
@@ -66,12 +68,14 @@ internal fun getGridItemLabel(data: GridItemData): String? = when (data) {
     is GridItemData.Widget -> data.label
 }
 
-internal fun getLabel(
+/** Returns [customLabel] when the user set one, or else [label]. */
+fun getLabel(
     customLabel: String?,
     label: String,
 ): String = customLabel ?: label
 
-internal fun getIconPath(
+/** Returns the custom icon when the user set one, or else the one of the active icon source, or else [icon]. */
+fun getIconPath(
     iconPackFilePath: String?,
     customIcon: String?,
     icon: String?,

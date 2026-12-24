@@ -39,12 +39,12 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest.Builder
 import coil3.request.addLastModifiedToFileCacheKey
 import coil3.size.Size
+import com.eblan.launcher.domain.grid.getGridItemIconPath
+import com.eblan.launcher.domain.grid.getGridItemLabel
 import com.eblan.launcher.domain.model.grid.GridItemData
 import com.eblan.launcher.domain.model.grid.GridItemSettings
-import com.eblan.launcher.feature.home.component.GridItemLayoutType
-import com.eblan.launcher.feature.home.util.getGridItemBackgroundColor
-import com.eblan.launcher.feature.home.util.getGridItemIconPath
-import com.eblan.launcher.feature.home.util.getGridItemLabel
+import com.eblan.launcher.ui.component.GridItemLayoutType
+import com.eblan.launcher.ui.util.getGridItemBackgroundColor
 
 @Composable
 internal fun ShortcutInfoGridItem(

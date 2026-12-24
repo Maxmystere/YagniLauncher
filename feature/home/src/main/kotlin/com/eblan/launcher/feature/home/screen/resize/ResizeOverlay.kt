@@ -22,7 +22,7 @@ import com.eblan.launcher.domain.model.grid.GridItem
 import com.eblan.launcher.domain.model.grid.GridItemData
 import com.eblan.launcher.domain.model.userdata.BackgroundColor
 import com.eblan.launcher.domain.model.userdata.TextColor
-import com.eblan.launcher.feature.home.util.getGridItemTextColor
+import com.eblan.launcher.ui.util.getGridItemTextColor
 
 @Composable
 internal fun ResizeOverlay(

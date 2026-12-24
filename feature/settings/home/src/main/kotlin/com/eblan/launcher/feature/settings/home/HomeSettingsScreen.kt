@@ -19,6 +19,7 @@ package com.eblan.launcher.feature.settings.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -49,13 +50,16 @@ import com.eblan.launcher.designsystem.component.EblanDialog
 import com.eblan.launcher.designsystem.icon.EblanLauncherIcons
 import com.eblan.launcher.designsystem.theme.EblanShapes
 import com.eblan.launcher.designsystem.theme.EblanSpacing
+import com.eblan.launcher.domain.model.preview.PreviewItem
 import com.eblan.launcher.domain.model.userdata.BackgroundColor
 import com.eblan.launcher.domain.model.userdata.HomeSettings
 import com.eblan.launcher.domain.model.userdata.PageIndicatorType
 import com.eblan.launcher.domain.model.userdata.PagerTransitionEffect
 import com.eblan.launcher.domain.model.userdata.ScreenOrientation
+import com.eblan.launcher.domain.model.userdata.Theme
 import com.eblan.launcher.feature.settings.home.model.HomeSettingsUiState
 import com.eblan.launcher.ui.dialog.ColorPickerDialog
+import com.eblan.launcher.ui.preview.SettingsPreviewGroup
 import com.eblan.launcher.ui.settings.GridItemSettings
 import com.eblan.launcher.ui.settings.LabeledSlider
 import com.eblan.launcher.ui.settings.SettingsCategoryText
@@ -64,6 +68,7 @@ import com.eblan.launcher.ui.settings.SettingsDropdownItem
 import com.eblan.launcher.ui.settings.SettingsSliderItem
 import com.eblan.launcher.ui.settings.SettingsSwitchItem
 import com.eblan.launcher.ui.settings.getTitle
+import com.eblan.launcher.ui.util.produceHomeTextColorState
 import com.eblan.launcher.common.R as commonR
 
 @Composable
@@ -73,10 +78,12 @@ internal fun HomeSettingsRoute(
     onNavigateUp: () -> Unit,
 ) {
     val homeSettingsUiState by viewModel.homeSettingsUiState.collectAsStateWithLifecycle()
+    val previewItems by viewModel.previewItems.collectAsStateWithLifecycle()
 
     HomeSettingsScreen(
         modifier = modifier,
         homeSettingsUiState = homeSettingsUiState,
+        previewItems = previewItems,
         onNavigateUp = onNavigateUp,
         onUpdateHomeSettings = viewModel::updateHomeSettings,
     )
@@ -87,6 +94,7 @@ internal fun HomeSettingsRoute(
 internal fun HomeSettingsScreen(
     modifier: Modifier = Modifier,
     homeSettingsUiState: HomeSettingsUiState,
+    previewItems: List<PreviewItem>,
     onNavigateUp: () -> Unit,
     onUpdateHomeSettings: (HomeSettings) -> Unit,
 ) {
@@ -116,6 +124,8 @@ internal fun HomeSettingsScreen(
             if (homeSettingsUiState is HomeSettingsUiState.Success) {
                 Success(
                     homeSettings = homeSettingsUiState.homeSettings,
+                    theme = homeSettingsUiState.theme,
+                    previewItems = previewItems,
                     onUpdateHomeSettings = onUpdateHomeSettings,
                 )
             }
@@ -127,6 +137,8 @@ internal fun HomeSettingsScreen(
 private fun Success(
     modifier: Modifier = Modifier,
     homeSettings: HomeSettings,
+    theme: Theme,
+    previewItems: List<PreviewItem>,
     onUpdateHomeSettings: (HomeSettings) -> Unit,
 ) {
     var showGridDialog by remember { mutableStateOf(false) }
@@ -134,9 +146,24 @@ private fun Success(
     var showDockCustomBackgroundColorDialog by remember { mutableStateOf(false) }
     var showDockCornerRadiusDialog by remember { mutableStateOf(false) }
 
+    val scrollState = rememberScrollState()
+
+    val systemTextColor by produceHomeTextColorState(theme)
+
+    val dockPreview: @Composable BoxScope.() -> Unit = {
+        DockPreview(
+            previewItems = previewItems,
+            homeSettings = homeSettings,
+            systemTextColor = systemTextColor,
+        )
+    }
+
     Column(
         modifier = modifier
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(
+                state = scrollState,
+                overscrollEffect = null,
+            )
             .fillMaxSize()
             .padding(EblanSpacing.large),
         verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -238,7 +265,7 @@ private fun Success(
             // State
             checked = homeSettings.addNewAppsToHomeScreen,
             // Appearance
-            shape = EblanShapes.middle,
+            shape = EblanShapes.last,
             // Callbacks
             onClick = {
                 onUpdateHomeSettings(
@@ -252,23 +279,33 @@ private fun Success(
             },
         )
 
-        SettingsDropdownItem(
-            // Content
-            title = stringResource(R.string.page_indicator),
-            options = PageIndicatorType.entries,
-            selected = homeSettings.pageIndicatorType,
-            label = { currentPageIndicatorType ->
-                currentPageIndicatorType.getTitle()
-            },
-            // Layout
-            shape = EblanShapes.middle,
-            // Actions
-            onSelectedChange = { currentPageIndicatorType ->
-                onUpdateHomeSettings(
-                    homeSettings.copy(pageIndicatorType = currentPageIndicatorType),
+        SettingsPreviewGroup(
+            scrollState = scrollState,
+            preview = {
+                PageIndicatorPreview(
+                    homeSettings = homeSettings,
+                    systemTextColor = systemTextColor,
                 )
             },
-        )
+        ) {
+            SettingsDropdownItem(
+                // Content
+                title = stringResource(R.string.page_indicator),
+                options = PageIndicatorType.entries,
+                selected = homeSettings.pageIndicatorType,
+                label = { currentPageIndicatorType ->
+                    currentPageIndicatorType.getTitle()
+                },
+                // Layout
+                shape = EblanShapes.single,
+                // Actions
+                onSelectedChange = { currentPageIndicatorType ->
+                    onUpdateHomeSettings(
+                        homeSettings.copy(pageIndicatorType = currentPageIndicatorType),
+                    )
+                },
+            )
+        }
 
         SettingsSwitchItem(
             // Content
@@ -277,7 +314,7 @@ private fun Success(
             // State
             checked = homeSettings.showStatusBar,
             // Appearance
-            shape = EblanShapes.middle,
+            shape = EblanShapes.first,
             // Callbacks
             onClick = {
                 onUpdateHomeSettings(
@@ -312,157 +349,178 @@ private fun Success(
             },
         )
 
-        SettingsCategoryText(text = stringResource(R.string.dock))
+        SettingsPreviewGroup(
+            scrollState = scrollState,
+            preview = dockPreview,
+        ) {
+            SettingsCategoryText(text = stringResource(R.string.dock))
 
-        SettingsSwitchItem(
-            // Content
-            title = stringResource(R.string.enable_dock),
-            subtitle = stringResource(R.string.show_or_hide_the_dock),
-            // State
-            checked = homeSettings.enableDock,
-            // Appearance
-            shape = EblanShapes.first,
-            // Callbacks
-            onClick = {
-                onUpdateHomeSettings(
-                    homeSettings.copy(enableDock = !homeSettings.enableDock),
-                )
-            },
-            onCheckedChange = { currentEnableDock ->
-                onUpdateHomeSettings(
-                    homeSettings.copy(enableDock = currentEnableDock),
-                )
-            },
-        )
-
-        SettingsColumnItem(
-            // Content
-            title = stringResource(R.string.dock_grid),
-            subtitle = "${homeSettings.dockColumns}x${homeSettings.dockRows}",
-            // Layout
-            shape = EblanShapes.middle,
-            // Actions
-            onClick = {
-                showDockGridDialog = true
-            },
-        )
-
-        SettingsSwitchItem(
-            // Content
-            title = stringResource(R.string.dock_infinite_scroll),
-            subtitle = stringResource(R.string.seamless_loop_page_scroll),
-            // State
-            checked = homeSettings.dockInfiniteScroll,
-            // Appearance
-            shape = EblanShapes.middle,
-            // Callbacks
-            onClick = {
-                onUpdateHomeSettings(
-                    homeSettings.copy(dockInfiniteScroll = !homeSettings.dockInfiniteScroll),
-                )
-            },
-            onCheckedChange = { currentDockInfiniteScroll ->
-                onUpdateHomeSettings(
-                    homeSettings.copy(dockInfiniteScroll = currentDockInfiniteScroll),
-                )
-            },
-        )
-
-        SettingsDropdownItem(
-            // Content
-            title = stringResource(R.string.dock_background_color),
-            options = BackgroundColor.entries,
-            selected = homeSettings.dockBackgroundColor,
-            label = { currentDockBackgroundColor ->
-                currentDockBackgroundColor.getTitle()
-            },
-            // Layout
-            shape = EblanShapes.middle,
-            // Actions
-            onSelectedChange = { currentDockBackgroundColor ->
-                if (currentDockBackgroundColor == BackgroundColor.Custom) {
-                    showDockCustomBackgroundColorDialog = true
-                } else {
+            SettingsSwitchItem(
+                // Content
+                title = stringResource(R.string.enable_dock),
+                subtitle = stringResource(R.string.show_or_hide_the_dock),
+                // State
+                checked = homeSettings.enableDock,
+                // Appearance
+                shape = EblanShapes.first,
+                // Callbacks
+                onClick = {
                     onUpdateHomeSettings(
-                        homeSettings.copy(dockBackgroundColor = currentDockBackgroundColor),
+                        homeSettings.copy(enableDock = !homeSettings.enableDock),
                     )
-                }
-            },
-        )
+                },
+                onCheckedChange = { currentEnableDock ->
+                    onUpdateHomeSettings(
+                        homeSettings.copy(enableDock = currentEnableDock),
+                    )
+                },
+            )
 
-        SettingsSliderItem(
-            // Content
-            title = stringResource(R.string.dock_padding),
-            value = homeSettings.dockPadding,
-            valueRange = 0..48,
-            // Layout
-            shape = EblanShapes.middle,
-            // Actions
-            onValueChange = { currentDockPadding ->
-                onUpdateHomeSettings(
-                    homeSettings.copy(dockPadding = currentDockPadding),
+            SettingsColumnItem(
+                // Content
+                title = stringResource(R.string.dock_grid),
+                subtitle = "${homeSettings.dockColumns}x${homeSettings.dockRows}",
+                // Layout
+                shape = EblanShapes.middle,
+                // Actions
+                onClick = {
+                    showDockGridDialog = true
+                },
+            )
+
+            SettingsSwitchItem(
+                // Content
+                title = stringResource(R.string.dock_infinite_scroll),
+                subtitle = stringResource(R.string.seamless_loop_page_scroll),
+                // State
+                checked = homeSettings.dockInfiniteScroll,
+                // Appearance
+                shape = EblanShapes.middle,
+                // Callbacks
+                onClick = {
+                    onUpdateHomeSettings(
+                        homeSettings.copy(dockInfiniteScroll = !homeSettings.dockInfiniteScroll),
+                    )
+                },
+                onCheckedChange = { currentDockInfiniteScroll ->
+                    onUpdateHomeSettings(
+                        homeSettings.copy(dockInfiniteScroll = currentDockInfiniteScroll),
+                    )
+                },
+            )
+
+            SettingsDropdownItem(
+                // Content
+                title = stringResource(R.string.dock_background_color),
+                options = BackgroundColor.entries,
+                selected = homeSettings.dockBackgroundColor,
+                label = { currentDockBackgroundColor ->
+                    currentDockBackgroundColor.getTitle()
+                },
+                // Layout
+                shape = EblanShapes.middle,
+                // Actions
+                onSelectedChange = { currentDockBackgroundColor ->
+                    if (currentDockBackgroundColor == BackgroundColor.Custom) {
+                        showDockCustomBackgroundColorDialog = true
+                    } else {
+                        onUpdateHomeSettings(
+                            homeSettings.copy(dockBackgroundColor = currentDockBackgroundColor),
+                        )
+                    }
+                },
+            )
+
+            SettingsSliderItem(
+                // Content
+                title = stringResource(R.string.dock_padding),
+                value = homeSettings.dockPadding,
+                valueRange = 0..48,
+                // Layout
+                shape = EblanShapes.middle,
+                // Actions
+                onValueChange = { currentDockPadding ->
+                    onUpdateHomeSettings(
+                        homeSettings.copy(dockPadding = currentDockPadding),
+                    )
+                },
+            )
+
+            SettingsColumnItem(
+                // Content
+                title = stringResource(R.string.dock_corner_radius),
+                subtitle = stringResource(R.string.set_the_radius_for_each_dock_corner),
+                // Layout
+                shape = EblanShapes.middle,
+                // Actions
+                onClick = {
+                    showDockCornerRadiusDialog = true
+                },
+            )
+
+            SettingsSwitchItem(
+                // Content
+                title = stringResource(R.string.add_bottom_padding),
+                subtitle = stringResource(R.string.add_the_bottom_padding_of_the_dock),
+                // State
+                checked = homeSettings.addDockBottomPadding,
+                // Appearance
+                shape = EblanShapes.last,
+                // Callbacks
+                onClick = {
+                    onUpdateHomeSettings(
+                        homeSettings.copy(addDockBottomPadding = !homeSettings.addDockBottomPadding),
+                    )
+                },
+                onCheckedChange = { currentAddDockBottomPadding ->
+                    onUpdateHomeSettings(
+                        homeSettings.copy(addDockBottomPadding = currentAddDockBottomPadding),
+                    )
+                },
+            )
+        }
+
+        SettingsPreviewGroup(
+            scrollState = scrollState,
+            preview = {
+                HomeGridItemPreview(
+                    previewItems = previewItems,
+                    homeSettings = homeSettings,
+                    systemTextColor = systemTextColor,
                 )
             },
-        )
+        ) {
+            GridItemSettings(
+                // Grid item
+                gridItemSettings = homeSettings.gridItemSettings,
+                // Content
+                title = stringResource(com.eblan.launcher.ui.R.string.grid_item),
+                // Actions
+                onUpdateGridItemSettings = { currentGridItemSettings ->
+                    onUpdateHomeSettings(
+                        homeSettings.copy(gridItemSettings = currentGridItemSettings),
+                    )
+                },
+            )
+        }
 
-        SettingsColumnItem(
-            // Content
-            title = stringResource(R.string.dock_corner_radius),
-            subtitle = stringResource(R.string.set_the_radius_for_each_dock_corner),
-            // Layout
-            shape = EblanShapes.middle,
-            // Actions
-            onClick = {
-                showDockCornerRadiusDialog = true
-            },
-        )
-
-        SettingsSwitchItem(
-            // Content
-            title = stringResource(R.string.add_bottom_padding),
-            subtitle = stringResource(R.string.add_the_bottom_padding_of_the_dock),
-            // State
-            checked = homeSettings.addDockBottomPadding,
-            // Appearance
-            shape = EblanShapes.last,
-            // Callbacks
-            onClick = {
-                onUpdateHomeSettings(
-                    homeSettings.copy(addDockBottomPadding = !homeSettings.addDockBottomPadding),
-                )
-            },
-            onCheckedChange = { currentAddDockBottomPadding ->
-                onUpdateHomeSettings(
-                    homeSettings.copy(addDockBottomPadding = currentAddDockBottomPadding),
-                )
-            },
-        )
-
-        GridItemSettings(
-            // Grid item
-            gridItemSettings = homeSettings.gridItemSettings,
-            // Content
-            title = stringResource(com.eblan.launcher.ui.R.string.grid_item),
-            // Actions
-            onUpdateGridItemSettings = { currentGridItemSettings ->
-                onUpdateHomeSettings(
-                    homeSettings.copy(gridItemSettings = currentGridItemSettings),
-                )
-            },
-        )
-
-        GridItemSettings(
-            // Grid item
-            gridItemSettings = homeSettings.dockGridItemSettings,
-            // Content
-            title = stringResource(R.string.dock_grid_item),
-            // Actions
-            onUpdateGridItemSettings = { currentDockGridItemSettings ->
-                onUpdateHomeSettings(
-                    homeSettings.copy(dockGridItemSettings = currentDockGridItemSettings),
-                )
-            },
-        )
+        SettingsPreviewGroup(
+            scrollState = scrollState,
+            preview = dockPreview,
+        ) {
+            GridItemSettings(
+                // Grid item
+                gridItemSettings = homeSettings.dockGridItemSettings,
+                // Content
+                title = stringResource(R.string.dock_grid_item),
+                // Actions
+                onUpdateGridItemSettings = { currentDockGridItemSettings ->
+                    onUpdateHomeSettings(
+                        homeSettings.copy(dockGridItemSettings = currentDockGridItemSettings),
+                    )
+                },
+            )
+        }
     }
 
     if (showGridDialog) {

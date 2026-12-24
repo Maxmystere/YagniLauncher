@@ -50,9 +50,11 @@ dependencies {
 
     implementation(projects.common)
     implementation(projects.designSystem)
+    implementation(projects.domain.grid)
     implementation(projects.domain.platform)
     implementation(projects.domain.model)
 
     // Libraries
     implementation(libs.androidx.activity.compose)
+    implementation(libs.material.kolor.core)
 }

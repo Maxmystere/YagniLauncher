@@ -34,108 +34,9 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.util.lerp
 import com.eblan.launcher.domain.model.userdata.FolderPreviewStyle
-import com.eblan.launcher.feature.home.util.FolderPreviewSlot
-import com.eblan.launcher.feature.home.util.calculateFolderPreviewSlot
-import com.eblan.launcher.feature.home.util.isVisibleInClosedFolderPreview
+import com.eblan.launcher.ui.util.FolderPreviewSlot
+import com.eblan.launcher.ui.util.calculateFolderPreviewSlot
 import kotlin.math.roundToInt
-
-@Composable
-internal fun <T> PreviewFolderGridLayout(
-    // Data
-    gridItems: List<T>?,
-    columns: Int,
-    rows: Int,
-    // Preview Style
-    folderPreviewStyle: FolderPreviewStyle,
-    folderPreviewColumns: Int,
-    folderPreviewRows: Int,
-    folderPreviewItemCount: Int,
-    // Layout
-    modifier: Modifier = Modifier,
-    // Callbacks
-    slotId: (T) -> String,
-    content: @Composable BoxScope.(T) -> Unit,
-) {
-    val itemCount = gridItems?.size ?: 0
-    val visibleItems = remember(
-        gridItems,
-        columns,
-        folderPreviewStyle,
-        folderPreviewColumns,
-        folderPreviewRows,
-        folderPreviewItemCount,
-    ) {
-        gridItems?.mapIndexedNotNull { index, item ->
-            if (isVisibleInClosedFolderPreview(
-                    folderPreviewStyle = folderPreviewStyle,
-                    folderPreviewColumns = folderPreviewColumns,
-                    folderPreviewRows = folderPreviewRows,
-                    folderPreviewItemCount = folderPreviewItemCount,
-                    columns = columns,
-                    index = index,
-                )
-            ) {
-                index to item
-            } else {
-                null
-            }
-        }.orEmpty()
-    }
-
-    Layout(
-        modifier = modifier,
-        content = {
-            visibleItems.forEach { (index, gridItem) ->
-                key(slotId(gridItem)) {
-                    Box(modifier = Modifier.previewFolderItemIndex(index)) {
-                        content(gridItem)
-                    }
-                }
-            }
-        },
-    ) { measurables, constraints ->
-        val placedSlots = measurables.map { measurable ->
-            val originalIndex = measurable.parentData as Int
-
-            val slot = calculateFolderPreviewSlot(
-                folderPreviewStyle = folderPreviewStyle,
-                folderPreviewColumns = folderPreviewColumns,
-                folderPreviewRows = folderPreviewRows,
-                folderPreviewItemCount = folderPreviewItemCount,
-                columns = columns,
-                rows = rows,
-                itemCount = itemCount,
-                index = originalIndex,
-                containerWidth = constraints.maxWidth.toFloat(),
-                containerHeight = constraints.maxHeight.toFloat(),
-            )
-
-            val placeable = measurable.measure(
-                Constraints.fixed(
-                    width = slot.width.roundToInt().coerceAtLeast(0),
-                    height = slot.height.roundToInt().coerceAtLeast(0),
-                ),
-            )
-            placeable to slot
-        }
-
-        layout(
-            width = constraints.maxWidth,
-            height = constraints.maxHeight,
-        ) {
-            placedSlots.forEach { (placeable, slot) ->
-                placeable.placeRelativeWithLayer(
-                    x = slot.x.roundToInt(),
-                    y = slot.y.roundToInt(),
-                    zIndex = slot.zIndex,
-                ) {
-                    alpha = slot.alpha
-                    rotationZ = slot.rotationZ
-                }
-            }
-        }
-    }
-}
 
 @Composable
 internal fun <T> FolderGridLayout(
@@ -343,10 +244,6 @@ private fun <T> FolderGridLayoutItem(
     }
 }
 
-private fun Modifier.previewFolderItemIndex(index: Int): Modifier = then(
-    PreviewFolderItemIndexElement(index = index),
-)
-
 private fun Modifier.folderGridItemParentData(
     column: Int,
     row: Int,
@@ -367,27 +264,6 @@ private class FolderGridItemAnimState(
 ) {
     val column = Animatable(column)
     val row = Animatable(row)
-}
-
-private data class PreviewFolderItemIndexElement(
-    val index: Int,
-) : ModifierNodeElement<PreviewFolderItemIndexNode>() {
-    override fun create() = PreviewFolderItemIndexNode(index = index)
-
-    override fun update(node: PreviewFolderItemIndexNode) {
-        node.index = index
-    }
-
-    override fun InspectorInfo.inspectableProperties() {
-        name = "previewFolderItemIndex"
-    }
-}
-
-private class PreviewFolderItemIndexNode(
-    var index: Int,
-) : Modifier.Node(),
-    ParentDataModifierNode {
-    override fun Density.modifyParentData(parentData: Any?): Any = index
 }
 
 private data class FolderGridItemParentData(

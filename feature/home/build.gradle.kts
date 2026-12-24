@@ -44,7 +44,6 @@ dependencies {
 
     // Libraries
     implementation(libs.androidx.core.core)
-    implementation(libs.material.kolor.core)
 
     // Tests
     testImplementation(testFixtures(projects.domain.model))

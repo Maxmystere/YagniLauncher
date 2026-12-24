@@ -15,9 +15,9 @@
  *   limitations under the License.
  *
  */
-package com.eblan.launcher.feature.home.util
+package com.eblan.launcher.ui.util
 
-internal fun calculatePage(
+fun calculatePage(
     index: Int,
     infiniteScroll: Boolean,
     pageCount: Int,

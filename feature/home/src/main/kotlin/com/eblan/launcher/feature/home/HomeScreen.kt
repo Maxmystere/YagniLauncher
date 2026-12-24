@@ -20,7 +20,6 @@ package com.eblan.launcher.feature.home
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.ReportDrawn
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -35,7 +34,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.IntSize
@@ -63,8 +61,6 @@ import com.eblan.launcher.domain.model.shortcutconfig.EblanShortcutConfig
 import com.eblan.launcher.domain.model.shortcutinfo.EblanShortcutInfo
 import com.eblan.launcher.domain.model.shortcutinfo.EblanShortcutInfoByGroup
 import com.eblan.launcher.domain.model.userdata.HomeData
-import com.eblan.launcher.domain.model.userdata.TextColor
-import com.eblan.launcher.domain.model.userdata.Theme
 import com.eblan.launcher.domain.model.widget.EblanAppWidgetProviderInfo
 import com.eblan.launcher.feature.home.model.GridItemSource
 import com.eblan.launcher.feature.home.model.HomeUiState
@@ -76,7 +72,7 @@ import com.eblan.launcher.feature.home.screen.pager.PagerScreen
 import com.eblan.launcher.feature.home.util.LocalRecordAppLaunch
 import com.eblan.launcher.feature.home.util.LocalStartShortcutIntent
 import com.eblan.launcher.feature.home.util.rememberStartShortcutIntent
-import com.eblan.launcher.ui.local.LocalWallpaperManager
+import com.eblan.launcher.ui.util.produceHomeTextColorState
 import kotlinx.coroutines.flow.StateFlow
 
 @Composable
@@ -883,41 +879,6 @@ private fun Success(
                     onSaveEditPage = onSaveEditPage,
                     onUpdateScreen = onUpdateScreen,
                 )
-            }
-        }
-    }
-}
-
-@Composable
-private fun produceHomeTextColorState(
-    theme: Theme,
-): State<TextColor> {
-    val wallpaperManager = LocalWallpaperManager.current
-    val isSystemDarkTheme = isSystemInDarkTheme()
-
-    return produceState(
-        TextColor.System,
-        theme,
-        wallpaperManager,
-        isSystemDarkTheme,
-    ) {
-        wallpaperManager.getColorsChanged().collect { colorHints ->
-            value = if (colorHints != null) {
-                if (colorHints and wallpaperManager.hintSupportsDarkText != 0) {
-                    TextColor.Dark
-                } else {
-                    TextColor.Light
-                }
-            } else {
-                when (theme) {
-                    Theme.Light -> TextColor.Light
-
-                    Theme.Dark -> TextColor.Dark
-
-                    Theme.System,
-                    Theme.Wallpaper,
-                    -> if (isSystemDarkTheme) TextColor.Dark else TextColor.Light
-                }
             }
         }
     }

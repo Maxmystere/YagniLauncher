@@ -19,12 +19,16 @@ package com.eblan.launcher.feature.settings.appdrawer.model
 
 import com.eblan.launcher.domain.model.application.EblanApplicationInfo
 import com.eblan.launcher.domain.model.userdata.AppDrawerSettings
+import com.eblan.launcher.domain.model.userdata.HomeSettings
+import com.eblan.launcher.domain.model.userdata.Theme
 
 internal sealed interface AppDrawerSettingsUiState {
     data object Loading : AppDrawerSettingsUiState
 
     data class Success(
         val appDrawerSettings: AppDrawerSettings,
+        val homeSettings: HomeSettings,
+        val theme: Theme,
         val eblanApplicationInfos: List<EblanApplicationInfo>,
     ) : AppDrawerSettingsUiState
 }

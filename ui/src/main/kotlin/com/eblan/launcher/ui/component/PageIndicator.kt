@@ -15,7 +15,7 @@
  *   limitations under the License.
  *
  */
-package com.eblan.launcher.feature.home.component
+package com.eblan.launcher.ui.component
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -59,7 +59,7 @@ import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.eblan.launcher.domain.model.userdata.PageIndicatorType
-import com.eblan.launcher.feature.home.util.calculatePage
+import com.eblan.launcher.ui.util.calculatePage
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.floor
@@ -68,7 +68,7 @@ import kotlin.math.min
 import kotlin.math.sin
 
 @Composable
-internal fun PageIndicator(
+fun PageIndicator(
     // Pager State and Pagination
     gridHorizontalPagerState: PagerState,
     pageCount: Int,

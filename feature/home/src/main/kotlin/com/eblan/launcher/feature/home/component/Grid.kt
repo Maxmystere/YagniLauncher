@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.eblan.launcher.domain.model.application.AppDrawerGridItem
 import com.eblan.launcher.domain.model.grid.GridItem
 import com.eblan.launcher.domain.model.userdata.TextColor
-import com.eblan.launcher.feature.home.util.getGridItemTextColor
+import com.eblan.launcher.ui.util.getGridItemTextColor
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 

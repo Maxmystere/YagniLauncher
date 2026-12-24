@@ -48,8 +48,8 @@ import com.eblan.launcher.designsystem.theme.EblanSpacing
 import com.eblan.launcher.domain.model.userdata.BackgroundColor
 import com.eblan.launcher.domain.model.userdata.TextColor
 import com.eblan.launcher.feature.home.model.SearchScreenSharedBoundsKey
-import com.eblan.launcher.feature.home.util.getApplicationScreenTextColor
-import com.eblan.launcher.feature.home.util.getBackgroundColor
+import com.eblan.launcher.ui.util.getApplicationScreenTextColor
+import com.eblan.launcher.ui.util.getBackgroundColor
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

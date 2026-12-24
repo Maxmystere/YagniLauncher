@@ -22,16 +22,10 @@ import android.content.Intent
 import android.graphics.Rect
 import android.net.Uri
 import android.os.Process.myUserHandle
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import com.eblan.launcher.domain.model.grid.HorizontalAlignment
-import com.eblan.launcher.domain.model.grid.HorizontalArrangement
-import com.eblan.launcher.domain.model.grid.VerticalAlignment
-import com.eblan.launcher.domain.model.grid.VerticalArrangement
 import com.eblan.launcher.domain.model.userdata.EblanAction
 import com.eblan.launcher.domain.model.userdata.EblanActionType
 import com.eblan.launcher.platform.launcherapps.AndroidLauncherAppsWrapper
@@ -75,30 +69,6 @@ internal fun handleEblanAction(
 
         EblanActionType.None -> Unit
     }
-}
-
-internal fun getHorizontalAlignment(horizontalAlignment: HorizontalAlignment): Alignment.Horizontal = when (horizontalAlignment) {
-    HorizontalAlignment.Start -> Alignment.Start
-    HorizontalAlignment.CenterHorizontally -> Alignment.CenterHorizontally
-    HorizontalAlignment.End -> Alignment.End
-}
-
-internal fun getVerticalArrangement(verticalArrangement: VerticalArrangement): Arrangement.Vertical = when (verticalArrangement) {
-    VerticalArrangement.Top -> Arrangement.Top
-    VerticalArrangement.Center -> Arrangement.Center
-    VerticalArrangement.Bottom -> Arrangement.Bottom
-}
-
-internal fun getHorizontalArrangement(horizontalArrangement: HorizontalArrangement): Arrangement.Horizontal = when (horizontalArrangement) {
-    HorizontalArrangement.Start -> Arrangement.Start
-    HorizontalArrangement.Center -> Arrangement.Center
-    HorizontalArrangement.End -> Arrangement.End
-}
-
-internal fun getVerticalAlignment(verticalAlignment: VerticalAlignment): Alignment.Vertical = when (verticalAlignment) {
-    VerticalAlignment.Top -> Alignment.Top
-    VerticalAlignment.CenterVertically -> Alignment.CenterVertically
-    VerticalAlignment.Bottom -> Alignment.Bottom
 }
 
 internal fun handleOnUninstall(

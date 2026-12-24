@@ -29,12 +29,12 @@ import com.eblan.launcher.domain.model.grid.GridItemSettings
 import com.eblan.launcher.domain.model.userdata.BackgroundColor
 import com.eblan.launcher.domain.model.userdata.FolderPreviewStyle
 import com.eblan.launcher.domain.model.userdata.TextColor
-import com.eblan.launcher.feature.home.util.getGridItemTextColor
-import com.eblan.launcher.feature.home.util.getHorizontalAlignment
-import com.eblan.launcher.feature.home.util.getHorizontalArrangement
-import com.eblan.launcher.feature.home.util.getVerticalAlignment
-import com.eblan.launcher.feature.home.util.getVerticalArrangement
 import com.eblan.launcher.feature.home.util.withAppFolderVisuals
+import com.eblan.launcher.ui.util.getGridItemTextColor
+import com.eblan.launcher.ui.util.getHorizontalAlignment
+import com.eblan.launcher.ui.util.getHorizontalArrangement
+import com.eblan.launcher.ui.util.getVerticalAlignment
+import com.eblan.launcher.ui.util.getVerticalArrangement
 
 @Composable
 internal fun PageGridItem(

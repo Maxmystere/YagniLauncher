@@ -135,10 +135,10 @@ import com.eblan.launcher.feature.home.screen.application.FolderEblanApplication
 import com.eblan.launcher.feature.home.screen.application.PrivateSpaceEblanApplicationInfoItem
 import com.eblan.launcher.feature.home.screen.application.getSearchBarColors
 import com.eblan.launcher.feature.home.util.LocalRecordAppLaunch
-import com.eblan.launcher.feature.home.util.getApplicationScreenTextColor
-import com.eblan.launcher.feature.home.util.getBackgroundColor
 import com.eblan.launcher.platform.launcherapps.AndroidLauncherAppsWrapper
 import com.eblan.launcher.ui.local.LocalLauncherApps
+import com.eblan.launcher.ui.util.getApplicationScreenTextColor
+import com.eblan.launcher.ui.util.getBackgroundColor
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.debounce

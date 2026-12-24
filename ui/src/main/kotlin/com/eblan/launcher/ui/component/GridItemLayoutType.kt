@@ -15,7 +15,7 @@
  *   limitations under the License.
  *
  */
-package com.eblan.launcher.feature.home.component
+package com.eblan.launcher.ui.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,7 +26,7 @@ import androidx.compose.ui.Modifier
 import com.eblan.launcher.domain.model.grid.LayoutType
 
 @Composable
-internal fun GridItemLayoutType(
+fun GridItemLayoutType(
     // Layout and Modifier
     layoutType: LayoutType,
     modifier: Modifier = Modifier,
