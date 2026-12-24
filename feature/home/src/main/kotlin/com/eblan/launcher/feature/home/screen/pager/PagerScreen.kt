@@ -36,7 +36,6 @@ import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.draganddrop.dragAndDropTarget
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
@@ -124,6 +123,7 @@ import com.eblan.launcher.feature.home.component.LayoutCoordinatesHolder
 import com.eblan.launcher.feature.home.component.PageIndicator
 import com.eblan.launcher.feature.home.component.SparkleGridLayout
 import com.eblan.launcher.feature.home.component.captureLayoutCoordinates
+import com.eblan.launcher.feature.home.component.detectHeldItemDragGestures
 import com.eblan.launcher.feature.home.component.pagerTransitionEffect
 import com.eblan.launcher.feature.home.model.Drag
 import com.eblan.launcher.feature.home.model.GridItemSource
@@ -921,7 +921,10 @@ internal fun PagerScreen(
             .run {
                 if (!lockMovement) {
                     pointerInput(pagerScreenState) {
-                        detectDragGesturesAfterLongPress(
+                        detectHeldItemDragGestures(
+                            isItemHeld = {
+                                pagerScreenState.overlayImageBitmap != null
+                            },
                             onDragStart = { pointerOffset ->
                                 val rootPointerOffset =
                                     requireNotNull(sharedTransitionLayoutCoordinatesHolder.coordinates)
@@ -935,7 +938,7 @@ internal fun PagerScreen(
                             onDragCancel = {
                                 pagerScreenState.updateDrag(Drag.Cancel)
                             },
-                            onDrag = { _, dragAmount ->
+                            onDrag = { dragAmount ->
                                 pagerScreenState.drag(dragAmount)
                             },
                         )
