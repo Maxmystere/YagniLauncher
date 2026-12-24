@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.eblan.launcher.domain.grid.getGrabbedCell
 import com.eblan.launcher.domain.grid.getWidgetGridItemSize
 import com.eblan.launcher.domain.grid.getWidgetGridItemSpan
 import com.eblan.launcher.domain.grid.isGridItemSpanWithinBounds
@@ -124,6 +125,8 @@ internal fun handleDragGridItem(
     // Drag State
     drag: Drag,
     dragIntOffset: IntOffset,
+    overlayIntOffset: IntOffset?,
+    overlayIntSize: IntSize?,
     isDragging: Boolean,
     isVisibleOverlay: Boolean,
     lockMovement: Boolean,
@@ -184,6 +187,17 @@ internal fun handleDragGridItem(
         pageCount = dockPageCount,
     )
 
+    val grabbedCell = calculateGrabbedCell(
+        // Item
+        gridItem = moveGridItemResult?.movingGridItem,
+        gridItemSource = gridItemSource,
+        // Position
+        dragIntOffset = dragIntOffset,
+        overlayIntOffset = overlayIntOffset,
+        overlayIntSize = overlayIntSize,
+        layoutDirection = layoutDirection,
+    )
+
     when (val currentGridItemSource = gridItemSource ?: return) {
         is GridItemSource.Existing,
         is GridItemSource.ExistingFolder,
@@ -204,6 +218,7 @@ internal fun handleDragGridItem(
                     // Drag Position
                     dragX = layoutDirectionX,
                     dragY = localDragY,
+                    grabbedCell = grabbedCell,
                     // Safe Drawing Area
                     safeDrawingWidth = safeDrawingWidth,
                     safeDrawingHeight = safeDrawingHeight,
@@ -230,6 +245,7 @@ internal fun handleDragGridItem(
                     // Drag Coordinates
                     dragX = layoutDirectionX,
                     dragY = localDragY,
+                    grabbedCell = grabbedCell,
                     // Callbacks
                     onMoveGridItem = onMoveGridItem,
                     onCancelPendingMoveGridItem = onCancelPendingMoveGridItem,
@@ -314,6 +330,7 @@ private fun getMoveGridItem(
     // Position
     gridX: Int,
     gridY: Int,
+    grabbedCell: IntOffset,
     // Item
     gridItem: GridItem,
     gridItemSource: GridItemSource,
@@ -327,6 +344,7 @@ private fun getMoveGridItem(
             // Coordinates
             x = gridX,
             y = gridY,
+            grabbedCell = grabbedCell,
             // Cell Dimensions
             cellWidth = cellWidth,
             cellHeight = cellHeight,
@@ -495,10 +513,48 @@ private fun animateScrollToPage(
     }
 }
 
+private fun calculateGrabbedCell(
+    // Item
+    gridItem: GridItem?,
+    gridItemSource: GridItemSource?,
+    // Position
+    dragIntOffset: IntOffset,
+    overlayIntOffset: IntOffset?,
+    overlayIntSize: IntSize?,
+    layoutDirection: LayoutDirection,
+): IntOffset {
+    if (gridItem == null ||
+        gridItemSource !is GridItemSource.Existing ||
+        overlayIntOffset == null ||
+        overlayIntSize == null
+    ) {
+        return IntOffset.Zero
+    }
+
+    val x = dragIntOffset.x - overlayIntOffset.x
+
+    return IntOffset(
+        x = getGrabbedCell(
+            position = when (layoutDirection) {
+                LayoutDirection.Ltr -> x
+                LayoutDirection.Rtl -> overlayIntSize.width - x
+            },
+            size = overlayIntSize.width,
+            span = gridItem.columnSpan,
+        ),
+        y = getGrabbedCell(
+            position = dragIntOffset.y - overlayIntOffset.y,
+            size = overlayIntSize.height,
+            span = gridItem.rowSpan,
+        ),
+    )
+}
+
 private fun getStartPosition(
     // Coordinates
     x: Int,
     y: Int,
+    grabbedCell: IntOffset = IntOffset.Zero,
     // Cell Dimensions
     cellWidth: Int,
     cellHeight: Int,
@@ -512,8 +568,8 @@ private fun getStartPosition(
     val safeColumnSpan = columnSpan.coerceIn(1, columns)
     val safeRowSpan = rowSpan.coerceIn(1, rows)
 
-    val targetColumn = x / cellWidth
-    val targetRow = y / cellHeight
+    val targetColumn = x / cellWidth - grabbedCell.x
+    val targetRow = y / cellHeight - grabbedCell.y
 
     val maxStartColumn = (columns - safeColumnSpan).coerceAtLeast(0)
     val maxStartRow = (rows - safeRowSpan).coerceAtLeast(0)
@@ -585,6 +641,7 @@ private fun dragGridItem(
     // Drag Coordinates
     dragX: Int,
     dragY: Int,
+    grabbedCell: IntOffset,
     // Callbacks
     onMoveGridItem: (
         movingGridItem: GridItem,
@@ -617,6 +674,7 @@ private fun dragGridItem(
         // Position
         gridX = dragX,
         gridY = dragY,
+        grabbedCell = grabbedCell,
         // Item
         gridItem = movingGridItem,
         gridItemSource = gridItemSource,
@@ -624,7 +682,8 @@ private fun dragGridItem(
         currentPage = currentPage,
     )
 
-    if (newMovingGridItem == movingGridItem) {
+    // A refused move is tried again, because it can succeed from another part of the same cell
+    if (newMovingGridItem == movingGridItem && moveGridItemResult.isSuccess) {
         onUpdateAssociate(Associate.Grid)
         onUpdateSharedElementKey(
             SharedElementKey(
@@ -672,6 +731,7 @@ private fun dragDockGridItem(
     // Drag Position
     dragX: Int,
     dragY: Int,
+    grabbedCell: IntOffset,
     // Safe Drawing Area
     safeDrawingWidth: Int,
     safeDrawingHeight: Int,
@@ -707,6 +767,7 @@ private fun dragDockGridItem(
         // Position
         gridX = dragX,
         gridY = dockY,
+        grabbedCell = grabbedCell,
         // Item
         gridItem = movingGridItem,
         gridItemSource = gridItemSource,
@@ -714,7 +775,8 @@ private fun dragDockGridItem(
         currentPage = currentPage,
     )
 
-    if (newMovingGridItem == movingGridItem) {
+    // A refused move is tried again, because it can succeed from another part of the same cell
+    if (newMovingGridItem == movingGridItem && moveGridItemResult.isSuccess) {
         onUpdateAssociate(Associate.Dock)
         onUpdateSharedElementKey(
             SharedElementKey(

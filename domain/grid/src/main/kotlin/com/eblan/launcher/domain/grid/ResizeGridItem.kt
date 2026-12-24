@@ -126,6 +126,24 @@ fun resizeWidgetGridItemWithPixels(
 }
 
 /**
+ * Keeps the size of a widget within the limits that its provider allows.
+ *
+ * @param size The requested size in pixels.
+ * @param minResizeSize The smallest allowed size in pixels, or zero if there is none.
+ * @param maxResizeSize The largest allowed size in pixels, or zero if there is none.
+ * @return The allowed size in pixels.
+ */
+fun limitWidgetSize(
+    size: Int,
+    minResizeSize: Int,
+    maxResizeSize: Int,
+): Int = when {
+    minResizeSize > 0 && size <= minResizeSize -> minResizeSize
+    maxResizeSize in 1..<size -> maxResizeSize
+    else -> size
+}
+
+/**
  * Converts pixel dimensions to grid-cell spans, rounding up and enforcing a minimum span of one.
  *
  * @param width The width in pixels.
