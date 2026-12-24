@@ -16,6 +16,6 @@
   ~
   -->
 <resources>
-    <string name="app_name">Yagni Launcher</string>
+    <string name="app_name">Yagni Personal</string>
     <string name="action_name">Akcja Yagni</string>
 </resources>

@@ -27,7 +27,7 @@ internal const val DEFAULT_WAIT_TIMEOUT_MS = 5_000L
 
 internal fun prepareTarget(): String {
     val packageName = InstrumentationRegistry.getArguments().getString("targetAppId")
-        ?: "com.eblan.launcher"
+        ?: "io.github.maxmystere.yagni"
     val uiDevice = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
     val resolvedHome = uiDevice.executeShellCommand(
         "cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME",

@@ -16,7 +16,7 @@
   ~
   -->
 <resources>
-    <string name="choose_yagni_launcher">Escoller Yagni Launcher</string>
+    <string name="choose_yagni_launcher">Escoller Yagni Personal</string>
     <string name="default_launcher">Launcher predeterminado</string>
     <string name="themes_icon_packs">Temas, paquetes de iconas</string>
     <string name="grid_icon_dock_and_more">Cuadrícula, icona, dock</string>
