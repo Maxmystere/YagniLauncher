@@ -17,7 +17,6 @@
  */
 package com.eblan.launcher.feature.home.screen.folder
 
-import android.content.Intent.parseUri
 import android.graphics.Rect
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.BorderStroke
@@ -82,6 +81,7 @@ import com.eblan.launcher.feature.home.component.toImageBitmapOrNull
 import com.eblan.launcher.feature.home.model.Drag
 import com.eblan.launcher.feature.home.model.SharedElementKey
 import com.eblan.launcher.feature.home.util.LocalRecordAppLaunch
+import com.eblan.launcher.feature.home.util.LocalStartShortcutIntent
 import com.eblan.launcher.feature.home.util.getAppFolderAlpha
 import com.eblan.launcher.feature.home.util.getBackgroundColor
 import com.eblan.launcher.feature.home.util.getFolderBorderColor
@@ -848,9 +848,11 @@ private fun InteractiveShortcutConfigGridItem(
     val launcherApps = LocalLauncherApps.current
     val androidStatusBarManagerWrapper = LocalStatusBarManager.current
     val onRecordAppLaunch = LocalRecordAppLaunch.current
+    val onStartShortcutIntent = LocalStartShortcutIntent.current
     val context = LocalContext.current
     val currentOnDismiss by rememberUpdatedState(onDismiss)
     val currentOnRecordAppLaunch by rememberUpdatedState(onRecordAppLaunch)
+    val currentOnStartShortcutIntent by rememberUpdatedState(onStartShortcutIntent)
 
     val scope = rememberCoroutineScope()
 
@@ -943,7 +945,7 @@ private fun InteractiveShortcutConfigGridItem(
                             },
                             onTap = {
                                 data.shortcutIntentUri?.let { currentShortcutIntentUri ->
-                                    context.startActivity(parseUri(currentShortcutIntentUri, 0))
+                                    currentOnStartShortcutIntent(currentShortcutIntentUri)
 
                                     currentOnDismiss()
                                 }
@@ -1059,6 +1061,7 @@ private fun InteractiveNestedFolderGridItem(
     val launcherApps = LocalLauncherApps.current
     val androidStatusBarManagerWrapper = LocalStatusBarManager.current
     val onRecordAppLaunch = LocalRecordAppLaunch.current
+    val onStartShortcutIntent = LocalStartShortcutIntent.current
     val context = LocalContext.current
     val currentOnRecordAppLaunch by rememberUpdatedState(onRecordAppLaunch)
 
@@ -1091,10 +1094,10 @@ private fun InteractiveNestedFolderGridItem(
                 appFolderGridItem = nestedAppFolderGridItem,
                 hasShortcutHostPermission = hasShortcutHostPermission,
                 sourceBounds = sourceBounds,
-                // Android Context and Wrappers
-                context = context,
+                // Android Wrappers
                 launcherApps = launcherApps,
                 // Callbacks
+                onStartShortcutIntent = onStartShortcutIntent,
                 onRecordAppLaunch = onRecordAppLaunch,
             )
 

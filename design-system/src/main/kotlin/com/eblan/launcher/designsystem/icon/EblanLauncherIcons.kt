@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.ArrowDropUp
 import androidx.compose.material.icons.filled.AudioFile
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BrokenImage
+import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
@@ -86,6 +87,7 @@ object EblanLauncherIcons {
     val LockOpen = Icons.Default.LockOpen
     val Done = Icons.Default.Done
     val BrokenImage = Icons.Default.BrokenImage
+    val BugReport = Icons.Default.BugReport
     val KeyboardArrowUp = Icons.Default.KeyboardArrowUp
     val KeyboardArrowDown = Icons.Default.KeyboardArrowDown
     val Public = Icons.Default.Public

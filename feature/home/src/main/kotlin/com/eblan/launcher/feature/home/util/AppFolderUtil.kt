@@ -17,8 +17,6 @@
  */
 package com.eblan.launcher.feature.home.util
 
-import android.content.Context
-import android.content.Intent.parseUri
 import android.graphics.Rect
 import com.eblan.launcher.domain.model.folder.FolderEntry
 import com.eblan.launcher.domain.model.folder.FolderPopup
@@ -33,10 +31,10 @@ internal fun openAppFolderGridItem(
     appFolderGridItem: GridItem,
     hasShortcutHostPermission: Boolean,
     sourceBounds: Rect,
-    // Android Context and Wrappers
-    context: Context,
+    // Android Wrappers
     launcherApps: AndroidLauncherAppsWrapper,
     // Callbacks
+    onStartShortcutIntent: (shortcutIntentUri: String) -> Unit,
     onRecordAppLaunch: (serialNumber: Long, componentName: String) -> Unit,
 ): Boolean = when (val data = appFolderGridItem.data) {
     is GridItemData.ApplicationInfo -> {
@@ -72,7 +70,7 @@ internal fun openAppFolderGridItem(
         val shortcutIntentUri = data.shortcutIntentUri
 
         if (shortcutIntentUri != null) {
-            context.startActivity(parseUri(shortcutIntentUri, 0))
+            onStartShortcutIntent(shortcutIntentUri)
         }
 
         shortcutIntentUri != null

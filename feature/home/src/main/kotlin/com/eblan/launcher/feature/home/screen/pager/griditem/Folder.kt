@@ -80,6 +80,7 @@ import com.eblan.launcher.feature.home.model.Drag
 import com.eblan.launcher.feature.home.model.SharedElementKey
 import com.eblan.launcher.feature.home.screen.pager.handleConflictingGridItem
 import com.eblan.launcher.feature.home.util.LocalRecordAppLaunch
+import com.eblan.launcher.feature.home.util.LocalStartShortcutIntent
 import com.eblan.launcher.feature.home.util.getAppFolderAlpha
 import com.eblan.launcher.feature.home.util.getBackgroundColor
 import com.eblan.launcher.feature.home.util.getFolderBorderColor
@@ -164,6 +165,7 @@ internal fun InteractiveFolderGridItem(
     val launcherApps = LocalLauncherApps.current
     val androidStatusBarManagerWrapper = LocalStatusBarManager.current
     val onRecordAppLaunch = LocalRecordAppLaunch.current
+    val onStartShortcutIntent = LocalStartShortcutIntent.current
     val context = LocalContext.current
 
     val scope = rememberCoroutineScope()
@@ -209,10 +211,10 @@ internal fun InteractiveFolderGridItem(
                 appFolderGridItem = appFolderGridItem,
                 hasShortcutHostPermission = hasShortcutHostPermission,
                 sourceBounds = sourceBounds,
-                // Android Context and Wrappers
-                context = context,
+                // Android Wrappers
                 launcherApps = launcherApps,
                 // Callbacks
+                onStartShortcutIntent = onStartShortcutIntent,
                 onRecordAppLaunch = onRecordAppLaunch,
             )
         } else {

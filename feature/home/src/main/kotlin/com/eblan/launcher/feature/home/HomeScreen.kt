@@ -17,54 +17,33 @@
  */
 package com.eblan.launcher.feature.home
 
-import android.Manifest
-import android.os.Build
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.ReportDrawn
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.eblan.launcher.designsystem.component.EblanDialog
 import com.eblan.launcher.domain.model.application.EblanApplicationInfoGroup
 import com.eblan.launcher.domain.model.application.EblanApplicationInfoTag
 import com.eblan.launcher.domain.model.application.GetEblanApplicationInfosByTag
@@ -95,11 +74,10 @@ import com.eblan.launcher.feature.home.screen.editpage.EditGridPageScreen
 import com.eblan.launcher.feature.home.screen.loading.LoadingScreen
 import com.eblan.launcher.feature.home.screen.pager.PagerScreen
 import com.eblan.launcher.feature.home.util.LocalRecordAppLaunch
+import com.eblan.launcher.feature.home.util.LocalStartShortcutIntent
+import com.eblan.launcher.feature.home.util.rememberStartShortcutIntent
 import com.eblan.launcher.ui.local.LocalWallpaperManager
-import com.google.accompanist.permissions.ExperimentalPermissionsApi
-import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import kotlinx.coroutines.flow.StateFlow
-import com.eblan.launcher.common.R as commonR
 
 @Composable
 internal fun HomeRoute(
@@ -133,6 +111,7 @@ internal fun HomeRoute(
 
     CompositionLocalProvider(
         LocalRecordAppLaunch provides viewModel::recordAppLaunch,
+        LocalStartShortcutIntent provides rememberStartShortcutIntent(),
     ) {
         HomeScreen(
             // General State
@@ -907,55 +886,6 @@ private fun Success(
             }
         }
     }
-
-    RequestPermissionsEffect()
-}
-
-@OptIn(ExperimentalPermissionsApi::class)
-@Composable
-private fun RequestPermissionsEffect(modifier: Modifier = Modifier) {
-    val permissions = remember {
-        buildList {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                add(Manifest.permission.POST_NOTIFICATIONS)
-            }
-            add(Manifest.permission.CALL_PHONE)
-        }
-    }
-
-    val notificationsPermissionState =
-        rememberMultiplePermissionsState(
-            permissions = permissions,
-        )
-
-    var showTextDialog by remember { mutableStateOf(false) }
-
-    LaunchedEffect(notificationsPermissionState) {
-        if (notificationsPermissionState.shouldShowRationale) {
-            showTextDialog = true
-        } else {
-            notificationsPermissionState.launchMultiplePermissionRequest()
-        }
-    }
-
-    if (showTextDialog) {
-        TextDialog(
-            // Content
-            title = stringResource(R.string.request_permissions),
-            text = stringResource(R.string.allow_permissions_so_we_can_inform_you_about_important_crash_reports_and_make_phone_shortcuts),
-            // Layout
-            modifier = modifier,
-            // Callbacks
-            onDismissRequest = {
-                showTextDialog = false
-            },
-            onClick = {
-                notificationsPermissionState.launchMultiplePermissionRequest()
-
-                showTextDialog = false
-            },
-        )
-    }
 }
 
 @Composable
@@ -988,55 +918,6 @@ private fun produceHomeTextColorState(
                     Theme.Wallpaper,
                     -> if (isSystemDarkTheme) TextColor.Dark else TextColor.Light
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun TextDialog(
-    // Content
-    title: String,
-    text: String,
-    // Layout
-    modifier: Modifier = Modifier,
-    // Callbacks
-    onDismissRequest: () -> Unit,
-    onClick: () -> Unit,
-) {
-    EblanDialog(
-        modifier = modifier,
-        onDismissRequest = onDismissRequest,
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
-        )
-
-        Column(
-            modifier = Modifier.verticalScroll(rememberScrollState()),
-        ) {
-            Text(
-                text = text,
-            )
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.End,
-        ) {
-            TextButton(
-                onClick = onDismissRequest,
-            ) {
-                Text(text = stringResource(R.string.later))
-            }
-
-            Spacer(modifier = Modifier.width(8.dp))
-
-            Button(
-                onClick = onClick,
-            ) {
-                Text(text = stringResource(commonR.string.okay))
             }
         }
     }

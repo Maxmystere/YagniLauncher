@@ -66,7 +66,7 @@ Concrete persistence implementations behind the `domain:repository` interfaces:
 
 ### Platform
 
-`platform` is an Android library that owns integrations with system APIs such as `LauncherApps`, `PackageManager`, `WallpaperManager`, `AppWidgetManager`, locale, and notifications. It also owns Android-specific image serialization, material color-scheme resolution, file management, and icon-key generation.
+`platform` is an Android library that owns integrations with system APIs such as `LauncherApps`, `PackageManager`, `WallpaperManager`, `AppWidgetManager`, and locale. It also owns Android-specific image serialization, material color-scheme resolution, file management, and icon-key generation.
 
 `domain:platform` contains Android-independent contracts needed by domain logic. The `platform` module implements and binds the relevant contracts. Some Android-facing wrapper interfaces also live in `platform` for consumers such as `ui`.
 
