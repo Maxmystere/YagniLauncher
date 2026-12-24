@@ -21,8 +21,8 @@ import com.eblan.launcher.domain.grid.rectanglesOverlap
 import com.eblan.launcher.domain.model.grid.GridItem
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeMark
@@ -80,7 +80,7 @@ class GridChangeScheduler(
         scheduledChange = change
 
         return scope.launch {
-            delay(delay)
+            withTimeoutOrNull(delay) { change.finishRequest.join() }
 
             change.isApplying = true
 
@@ -101,6 +101,13 @@ class GridChangeScheduler(
         }
     }
 
+    /** Applies the change of [currentJob] without waiting any longer, and returns when it is applied. */
+    suspend fun finish(currentJob: Job?) {
+        scheduledChange?.takeIf { change -> change.job === currentJob }?.finishRequest?.complete()
+
+        currentJob?.join()
+    }
+
     private fun GridItem.overlapsAny(gridItems: List<GridItem>): Boolean = gridItems.any { gridItem ->
         gridItem.id != id &&
             gridItem.page == page &&
@@ -118,6 +125,8 @@ class GridChangeScheduler(
         var job: Job? = null
 
         var isApplying = false
+
+        val finishRequest = Job()
     }
 
     private companion object {

@@ -36,7 +36,6 @@ import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.draganddrop.dragAndDropTarget
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Box
@@ -76,6 +75,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.util.Consumer
@@ -123,6 +123,7 @@ import com.eblan.launcher.feature.home.component.LayoutCoordinatesHolder
 import com.eblan.launcher.feature.home.component.PageIndicator
 import com.eblan.launcher.feature.home.component.SparkleGridLayout
 import com.eblan.launcher.feature.home.component.captureLayoutCoordinates
+import com.eblan.launcher.feature.home.component.detectHeldItemDragGestures
 import com.eblan.launcher.feature.home.component.pagerTransitionEffect
 import com.eblan.launcher.feature.home.model.Drag
 import com.eblan.launcher.feature.home.model.GridItemSource
@@ -143,6 +144,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
@@ -218,6 +220,7 @@ internal fun PagerScreen(
         gridHeight: Int,
     ) -> Unit,
     onCancelPendingMoveGridItem: () -> Unit,
+    onFinishMoveGridItem: suspend () -> MoveGridItemResult?,
     onResizeGridItem: (
         gridItem: GridItem,
         columns: Int,
@@ -598,57 +601,73 @@ internal fun PagerScreen(
         onShortcutsChanged = onShortcutsChanged,
     )
 
+    fun moveDraggedGridItem(
+        drag: Drag,
+        dragIntOffset: IntOffset,
+        moveGridItemResult: MoveGridItemResult?,
+    ) {
+        handleDragGridItem(
+            // Grid Dimensions
+            columns = currentHomeSettings.columns,
+            rows = currentHomeSettings.rows,
+            gridIndex = gridHorizontalPagerState.currentPage,
+            infiniteScroll = currentHomeSettings.infiniteScroll && currentHomeSettings.pageCount > 1,
+            pageCount = currentHomeSettings.pageCount,
+            // Dock Dimensions
+            dockColumns = currentHomeSettings.dockColumns,
+            dockRows = currentHomeSettings.dockRows,
+            dockIndex = dockGridHorizontalPagerState.currentPage,
+            dockInfiniteScroll = currentHomeSettings.dockInfiniteScroll && currentHomeSettings.dockPageCount > 1,
+            dockPageCount = currentHomeSettings.dockPageCount,
+            dockHeightPx = currentDockHeightPx,
+            // Screen and Layout
+            screenWidth = currentScreenWidth,
+            screenHeight = currentScreenHeight,
+            pageIndicatorHeightPx = currentPageIndicatorHeightPx,
+            layoutDirection = currentLayoutDirection,
+            leftPadding = currentLeftPadding,
+            topPadding = currentTopPadding,
+            rightPadding = currentRightPadding,
+            bottomPadding = currentBottomPadding,
+            // Drag State
+            drag = drag,
+            dragIntOffset = dragIntOffset,
+            overlayIntOffset = pagerScreenState.overlayIntOffset,
+            overlayIntSize = pagerScreenState.overlayIntSize,
+            isDragging = pagerScreenState.isDragging,
+            isVisibleOverlay = currentIsVisibleOverlay.value,
+            lockMovement = currentLockMovement,
+            // Grid and Scroll State
+            gridItemSource = currentGridItemSource.value,
+            moveGridItemResult = moveGridItemResult,
+            isGridScrollInProgress = gridHorizontalPagerState.isScrollInProgress,
+            isDockScrollInProgress = dockGridHorizontalPagerState.isScrollInProgress,
+            // Callbacks
+            onMoveGridItem = onMoveGridItem,
+            onCancelPendingMoveGridItem = onCancelPendingMoveGridItem,
+            onUpdateAssociate = pagerScreenState::updateAssociate,
+            onUpdateSharedElementKey = pagerScreenState::updateSharedElementKey,
+        )
+    }
+
     LaunchedEffect(
         key1 = pagerScreenState,
         key2 = lockMovement,
     ) {
         if (lockMovement) return@LaunchedEffect
 
-        // Also follows the result, because the finger can have left its cell while the move was applied
+        // The finger can rest while a move is applied or a page is scrolling, so this also follows those
         snapshotFlow {
-            pagerScreenState.dragIntOffset to currentMoveGridItemResult.value
+            Triple(
+                pagerScreenState.dragIntOffset,
+                currentMoveGridItemResult.value,
+                gridHorizontalPagerState.isScrollInProgress || dockGridHorizontalPagerState.isScrollInProgress,
+            )
         }.collect { (currentDragIntOffset, dragMoveGridItemResult) ->
-            handleDragGridItem(
-                // Grid Dimensions
-                columns = currentHomeSettings.columns,
-                rows = currentHomeSettings.rows,
-                gridIndex = gridHorizontalPagerState.currentPage,
-                infiniteScroll = currentHomeSettings.infiniteScroll && currentHomeSettings.pageCount > 1,
-                pageCount = currentHomeSettings.pageCount,
-                // Dock Dimensions
-                dockColumns = currentHomeSettings.dockColumns,
-                dockRows = currentHomeSettings.dockRows,
-                dockIndex = dockGridHorizontalPagerState.currentPage,
-                dockInfiniteScroll = currentHomeSettings.dockInfiniteScroll && currentHomeSettings.dockPageCount > 1,
-                dockPageCount = currentHomeSettings.dockPageCount,
-                dockHeightPx = currentDockHeightPx,
-                // Screen and Layout
-                screenWidth = currentScreenWidth,
-                screenHeight = currentScreenHeight,
-                pageIndicatorHeightPx = currentPageIndicatorHeightPx,
-                layoutDirection = currentLayoutDirection,
-                leftPadding = currentLeftPadding,
-                topPadding = currentTopPadding,
-                rightPadding = currentRightPadding,
-                bottomPadding = currentBottomPadding,
-                // Drag State
+            moveDraggedGridItem(
                 drag = pagerScreenState.drag,
                 dragIntOffset = currentDragIntOffset,
-                overlayIntOffset = pagerScreenState.overlayIntOffset,
-                overlayIntSize = pagerScreenState.overlayIntSize,
-                isDragging = pagerScreenState.isDragging,
-                isVisibleOverlay = currentIsVisibleOverlay.value,
-                lockMovement = currentLockMovement,
-                // Grid and Scroll State
-                gridItemSource = currentGridItemSource.value,
                 moveGridItemResult = dragMoveGridItemResult,
-                isGridScrollInProgress = gridHorizontalPagerState.isScrollInProgress,
-                isDockScrollInProgress = dockGridHorizontalPagerState.isScrollInProgress,
-                // Callbacks
-                onMoveGridItem = onMoveGridItem,
-                onCancelPendingMoveGridItem = onCancelPendingMoveGridItem,
-                onUpdateAssociate = pagerScreenState::updateAssociate,
-                onUpdateSharedElementKey = pagerScreenState::updateSharedElementKey,
             )
 
             handleAnimateScrollToPage(
@@ -677,6 +696,27 @@ internal fun PagerScreen(
     ) {
         if (lockMovement) return@LaunchedEffect
 
+        var dropMoveGridItemResult = currentMoveGridItemResult.value
+
+        if (pagerScreenState.drag == Drag.End &&
+            pagerScreenState.isDragging &&
+            currentIsVisibleOverlay.value &&
+            currentGridItemSource.value != null
+        ) {
+            // The item can be dropped before it took its place, or while its page is still scrolling
+            snapshotFlow {
+                gridHorizontalPagerState.isScrollInProgress || dockGridHorizontalPagerState.isScrollInProgress
+            }.first { isScrollInProgress -> !isScrollInProgress }
+
+            moveDraggedGridItem(
+                drag = Drag.Dragging,
+                dragIntOffset = pagerScreenState.dragIntOffset,
+                moveGridItemResult = dropMoveGridItemResult,
+            )
+
+            dropMoveGridItemResult = onFinishMoveGridItem()
+        }
+
         handleDropGridItem(
             // Context and Environment
             context = context,
@@ -699,7 +739,7 @@ internal fun PagerScreen(
             drag = pagerScreenState.drag,
             gridItemSource = currentGridItemSource.value,
             isDragging = pagerScreenState.isDragging,
-            moveGridItemResult = currentMoveGridItemResult.value,
+            moveGridItemResult = dropMoveGridItemResult,
             lockMovement = currentLockMovement,
             isVisibleOverlay = currentIsVisibleOverlay.value,
             // Grid and Layout Callbacks
@@ -881,7 +921,10 @@ internal fun PagerScreen(
             .run {
                 if (!lockMovement) {
                     pointerInput(pagerScreenState) {
-                        detectDragGesturesAfterLongPress(
+                        detectHeldItemDragGestures(
+                            isItemHeld = {
+                                pagerScreenState.overlayImageBitmap != null
+                            },
                             onDragStart = { pointerOffset ->
                                 val rootPointerOffset =
                                     requireNotNull(sharedTransitionLayoutCoordinatesHolder.coordinates)
@@ -895,7 +938,7 @@ internal fun PagerScreen(
                             onDragCancel = {
                                 pagerScreenState.updateDrag(Drag.Cancel)
                             },
-                            onDrag = { _, dragAmount ->
+                            onDrag = { dragAmount ->
                                 pagerScreenState.drag(dragAmount)
                             },
                         )

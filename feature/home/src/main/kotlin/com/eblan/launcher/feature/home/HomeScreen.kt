@@ -193,6 +193,7 @@ internal fun HomeRoute(
             onResetPinGridItem = viewModel::resetPinGridItem,
             onMoveGridItem = viewModel::moveGridItem,
             onCancelPendingMoveGridItem = viewModel::cancelPendingMoveGridItem,
+            onFinishMoveGridItem = viewModel::finishMoveGridItem,
             onUpdateMoveGridItemResult = viewModel::updateMoveGridItemResult,
             onUpdateGridItemsAfterMove = viewModel::updateGridItemsAfterMove,
             onResizeGridItem = viewModel::resizeGridItem,
@@ -318,6 +319,7 @@ internal fun HomeScreen(
         gridHeight: Int,
     ) -> Unit,
     onCancelPendingMoveGridItem: () -> Unit,
+    onFinishMoveGridItem: suspend () -> MoveGridItemResult?,
     onUpdateMoveGridItemResult: (MoveGridItemResult) -> Unit,
     onUpdateGridItemsAfterMove: (MoveGridItemResult) -> Unit,
     onResizeGridItem: (
@@ -458,6 +460,7 @@ internal fun HomeScreen(
                 onResetGridAfterDeleteGridItem = onResetGridAfterDeleteGridItem,
                 onMoveGridItem = onMoveGridItem,
                 onCancelPendingMoveGridItem = onCancelPendingMoveGridItem,
+                onFinishMoveGridItem = onFinishMoveGridItem,
                 onUpdateGridItemsAfterMove = onUpdateGridItemsAfterMove,
                 onUpdateMoveGridItemResult = onUpdateMoveGridItemResult,
                 // Pin Item Actions
@@ -580,6 +583,7 @@ private fun Success(
         gridHeight: Int,
     ) -> Unit,
     onCancelPendingMoveGridItem: () -> Unit,
+    onFinishMoveGridItem: suspend () -> MoveGridItemResult?,
     onUpdateGridItemsAfterMove: (MoveGridItemResult) -> Unit,
     onUpdateMoveGridItemResult: (MoveGridItemResult) -> Unit,
     // Pin Item Actions
@@ -782,6 +786,7 @@ private fun Success(
                     onEditGridItem = onEditGridItem,
                     onMoveGridItem = onMoveGridItem,
                     onCancelPendingMoveGridItem = onCancelPendingMoveGridItem,
+                    onFinishMoveGridItem = onFinishMoveGridItem,
                     onResizeGridItem = onResizeGridItem,
                     onResizeCancel = onResetGridAfterResize,
                     onResizeEnd = onResetGridAfterResize,

@@ -392,6 +392,13 @@ internal class HomeViewModel @Inject constructor(
         }
     }
 
+    /** Applies a move that is still waiting, and returns the result of the last move. */
+    suspend fun finishMoveGridItem(): MoveGridItemResult? {
+        gridChangeScheduler.finish(moveGridItemJob)
+
+        return _moveGridItemResult.value
+    }
+
     fun cancelPendingMoveGridItem() {
         gridChangeScheduler.cancelPending(moveGridItemJob)
     }
