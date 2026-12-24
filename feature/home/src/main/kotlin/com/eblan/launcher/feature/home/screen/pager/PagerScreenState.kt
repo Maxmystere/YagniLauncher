@@ -711,6 +711,45 @@ internal class PagerScreenState(
         showSearchScreen = false
     }
 
+    /**
+     * Returns to the home screen when the search is open, for when the user leaves the launcher.
+     *
+     * Nothing is animated, as the user would only see the animation after coming back.
+     */
+    fun leaveSearchScreen(
+        onUpdateIsVisibleOverlay: (Boolean) -> Unit,
+        onResetFolderEblanApplicationInfoEntries: () -> Unit,
+    ) {
+        if (!showSearchScreen) return
+
+        dismissEblanApplicationInfoMenu()
+
+        dismissPrivateEblanApplicationInfoMenu()
+
+        dismissFolderEblanApplicationMenu()
+
+        dismissFolderEblanApplicationInfoGridItemMenu()
+
+        closeAppDrawerWithoutAnimation(onResetFolderEblanApplicationInfoEntries)
+
+        onUpdateIsVisibleOverlay(false)
+    }
+
+    private fun closeAppDrawerWithoutAnimation(
+        onResetFolderEblanApplicationInfoEntries: () -> Unit,
+    ) {
+        eblanApplicationInfoGroup = null
+
+        onResetFolderEblanApplicationInfoEntries()
+
+        closeSearchScreen()
+
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            applicationScreenSwipeY.snapTo(screenHeight.toFloat())
+            appWidgetScreenSwipeY.snapTo(screenHeight.toFloat())
+        }
+    }
+
     fun dismissApplicationScreen() {
         closeSearchScreen()
 
@@ -1242,18 +1281,9 @@ internal class PagerScreenState(
 
             isDragging = true
 
-            eblanApplicationInfoGroup = null
-
             onResetFolderGridItemEntries()
 
-            onResetFolderEblanApplicationInfoEntries()
-
-            closeSearchScreen()
-
-            scope.launch(start = CoroutineStart.UNDISPATCHED) {
-                applicationScreenSwipeY.snapTo(screenHeight.toFloat())
-                appWidgetScreenSwipeY.snapTo(screenHeight.toFloat())
-            }
+            closeAppDrawerWithoutAnimation(onResetFolderEblanApplicationInfoEntries)
 
             onUpdateIsVisibleOverlay(true)
         }

@@ -81,6 +81,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.util.Consumer
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.eblan.launcher.designsystem.icon.EblanLauncherIcons
@@ -600,6 +601,14 @@ internal fun PagerScreen(
         onPackageChanged = onPackageChanged,
         onShortcutsChanged = onShortcutsChanged,
     )
+
+    // HomeHandler ignores the home button when it is pressed in another app, so clean up when leaving
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        pagerScreenState.leaveSearchScreen(
+            onUpdateIsVisibleOverlay = onUpdateIsVisibleOverlay,
+            onResetFolderEblanApplicationInfoEntries = onResetFolderEblanApplicationInfoEntries,
+        )
+    }
 
     fun moveDraggedGridItem(
         drag: Drag,

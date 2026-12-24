@@ -57,8 +57,8 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -226,7 +226,8 @@ internal fun SearchScreen(
     val onRecordAppLaunch = LocalRecordAppLaunch.current
 
     val searchBarState = rememberSearchBarState()
-    val textFieldState = rememberTextFieldState()
+    // Not saveable, so that an old search does not come back when this screen opens again
+    val textFieldState = remember { TextFieldState() }
     val focusRequester = remember { FocusRequester() }
     val lazyGridState = rememberLazyGridState()
 
