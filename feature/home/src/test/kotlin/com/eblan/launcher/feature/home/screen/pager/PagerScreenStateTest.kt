@@ -33,7 +33,6 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import java.lang.reflect.Proxy
 
 class PagerScreenStateTest {
     private val pagerScreenState = getPagerScreenState()
@@ -158,12 +157,6 @@ class PagerScreenStateTest {
         folderIndex = 0,
         folderId = null,
     )
-
-    /** Creates a [T] that fails when it is used. */
-    private inline fun <reified T> unused(): T = Proxy.newProxyInstance(
-        T::class.java.classLoader,
-        arrayOf(T::class.java),
-    ) { _, method, _ -> error("${method.name} is not needed to open or close screens") } as T
 
     /** Finishes animations at once, with a frame every 16 milliseconds. */
     private class ImmediateFrameClock : MonotonicFrameClock {

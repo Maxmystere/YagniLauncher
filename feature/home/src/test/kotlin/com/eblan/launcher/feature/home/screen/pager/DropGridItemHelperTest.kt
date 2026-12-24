@@ -34,7 +34,6 @@ import com.eblan.launcher.feature.home.model.GridItemSource
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
-import java.lang.reflect.Proxy
 
 /** Uses a screen of 360 x 800 dp with 3 pixels per dp, a dock of 100 dp and a page indicator of 20 dp. */
 class DropGridItemHelperTest {
@@ -220,12 +219,6 @@ class DropGridItemHelperTest {
     private fun getPinItemRequest(): PinItemRequest = PinItemRequest::class.java.getDeclaredConstructor()
         .apply { isAccessible = true }
         .newInstance()
-
-    /** Creates a [T] that fails when it is used. */
-    private inline fun <reified T> unused(): T = Proxy.newProxyInstance(
-        T::class.java.classLoader,
-        arrayOf(T::class.java),
-    ) { _, method, _ -> error("${method.name} is not needed to drop a widget") } as T
 
     private companion object {
         const val APP_WIDGET_ID = 7

@@ -735,6 +735,7 @@ internal class PagerScreenState(
         onUpdateIsVisibleOverlay(false)
     }
 
+    /** Closes the app drawer and everything opened from it: the search, folders and widgets of an app. */
     private fun closeAppDrawerWithoutAnimation(
         onResetFolderEblanApplicationInfoEntries: () -> Unit,
     ) {
