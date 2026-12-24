@@ -20,6 +20,7 @@ package com.eblan.launcher.feature.home.component
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -66,6 +67,12 @@ internal fun ScreenEffect(
             .debounce(500L.milliseconds)
             .onEach(onGetLabel)
             .collect()
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            onGetLabel("")
+        }
     }
 
     LaunchedEffect(isScreenDismissed) {

@@ -58,7 +58,6 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.clearText
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -78,7 +77,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -128,6 +126,7 @@ import com.eblan.launcher.feature.home.component.HomeHandler
 import com.eblan.launcher.feature.home.component.LayoutCoordinatesHolder
 import com.eblan.launcher.feature.home.component.captureLayoutCoordinates
 import com.eblan.launcher.feature.home.component.getEblanUserTypeTitle
+import com.eblan.launcher.feature.home.component.rememberSearchTextFieldState
 import com.eblan.launcher.feature.home.model.Drag
 import com.eblan.launcher.feature.home.model.SearchScreenSharedBoundsKey
 import com.eblan.launcher.feature.home.model.SharedElementKey
@@ -226,7 +225,7 @@ internal fun SearchScreen(
     val onRecordAppLaunch = LocalRecordAppLaunch.current
 
     val searchBarState = rememberSearchBarState()
-    val textFieldState = rememberTextFieldState()
+    val textFieldState = rememberSearchTextFieldState()
     val focusRequester = remember { FocusRequester() }
     val lazyGridState = rememberLazyGridState()
 
@@ -294,6 +293,12 @@ internal fun SearchScreen(
         }
     }
 
+    fun leaveSearch() {
+        focusManager.clearFocus()
+        keyboardController?.hide()
+        onDismissAll()
+    }
+
     BackHandler {
         if (transition.targetState == EnterExitState.Visible) {
             focusManager.clearFocus()
@@ -303,9 +308,7 @@ internal fun SearchScreen(
     }
 
     HomeHandler {
-        focusManager.clearFocus()
-        keyboardController?.hide()
-        onDismissAll()
+        leaveSearch()
     }
 
     val sharedBoundsModifier = if (sharedBoundsEnabled) {
@@ -390,13 +393,13 @@ internal fun SearchScreen(
                             launchTopSearchResult(
                                 context = context,
                                 launcherApps = launcherApps,
-                                focusManager = focusManager,
                                 query = textFieldState.text.toString(),
                                 quickLaunchOnEnter = searchSettings.quickLaunchOnEnter,
                                 universalSearchResult = universalSearchResult,
                                 keyboardController = keyboardController,
                                 onSaveSearchHistory = onSaveSearchHistory,
                                 onRecordAppLaunch = onRecordAppLaunch,
+                                onLeaveSearch = ::leaveSearch,
                             )
                         },
                         placeholder = {
@@ -433,7 +436,7 @@ internal fun SearchScreen(
                         isInProgress = isInProgress,
                         systemTextColor = systemTextColor,
                         systemCustomTextColor = systemCustomTextColor,
-                        onClearFocus = focusManager::clearFocus,
+                        onDismiss = ::leaveSearch,
                         onUpdateIsVisibleOverlay = onUpdateIsVisibleOverlay,
                         onDragApplicationInfo = onDragApplicationInfo,
                         onLongPressApplicationInfo = onLongPressApplicationInfo,
@@ -467,9 +470,9 @@ internal fun SearchScreen(
                         isInProgress = isInProgress,
                         systemTextColor = systemTextColor,
                         systemCustomTextColor = systemCustomTextColor,
-                        onClearFocus = {
+                        onDismiss = {
                             onSaveSearchHistory(universalSearchResult.query)
-                            focusManager.clearFocus()
+                            leaveSearch()
                         },
                         onUpdateIsVisibleOverlay = onUpdateIsVisibleOverlay,
                         onDragApplicationInfo = onDragApplicationInfo,
@@ -519,8 +522,7 @@ internal fun SearchScreen(
                         sectionHeaderColor = sectionHeaderColor,
                         onClickShortcut = { currentSearchShortcutItem, sourceBounds ->
                             onSaveSearchHistory(universalSearchResult.query)
-                            focusManager.clearFocus()
-                            keyboardController?.hide()
+                            leaveSearch()
                             launcherApps.startShortcut(
                                 serialNumber = currentSearchShortcutItem.eblanShortcutInfo.serialNumber,
                                 packageName = currentSearchShortcutItem.eblanShortcutInfo.packageName,
@@ -541,8 +543,7 @@ internal fun SearchScreen(
                                 )
                             ) {
                                 onSaveSearchHistory(universalSearchResult.query)
-                                focusManager.clearFocus()
-                                keyboardController?.hide()
+                                leaveSearch()
                             }
                         },
                         onCallContact = { phoneNumber ->
@@ -552,8 +553,7 @@ internal fun SearchScreen(
                                 )
                             ) {
                                 onSaveSearchHistory(universalSearchResult.query)
-                                focusManager.clearFocus()
-                                keyboardController?.hide()
+                                leaveSearch()
                             }
                         },
                         onMessageContact = { phoneNumber ->
@@ -563,8 +563,7 @@ internal fun SearchScreen(
                                 )
                             ) {
                                 onSaveSearchHistory(universalSearchResult.query)
-                                focusManager.clearFocus()
-                                keyboardController?.hide()
+                                leaveSearch()
                             }
                         },
                     )
@@ -580,8 +579,7 @@ internal fun SearchScreen(
                                 )
                             ) {
                                 onSaveSearchHistory(universalSearchResult.query)
-                                focusManager.clearFocus()
-                                keyboardController?.hide()
+                                leaveSearch()
                             }
                         },
                     )
@@ -597,8 +595,7 @@ internal fun SearchScreen(
                                 )
                             ) {
                                 onSaveSearchHistory(universalSearchResult.query)
-                                focusManager.clearFocus()
-                                keyboardController?.hide()
+                                leaveSearch()
                             }
                         },
                     )
@@ -613,8 +610,7 @@ internal fun SearchScreen(
                                 )
                             ) {
                                 onSaveSearchHistory(currentSearchWebSuggestionItem.suggestion)
-                                focusManager.clearFocus()
-                                keyboardController?.hide()
+                                leaveSearch()
                             }
                         },
                         onInsertWebSuggestion = { currentSearchWebSuggestionItem ->
@@ -1090,7 +1086,7 @@ private fun LazyGridScope.searchRecentApplicationInfoItems(
     isInProgress: Boolean,
     systemTextColor: TextColor,
     systemCustomTextColor: Int,
-    onClearFocus: () -> Unit,
+    onDismiss: () -> Unit,
     onUpdateIsVisibleOverlay: (Boolean) -> Unit,
     onDragApplicationInfo: (GridItem) -> Unit,
     onLongPressApplicationInfo: (
@@ -1145,7 +1141,7 @@ private fun LazyGridScope.searchRecentApplicationInfoItems(
                 leftPadding = leftPadding,
                 topPadding = topPadding,
                 // Actions
-                onDismiss = onClearFocus,
+                onDismiss = onDismiss,
                 onLongPressPrivateSpaceApplicationInfoItem = onLongPressPrivateSpaceApplicationInfoItem,
             )
         } else {
@@ -1170,7 +1166,7 @@ private fun LazyGridScope.searchRecentApplicationInfoItems(
                 systemCustomTextColor = systemCustomTextColor,
                 modifier = Modifier.height(appDrawerSettings.appDrawerRowsHeight.dp),
                 // Callbacks
-                onDismiss = onClearFocus,
+                onDismiss = onDismiss,
                 onUpdateIsVisibleOverlay = onUpdateIsVisibleOverlay,
                 onDragApplicationInfo = onDragApplicationInfo,
                 onLongPressApplicationInfo = onLongPressApplicationInfo,
@@ -1237,7 +1233,7 @@ private fun LazyGridScope.searchApplicationInfoItems(
     isInProgress: Boolean,
     systemTextColor: TextColor,
     systemCustomTextColor: Int,
-    onClearFocus: () -> Unit,
+    onDismiss: () -> Unit,
     onUpdateIsVisibleOverlay: (Boolean) -> Unit,
     onDragApplicationInfo: (GridItem) -> Unit,
     onLongPressApplicationInfo: (
@@ -1294,7 +1290,7 @@ private fun LazyGridScope.searchApplicationInfoItems(
                     leftPadding = leftPadding,
                     topPadding = topPadding,
                     // Actions
-                    onDismiss = onClearFocus,
+                    onDismiss = onDismiss,
                     onLongPressPrivateSpaceApplicationInfoItem = onLongPressPrivateSpaceApplicationInfoItem,
                 )
             } else {
@@ -1319,7 +1315,7 @@ private fun LazyGridScope.searchApplicationInfoItems(
                     systemCustomTextColor = systemCustomTextColor,
                     modifier = Modifier.height(appDrawerSettings.appDrawerRowsHeight.dp),
                     // Callbacks
-                    onDismiss = onClearFocus,
+                    onDismiss = onDismiss,
                     onUpdateIsVisibleOverlay = onUpdateIsVisibleOverlay,
                     onDragApplicationInfo = onDragApplicationInfo,
                     onLongPressApplicationInfo = onLongPressApplicationInfo,
@@ -1671,13 +1667,13 @@ private fun getSearchSectionItemShape(
 private fun launchTopSearchResult(
     context: Context,
     launcherApps: AndroidLauncherAppsWrapper,
-    focusManager: FocusManager,
     query: String,
     quickLaunchOnEnter: Boolean,
     universalSearchResult: UniversalSearchResult,
     keyboardController: SoftwareKeyboardController?,
     onSaveSearchHistory: (String) -> Unit,
     onRecordAppLaunch: (serialNumber: Long, componentName: String) -> Unit,
+    onLeaveSearch: () -> Unit,
 ) {
     keyboardController?.hide()
 
@@ -1693,7 +1689,7 @@ private fun launchTopSearchResult(
 
     if (topEblanApplicationInfo != null) {
         onSaveSearchHistory(trimmedQuery)
-        focusManager.clearFocus()
+        onLeaveSearch()
 
         if (launcherApps.startMainActivity(
                 serialNumber = topEblanApplicationInfo.serialNumber,
@@ -1716,7 +1712,7 @@ private fun launchTopSearchResult(
 
     if (topEblanShortcutInfo != null) {
         onSaveSearchHistory(trimmedQuery)
-        focusManager.clearFocus()
+        onLeaveSearch()
         launcherApps.startShortcut(
             serialNumber = topEblanShortcutInfo.serialNumber,
             packageName = topEblanShortcutInfo.packageName,
@@ -1735,7 +1731,7 @@ private fun launchTopSearchResult(
             )
         ) {
             onSaveSearchHistory(trimmedQuery)
-            focusManager.clearFocus()
+            onLeaveSearch()
         }
         return
     }
@@ -1749,7 +1745,7 @@ private fun launchTopSearchResult(
             )
         ) {
             onSaveSearchHistory(trimmedQuery)
-            focusManager.clearFocus()
+            onLeaveSearch()
         }
         return
     }
@@ -1764,7 +1760,7 @@ private fun launchTopSearchResult(
             )
         ) {
             onSaveSearchHistory(trimmedQuery)
-            focusManager.clearFocus()
+            onLeaveSearch()
         }
         return
     }
@@ -1778,7 +1774,7 @@ private fun launchTopSearchResult(
         )
     ) {
         onSaveSearchHistory(topSearchWebSuggestionItem.suggestion)
-        focusManager.clearFocus()
+        onLeaveSearch()
     }
 }
 
